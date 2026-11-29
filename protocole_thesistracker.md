@@ -215,6 +215,7 @@ Les anciennes copies `[conflicted]` ne sont plus dans le projet. Le dossier du p
 - **5.36** — Corrections après le tour à l'écran de la 5.35 : Réglages qui débordaient, badge d'échéance en double, saisie du Professeur, libellés
 - **5.37** — Grosses saisies passées cochées « import » d'office (une fois), échéances dépassées comptées pareil partout
 - **5.38** — Améliorations visuelles : tuile Rythme et bande des 30 jours sur l'accueil, chapitres allégés, un seul rouge, barre du haut sans doublon, Échéances, Minuteur, widgets, titres de fenêtre
+- **5.39** — Accueil Tuiles : saisie pour une date passée (sélecteur de date dans la barre de saisie)
 
 Publication : chaque fusion dans `main` publie une version dans Releases. Si l'exécution échoue sans démarrer (aucune étape, aucun journal), la relancer depuis Actions → l'exécution → *Re-run all jobs*, ou via *Run workflow* avec « publier » coché.
 
@@ -422,3 +423,9 @@ Vérifié à l'écran sur la 5.36 installée : boutons Sprint et Sanctuaire, men
 - Fenêtres secondaires : même titre (`TypeScale.sheetTitle`) pour nouveau projet, export, import, historique.
 Déjà en place, rien à ajouter : fondu entre les pages, anneau et total animés à l'enregistrement.
 Non fait : refonte des pages Statistiques et Widgets sur le modèle des tuiles (chantier à maquetter d'abord) ; les fenêtres secondaires gardent chacune leur mise en page et leurs boutons.
+
+
+## 2026-11-29 — 5.39 : saisie pour une date passée sur l'accueil Tuiles
+- Demande de Clem : la saisie d'un total à une date antérieure avait disparu de l'accueil. Elle existait toujours dans l'affichage Classique (sélecteur de date du tableau de bord), dans la saisie rapide ⌃⌥N et dans le menu de la barre des menus (Aujourd'hui / Hier), mais l'accueil Tuiles, affichage par défaut depuis la 5.24, n'enregistrait que pour aujourd'hui.
+- `TilesDashboardView` : sélecteur de date (`CompactDatePicker`, jamais au-delà d'aujourd'hui) dans la barre de saisie. Aujourd'hui reste la valeur par défaut, recalculée à chaque saisie (pas de bascule silencieuse sur la veille si l'app reste ouverte passé minuit). Pour une date passée : le champ reprend le total déjà saisi ce jour-là, le delta se calcule sur le total précédent, la case « Import » s'applique à cette date, un avertissement signale qu'une saisie suivante plus basse comptera en baisse. Après l'enregistrement, la saisie revient sur aujourd'hui ; « Annuler » reste disponible.
+- Tests : `PastDateEntryTests` (incréments répartis quand on insère un total entre deux jours, aucun effet sur aujourd'hui).
