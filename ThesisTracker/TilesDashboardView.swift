@@ -119,11 +119,29 @@ struct TilesDashboardView: View {
     @State private var savedFlash = false
     /// 5.35 — la saisie en cours est un import (texte déjà écrit ailleurs) : elle ne comptera pas comme écriture du jour.
     @State private var markImport = false
+    @State private var pastEntryDate: Date? = nil   // 5.39 — nil = aujourd'hui ; une date passée pour rattraper un oubli
     @State private var showRecap = false
     @FocusState private var inputFocused: Bool
 
     private var project: Project? { store.activeProject }
     private var chapter: Chapter? { store.activeChapter }
+    private var entryDate: Date { pastEntryDate ?? Date() }
+    private var entryDateStr: String { pastEntryDate.map(DataStore.dateString(from:)) ?? DataStore.today }
+    private var entryIsToday: Bool { entryDateStr == DataStore.today }
+
+    /// Total de référence pour le delta : le dernier total aujourd'hui, celui de la veille pour une date passée.
+    private var referenceTotal: Int? {
+        guard let project, let chapter else { return nil }
+        return entryIsToday ? store.latestTotal(for: chapter.id, in: project.id)
+                            : chapter.previousTotal(before: entryDateStr)
+    }
+
+    /// Date passée : une saisie suivante plus basse que le total tapé comptera en baisse ce jour-là.
+    private var laterLowerEntry: DailyEntry? {
+        guard !entryIsToday, let typed = inputInt, let chapter else { return nil }
+        return chapter.entries.filter { $0.date > entryDateStr }.min(by: { $0.date < $1.date })
+            .flatMap { $0.totalCount < typed ? $0 : nil }
+    }
     private var unitWord: String { store.data.useWordCount ? "mots" : "signes" }
 
     private func num(_ value: Int) -> String {
@@ -639,66 +657,85 @@ struct TilesDashboardView: View {
     // MARK: Saisie (capsule de verre)
 
     private var entryBar: some View {
-        HStack(spacing: 10) {
-            if let chapter {
-                Text(chapter.shortLabel)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(TilesTheme.ink)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .padding(.leading, 12)
-            }
-            TextField(entryPlaceholder, text: $inputText)
-                .textFieldStyle(.plain)
-                .font(.system(size: 17, weight: .semibold).monospacedDigit())
-                .foregroundColor(TilesTheme.ink)
-                .focused($inputFocused)
-                .onSubmit { save() }
-                .padding(.horizontal, 14)
-                .frame(height: 40)
-                .frame(maxWidth: .infinity)
-                .background(Capsule().fill(TilesTheme.bg))
-                .accessibilityLabel("Total du chapitre")
-            if let delta = typedDelta {
-                Text((delta < 0 ? "−" : "+") + DataStore.formatNumber(abs(delta)))
-                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
-                    .foregroundColor(TilesTheme.blue)
-                    .fixedSize()
-                if delta > 0 { importToggle }
-            }
-            if savedFlash {
-                // 5.32 — revenir en arrière tout de suite après une saisie
-                Button {
-                    store.undo()
-                    withAppAnimation(Motion.quick) { savedFlash = false }
-                } label: {
-                    Text("Annuler")
-                        .font(.system(size: 13, weight: .medium))
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                if let chapter {
+                    Text(chapter.shortLabel)
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(TilesTheme.ink)
-                        .padding(.horizontal, 14)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.leading, 12)
+                }
+                // 5.39 — date de la saisie : aujourd'hui par défaut, une date passée pour rattraper un oubli
+                CompactDatePicker(date: Binding(
+                    get: { entryDate },
+                    set: { pastEntryDate = Calendar.current.isDateInToday($0) ? nil : $0 }
+                ), maxDate: Date())
+                    .fixedSize()
+                    .help("Date de la saisie : choisir un jour passé pour rattraper un oubli")
+                    .onChange(of: pastEntryDate) { _, _ in
+                        markImport = false
+                        inputText = entryIsToday ? "" : (chapter?.entryForDate(entryDateStr).map { "\($0.totalCount)" } ?? "")
+                    }
+                TextField(entryPlaceholder, text: $inputText)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                    .foregroundColor(TilesTheme.ink)
+                    .focused($inputFocused)
+                    .onSubmit { save() }
+                    .padding(.horizontal, 14)
+                    .frame(height: 40)
+                    .frame(maxWidth: .infinity)
+                    .background(Capsule().fill(TilesTheme.bg))
+                    .accessibilityLabel("Total du chapitre")
+                if let delta = typedDelta {
+                    Text((delta < 0 ? "−" : "+") + DataStore.formatNumber(abs(delta)))
+                        .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                        .foregroundColor(TilesTheme.blue)
+                        .fixedSize()
+                    if delta > 0 { importToggle }
+                }
+                if savedFlash {
+                    // 5.32 — revenir en arrière tout de suite après une saisie
+                    Button {
+                        store.undo()
+                        withAppAnimation(Motion.quick) { savedFlash = false }
+                    } label: {
+                        Text("Annuler")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(TilesTheme.ink)
+                            .padding(.horizontal, 14)
+                            .frame(height: 40)
+                            .overlay(Capsule().stroke(TilesTheme.line, lineWidth: 1))
+                            .fixedSize()
+                    }
+                    .buttonStyle(.pressable)
+                    .help("Annuler la saisie qui vient d'être enregistrée")
+                }
+                Button(action: save) {
+                    Text(savedFlash ? "Enregistré" : "Enregistrer")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(canSave || savedFlash ? TilesTheme.onBlue : TilesTheme.muted)
+                        .padding(.horizontal, 20)
                         .frame(height: 40)
-                        .overlay(Capsule().stroke(TilesTheme.line, lineWidth: 1))
+                        // 5.32 — bouton inactif en gris neutre (l'accent atténué donnait un marron terne)
+                        .background(Capsule().fill(savedFlash ? TilesTheme.green : (canSave ? TilesTheme.blue : TilesTheme.line)))
                         .fixedSize()
                 }
-                .buttonStyle(.pressable)
-                .help("Annuler la saisie qui vient d'être enregistrée")
+                .buttonStyle(.plain)
+                .disabled(!canSave)
+                .help(entryIsToday ? "Enregistrer le total du jour (⌘S)" : "Enregistrer le total du \(Self.dayMonth(entryDate)) (⌘S)")
             }
-            Button(action: save) {
-                Text(savedFlash ? "Enregistré" : "Enregistrer")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(canSave || savedFlash ? TilesTheme.onBlue : TilesTheme.muted)
-                    .padding(.horizontal, 20)
-                    .frame(height: 40)
-                    // 5.32 — bouton inactif en gris neutre (l'accent atténué donnait un marron terne)
-                    .background(Capsule().fill(savedFlash ? TilesTheme.green : (canSave ? TilesTheme.blue : TilesTheme.line)))
-                    .fixedSize()
+            .padding(8)
+            .tilesSurface(Capsule())
+            if let later = laterLowerEntry, let laterDate = DataStore.parseDate(later.date) {
+                Text("Le total du \(Self.dayMonth(laterDate)) (\(num(later.totalCount))) est plus bas : ce jour-là comptera en baisse.")
+                    .font(.system(size: 12))
+                    .foregroundColor(TilesTheme.muted)
+                    .padding(.leading, 14)
             }
-            .buttonStyle(.plain)
-            .disabled(!canSave)
-            .help("Enregistrer le total du jour (⌘S)")
         }
-        .padding(8)
-        .tilesSurface(Capsule())
     }
 
     private var canSave: Bool { inputInt != nil && chapter != nil }
@@ -726,23 +763,25 @@ struct TilesDashboardView: View {
     }
 
     private var entryPlaceholder: String {
-        guard let project, let chapter else { return "Total du chapitre" }
-        return "Total du chapitre (actuel : \(num(store.latestTotal(for: chapter.id, in: project.id))))"
+        guard let reference = referenceTotal else { return "Total du chapitre" }
+        return entryIsToday ? "Total du chapitre (actuel : \(num(reference)))"
+                            : "Total au \(Self.dayMonth(entryDate)) (avant : \(num(reference)))"
     }
 
     private var typedDelta: Int? {
-        guard let typed = inputInt, let project, let chapter else { return nil }
-        return typed - store.latestTotal(for: chapter.id, in: project.id)
+        guard let typed = inputInt, let reference = referenceTotal else { return nil }
+        return typed - reference
     }
 
     private func save() {
         guard let count = inputInt, let project, let chapter else { return }
         withAppAnimation(Motion.progress) {
-            store.setTotalForDate(count, for: chapter.id, in: project.id, date: DataStore.today)
+            store.setTotalForDate(count, for: chapter.id, in: project.id, date: entryDateStr)
         }
-        if markImport { store.setEntryImport(true, chapterId: chapter.id, date: DataStore.today) }   // 5.35
+        if markImport { store.setEntryImport(true, chapterId: chapter.id, date: entryDateStr) }   // 5.35
         markImport = false
         inputText = ""
+        pastEntryDate = nil   // 5.39 — après un rattrapage, la saisie revient sur aujourd'hui
         AchievementCatalog.announceNew(store: store, sessions: pomodoroController.data.sessions)   // 5.30
         withAppAnimation(Motion.quick) { savedFlash = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
