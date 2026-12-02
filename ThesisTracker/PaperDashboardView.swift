@@ -97,9 +97,9 @@ struct PaperDashboardView: View {
                     .foregroundColor(showSidebar ? .accent : .labelMuted)
                     .frame(width: 32, height: 32)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(showSidebar ? Color.accent.opacity(0.08) : Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                                 .stroke(Color.cardBorder.opacity(0.7), lineWidth: 1))
                     )
             }
@@ -133,9 +133,9 @@ struct PaperDashboardView: View {
                     .foregroundColor(.labelMuted)
                     .frame(width: 32, height: 32)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.clear)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                                 .stroke(Color.cardBorder.opacity(0.7), lineWidth: 1))
                     )
             }
@@ -287,9 +287,9 @@ struct PaperDashboardView: View {
                 }
                 .padding(.horizontal, 14).padding(.vertical, 10)
                 .background(
-                    RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                    RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                         .fill(Color.fieldBg)
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                 )
                 .frame(maxWidth: .infinity)
 
@@ -303,7 +303,7 @@ struct PaperDashboardView: View {
                     .foregroundColor(.white)
                     .padding(.horizontal, 16).padding(.vertical, 10)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                        RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                             .fill(savedConfirmation ? Color.accentGreen : Color.accent)
                             .shadow(color: (savedConfirmation ? Color.accentGreen : Color.accent).opacity(0.30),
                                     radius: 6, x: 0, y: 2)
@@ -452,7 +452,7 @@ struct PaperDashboardView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
         .background(day.isToday ? Color.accent.opacity(0.06) : Color.clear)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
     }
 
     // Reuse same WeekDayData logic
@@ -552,7 +552,7 @@ struct PaperDashboardView: View {
                 withAppAnimation(.easeOut(duration: 0.15)) { showSidebar = true }
             }
             .font(.system(size: 13, weight: .medium))
-            .foregroundColor(.white)
+            .foregroundColor(AppLook.onAccent)
             .padding(.horizontal, 20).padding(.vertical, 9)
             .background(AppLook.buttonShape(9).fill(Color.accent))
             .buttonStyle(.pressable)

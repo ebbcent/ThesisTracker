@@ -16,7 +16,7 @@ struct MonthlyReportWidget: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semSky.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "calendar.badge.checkmark")
@@ -142,13 +142,13 @@ struct MonthlyReportSheet: View {
         VStack(spacing: 10) {
             Image(systemName: "calendar.badge.exclamationmark")
                 .font(.system(size: 32))
-                .foregroundColor(.labelMuted.opacity(0.5))
+                .foregroundColor(.labelFaint)
             Text("Aucun bilan pour l'instant")
                 .font(.system(size: 13))
                 .foregroundColor(.labelMuted)
             Text("Le premier bilan apparaîtra le 1er du mois suivant le début d'utilisation.")
                 .font(.system(size: AppLook.fs(11)))
-                .foregroundColor(.labelMuted.opacity(0.7))
+                .foregroundColor(.labelFaint)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 360)
         }
@@ -217,13 +217,13 @@ struct MonthlyReportSheet: View {
                         .frame(minHeight: 100)
                         .padding(6)
                         .background(Color.fieldBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                     Button {
                         store.updateMonthlyReportNotes(monthKey: r.monthKey, notes: notesDraft)
                     } label: {
                         Text("Enregistrer la réflexion")
                             .font(.system(size: AppLook.fs(11), weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(AppLook.onAccent)
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .background(Color.accent)
                             .clipShape(Capsule())
@@ -252,8 +252,8 @@ struct MonthlyReportSheet: View {
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
     }
 
     private static let monthFmt: DateFormatter = {

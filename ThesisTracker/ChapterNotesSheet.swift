@@ -25,55 +25,43 @@ struct ChapterNotesSheet: View {
     private var chapter: Chapter? { store.activeChapter }
 
     var body: some View {
+        // 5.41 — en-tête et pied de feuille communs (SheetHeader, SheetFooter), champs sur fond adaptatif.
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Notes du chapitre")
-                        .font(.system(size: 18, weight: .bold))
-                    Text(chapter?.name ?? "Aucun chapitre actif")
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer()
-            }
+            SheetHeader(title: "Notes du chapitre",
+                        subtitle: chapter?.name ?? "Aucun chapitre actif",
+                        onClose: { dismiss() })
 
             if chapter != nil {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Prochaine étape")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.labelMuted)
                     TextField("Ex. : reprendre la section 4.2 à partir des sources de police", text: $nextStep)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 13))
+                        .padding(8)
+                        .background(Color.fieldBg, in: RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                 }
 
-                Picker("", selection: $tab) {
-                    ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
+                // 5.41 — onglets en pastilles, comme dans les pages.
+                CapsuleTabs(tabs: Tab.allCases, selection: $tab, title: { (t: Tab) -> String in t.rawValue })
 
-                TextEditor(text: binding(for: tab))
-                    .font(.system(size: 13))
-                    .frame(minHeight: 220)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.12), lineWidth: 1))
+                SheetTextEditor(text: binding(for: tab), minHeight: 220)
+                    .frame(maxHeight: .infinity)
             } else {
                 Text("Choisis un chapitre dans la barre latérale pour écrire ses notes.")
                     .font(.system(size: 13))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.labelMuted)
+                Spacer(minLength: 0)
             }
 
-            HStack {
-                Spacer()
-                Button("Annuler") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Button("Enregistrer") { save(); dismiss() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(chapter == nil)
-            }
+            SheetFooter(primaryTitle: "Enregistrer",
+                        primaryDisabled: chapter == nil,
+                        onCancel: { dismiss() },
+                        onPrimary: { save(); dismiss() })
         }
         .padding(22)
-        .frame(width: 520)
+        .sheetFrame(width: 540, height: 520)
         .onAppear(perform: load)
     }
 

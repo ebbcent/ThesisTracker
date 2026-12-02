@@ -43,7 +43,7 @@ struct FocusChapterWidget: View {
                     // Header
                     HStack(spacing: 8) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                            RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                                 .fill(ringColor.opacity(0.12))
                                 .frame(width: 28, height: 28)
                             Image(systemName: "doc.text.fill")
@@ -57,7 +57,7 @@ struct FocusChapterWidget: View {
                         if let st = chapter.status, !chapter.isCompleted {
                             Text(st.label)
                                 .font(.system(size: AppLook.fs(10), weight: .semibold))
-                                .foregroundColor(Color(hex: st.color))
+                                .foregroundColor(st.textColor)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(Color(hex: st.color).opacity(0.12))
                                 .clipShape(Capsule())
@@ -129,10 +129,10 @@ struct FocusChapterWidget: View {
                         HStack(spacing: 4) {
                             Image(systemName: "calendar")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.6))
+                                .foregroundColor(.labelFaint)
                             Text("Fin estimée le \(etaFormatted(eta))")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                             Spacer()
                         }
                     }

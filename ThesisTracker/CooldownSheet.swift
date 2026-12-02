@@ -110,14 +110,14 @@ struct CooldownSheet: View {
                 .frame(minHeight: 60)
                 .padding(6)
                 .background(Color.fieldBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             if focusStep == index {
                 Button {
                     withAppAnimation { focusStep += 1 }
                 } label: {
                     Text(focusStep == 2 ? "Voir le résumé" : "Continuer")
                         .font(.system(size: AppLook.fs(11), weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -167,7 +167,7 @@ struct CooldownSheet: View {
             } label: {
                 Text("Enregistrer")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Color.accent)
                     .clipShape(Capsule())

@@ -12,7 +12,7 @@ struct WritingSpeedWidget: View {
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.accent.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "speedometer")
@@ -73,7 +73,7 @@ struct WritingSpeedWidget: View {
                 ForEach(Array(values.enumerated()), id: \.offset) { i, v in
                     let barH = max(3, (geo.size.height - 2) * CGFloat(v) / maxV)
                     let isToday = i == values.count - 1
-                    RoundedRectangle(cornerRadius: 2)
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
                         .fill(isToday ? Color.accent : Color.accent.opacity(0.3))
                         .frame(width: max(1, (geo.size.width - CGFloat(values.count - 1) * 3) / CGFloat(values.count)),
                                height: barH)

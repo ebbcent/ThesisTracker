@@ -287,17 +287,17 @@ struct ThesisTrackerApp: App {
                 if pomodoroController.timerSnapshot.phase == .idle {
                     if store.currentStreak >= 2 {
                         Image(systemName: "flame.fill")
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(Color.semOrange)
                         Text("\(store.currentStreak)")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: AppLook.fs(11), weight: .bold))
                     }
                     if todayTotal > 0 {
                         Text("·")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .opacity(0.5)
                         Text(store.formatCountShort(todayTotal))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: AppLook.fs(11), weight: .semibold))
                             .foregroundColor(iconColor)
                     }
                 } else {

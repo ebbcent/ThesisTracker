@@ -147,7 +147,7 @@ struct NotificationCenterView: View {
             VStack(spacing: 12) {
                 Image(systemName: "bell.slash")
                     .font(.system(size: 26))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
                 Text(selectedCategory == nil ? "Aucune notification" : "Aucune notification dans cette catégorie")
                     .font(.system(size: 13))
                     .foregroundColor(.labelMuted)
@@ -245,7 +245,7 @@ struct NotificationRow: View {
                 }
                 Text(timeAgo(notif.date))
                     .font(.system(size: AppLook.fs(10)))
-                    .foregroundColor(.labelMuted.opacity(0.65))
+                    .foregroundColor(.labelFaint)
                     .padding(.top, 1)
             }
 

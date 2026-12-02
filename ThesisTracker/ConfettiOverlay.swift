@@ -39,7 +39,7 @@ struct ConfettiOverlay: View {
     var body: some View {
         GeometryReader { geo in
             ForEach(particles) { p in
-                RoundedRectangle(cornerRadius: 2)
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
                     .fill(p.color)
                     .frame(width: p.size, height: p.size * 1.6)
                     .rotationEffect(.degrees(animating
@@ -59,6 +59,8 @@ struct ConfettiOverlay: View {
         }
         .ignoresSafeArea()
         .onAppear {
+            // 5.41 — « Réduire les animations » : aucune particule (la chute serait de toute façon un mouvement).
+            guard !Motion.reduce else { return }
             if particles.isEmpty { particles = Self.makeParticles() }
             animating = true
         }

@@ -54,8 +54,9 @@ struct TilesDayChain: View {
         switch item.state {
         case .written: fill = item.isToday ? TilesTheme.blue : TilesTheme.ink; help = "écrit"
         case .neutral: fill = TilesTheme.line; help = "non prévu, repos ou pause"
-        case .missed:  fill = TilesTheme.red.opacity(0.55); help = "jour prévu, non écrit"
-        case .today:   fill = TilesTheme.blue.opacity(0.35); help = "aujourd'hui, pas encore écrit"
+        // 5.41 — jours manqués et aujourd'hui plus lisibles (0,55 → 0,7 ; 0,35 → 0,5)
+        case .missed:  fill = TilesTheme.red.opacity(0.7); help = "jour prévu, non écrit"
+        case .today:   fill = TilesTheme.blue.opacity(0.5); help = "aujourd'hui, pas encore écrit"
         }
         return Capsule().fill(fill)
             .frame(width: 18, height: 5)
@@ -81,7 +82,7 @@ struct TilesDayChain: View {
             fill = .clear; stroke = TilesTheme.blue; text = TilesTheme.blue; dashed = false; help = "aujourd'hui, pas encore écrit"
         }
         return Text(letter)
-            .font(.system(size: 10, weight: .bold))
+            .font(.system(size: AppLook.fs(10), weight: .bold))   // 5.41
             .foregroundColor(text)
             .frame(width: 20, height: 20)
             .background(Circle().fill(fill))
@@ -98,6 +99,8 @@ struct TilesChapterList: View {
     let onSelect: (Chapter) -> Void
 
     private var chapters: [Chapter] { project.chapters.filter { !$0.isArchived } }
+    /// 5.41 — ligne survolée (fond léger).
+    @State private var hoveredChapter: UUID? = nil
 
     private func num(_ value: Int) -> String {
         DataStore.formatNumber(store.data.useWordCount ? value / 5 : value)
@@ -105,30 +108,28 @@ struct TilesChapterList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Chapitres")
-                    .font(.system(size: 22, weight: .heavy))
-                    .tracking(-0.5)
-                    .foregroundColor(TilesTheme.ink)
-                Spacer()
-                Text(project.name)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(TilesTheme.muted)
-            }
-            .padding(.bottom, 8)
+            // 5.41 — le titre de section (« Projet · nom ») est porté par l'accueil ; ici, le nom en libellé
+            Text(project.name)
+                .font(TilesTheme.tileLabel)
+                .foregroundColor(TilesTheme.muted)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.bottom, 6)
             if chapters.isEmpty {
                 Text("Ce projet n'a pas encore de chapitre. Ajoute-en un depuis la barre latérale.")
                     .font(.system(size: 14))
                     .foregroundColor(TilesTheme.muted)
+                    .padding(.horizontal, 8)
             }
             ForEach(Array(chapters.enumerated()), id: \.element.id) { index, chapter in
-                if index > 0 { Rectangle().fill(TilesTheme.line).frame(height: 1) }
+                if index > 0 { Rectangle().fill(TilesTheme.line).frame(height: 1).padding(.horizontal, 8) }
                 row(chapter)
             }
         }
-        .padding(.horizontal, 32)
-        .padding(.vertical, 26)
-        .tilesSurface(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        // 5.41 — marges 24 au total (16 + 8 de chaque ligne, pour laisser la place au fond de survol)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 20)
+        .tilesSurface(RoundedRectangle(cornerRadius: TilesTheme.radiusLarge, style: .continuous))
     }
 
     private func row(_ chapter: Chapter) -> some View {
@@ -157,7 +158,7 @@ struct TilesChapterList: View {
                             .lineLimit(1)
                         if state == .reached || chapter.isCompleted {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.system(size: AppLook.fs(10), weight: .bold))   // 5.41
                                 .foregroundColor(TilesTheme.muted)
                                 .accessibilityLabel("Objectif atteint")
                         }
@@ -168,8 +169,10 @@ struct TilesChapterList: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // 5.41 — la jauge se resserre en fenêtre étroite au lieu d'écraser le titre
                 bar(chapter: chapter, total: total, color: color)
-                    .frame(width: 170, height: 8)
+                    .frame(minWidth: 80, idealWidth: 170, maxWidth: 170)
+                    .frame(height: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(num(total))
                         .font(.system(size: 14, weight: .semibold).monospacedDigit())
@@ -181,9 +184,22 @@ struct TilesChapterList: View {
                 .frame(width: 92, alignment: .trailing)
             }
             .padding(.vertical, 11)
+            .padding(.horizontal, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(hoveredChapter == chapter.id ? TilesTheme.line.opacity(0.5) : Color.clear)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
+        .onHover { inside in
+            // 5.41 — état de survol des lignes
+            if inside {
+                hoveredChapter = chapter.id
+            } else if hoveredChapter == chapter.id {
+                hoveredChapter = nil
+            }
+        }
         .help(isActive ? "Chapitre en cours" : "Passer à ce chapitre")
         .accessibilityLabel("\(chapter.name), \(num(total)) sur \(num(chapter.goal))")
     }
@@ -259,17 +275,19 @@ struct TilesPaceContent: View {
         let data = TilesMonthData(store: store)
         let divisor = store.data.useWordCount ? 5 : 1
         VStack(alignment: .leading, spacing: 5) {
+            // 5.41 — échelle commune des tuiles
             Text("Rythme · 30 jours")
-                .font(.system(size: 13, weight: .semibold))
+                .font(TilesTheme.tileLabel)
                 .foregroundColor(TilesTheme.muted)
                 .lineLimit(1)
             Text(TilesTheme.spaced(DataStore.formatNumber(data.average / divisor)))
-                .font(.system(size: 26, weight: .heavy).monospacedDigit())
+                .font(TilesTheme.tileFigure)
+                .tracking(-0.3)
                 .foregroundColor(TilesTheme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text("par jour · \(data.writtenDays) jours écrits")
-                .font(.system(size: 12))
+                .font(TilesTheme.tileCaption)
                 .foregroundColor(TilesTheme.muted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -290,7 +308,7 @@ struct TilesMonthBand: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text("30 derniers jours")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(TilesTheme.tileLabel)
                     .foregroundColor(TilesTheme.muted)
                 Spacer()
                 if data.goal > 0 {
@@ -299,37 +317,50 @@ struct TilesMonthBand: View {
                         .foregroundColor(TilesTheme.muted)
                 }
             }
-            GeometryReader { geo in
-                let count = max(1, data.values.count)
-                let gap: CGFloat = 4
-                let width = max(2, (geo.size.width - gap * CGFloat(count - 1)) / CGFloat(count))
-                ZStack(alignment: .bottomLeading) {
-                    HStack(alignment: .bottom, spacing: gap) {
-                        ForEach(Array(data.values.enumerated()), id: \.offset) { index, value in
-                            let ratio = CGFloat(value) / CGFloat(top)
-                            let isToday = index == count - 1
-                            RoundedRectangle(cornerRadius: min(4, width / 2), style: .continuous)
-                                .fill(value == 0 ? TilesTheme.line : (isToday ? TilesTheme.blue : TilesTheme.ink.opacity(0.62)))
-                                .frame(width: width, height: value == 0 ? 3 : max(4, geo.size.height * ratio))
-                        }
-                    }
-                    if data.goal > 0 {
-                        Rectangle()
-                            .fill(TilesTheme.muted.opacity(0.55))
-                            .frame(height: 1)
-                            .offset(y: -geo.size.height * CGFloat(data.goal) / CGFloat(top))
+            if data.writtenDays == 0 {
+                // 5.41 — bande vide : une phrase plutôt que trente traits gris
+                Text("Aucune saisie ces 30 derniers jours")
+                    .font(.system(size: 12))
+                    .foregroundColor(TilesTheme.muted)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 64)
+            } else {
+                monthBars(data: data, top: top)
+            }
+        }
+        .padding(TilesTheme.pad)   // 5.41 — mêmes marges que les tuiles
+        .tilesSurface(RoundedRectangle(cornerRadius: TilesTheme.radius, style: .continuous))
+    }
+
+    private func monthBars(data: TilesMonthData, top: Int) -> some View {
+        let divisor = store.data.useWordCount ? 5 : 1
+        return GeometryReader { geo in
+            let count = max(1, data.values.count)
+            let gap: CGFloat = 4
+            let width = max(2, (geo.size.width - gap * CGFloat(count - 1)) / CGFloat(count))
+            ZStack(alignment: .bottomLeading) {
+                HStack(alignment: .bottom, spacing: gap) {
+                    ForEach(Array(data.values.enumerated()), id: \.offset) { index, value in
+                        let ratio = CGFloat(value) / CGFloat(top)
+                        let isToday = index == count - 1
+                        RoundedRectangle(cornerRadius: min(4, width / 2), style: .continuous)
+                            .fill(value == 0 ? TilesTheme.line : (isToday ? TilesTheme.blue : TilesTheme.ink.opacity(0.62)))
+                            .frame(width: width, height: value == 0 ? 3 : max(4, geo.size.height * ratio))
                     }
                 }
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
+                if data.goal > 0 {
+                    Rectangle()
+                        .fill(TilesTheme.muted.opacity(0.55))
+                        .frame(height: 1)
+                        .offset(y: -geo.size.height * CGFloat(data.goal) / CGFloat(top))
+                }
             }
-            .frame(height: 64)
-            .accessibilityElement()
-            .accessibilityLabel("Écriture des 30 derniers jours")
-            .accessibilityValue("\(data.writtenDays) jours écrits, \(DataStore.formatNumber(data.average / divisor)) par jour en moyenne")
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
-        .tilesSurface(RoundedRectangle(cornerRadius: TilesTheme.radius, style: .continuous))
+        .frame(height: 64)
+        .accessibilityElement()
+        .accessibilityLabel("Écriture des 30 derniers jours")
+        .accessibilityValue("\(data.writtenDays) jours écrits, \(DataStore.formatNumber(data.average / divisor)) par jour en moyenne")
     }
 }
 
@@ -385,28 +416,27 @@ struct TilesSlotContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text("Prochain créneau")
-                .font(.system(size: 13, weight: .semibold))
+                .font(TilesTheme.tileLabel)   // 5.41
                 .foregroundColor(TilesTheme.muted)   // 5.36 : libellé neutre, comme les autres tuiles
             if let up = upcoming {
                 Text("\(Self.hour.string(from: up.start))–\(Self.hour.string(from: up.end))")
-                    .font(.system(size: 26, weight: .heavy).monospacedDigit())
-                    .tracking(-0.8)
+                    .font(TilesTheme.tileFigure)   // 5.41
+                    .tracking(-0.3)
                     .foregroundColor(TilesTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text("\(dayWord(up)) · \(up.title)" + (up.fromCalendar ? " · calendrier" : ""))
-                    .font(.system(size: 12))
+                    .font(TilesTheme.tileCaption)
                     .foregroundColor(TilesTheme.muted)
                     .lineLimit(2)
             } else {
                 Text("Aucun")
-                    .font(.system(size: 26, weight: .heavy))
-                    .tracking(-0.8)
+                    .font(TilesTheme.tileFigureText)   // 5.41 — un mot, pas un chiffre
                     .foregroundColor(TilesTheme.ink)
                 // 5.40 — lien direct vers les Réglages au lieu d'une simple phrase
                 SettingsLink {
                     Text("Régler les créneaux d'écriture…")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(TilesTheme.tileCaption.weight(.medium))
                         .foregroundColor(TilesTheme.blue)
                         .lineLimit(2)
                 }
@@ -503,7 +533,7 @@ struct TilesLookSettingsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("APPARENCE")
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: AppLook.fs(10), weight: .bold))
                 .foregroundColor(.labelMuted)
                 .kerning(1.2)
             VStack(alignment: .leading, spacing: 8) {
@@ -515,16 +545,16 @@ struct TilesLookSettingsSection: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 Text("S'applique à toute l'app, quel que soit l'affichage. Le bouton soleil / lune de l'accueil Tuiles fait la même chose.")
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.labelMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)
-            .background(Color.cardBg, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Color.cardBg, in: AppLook.rect(14, 20))   // 5.41 — même rayon que les autres sections des Réglages
             .padding(.bottom, 10)
 
             Text("FOND (AFFICHAGE TUILES)")
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: AppLook.fs(10), weight: .bold))
                 .foregroundColor(.labelMuted)
                 .kerning(1.2)
             VStack(alignment: .leading, spacing: 8) {
@@ -535,12 +565,12 @@ struct TilesLookSettingsSection: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 Text("« Papier » : fond et cartes légèrement chauds, comme une feuille. « Neutre » : blanc et gris clair. La couleur d'accent de l'affichage Tuiles se choisit dans « Couleur d'accent » ; elle est distincte de celle des affichages d'origine.")
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.labelMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)
-            .background(Color.cardBg, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Color.cardBg, in: AppLook.rect(14, 20))   // 5.41 — même rayon que les autres sections des Réglages
         }
         .onChange(of: paper) { _, _ in AppLook.refresh() }
     }

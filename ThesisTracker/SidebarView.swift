@@ -277,10 +277,10 @@ struct SidebarView: View {
                 HStack(spacing: 4) {
                     Image(systemName: collapsed.wrappedValue ? "chevron.right" : "chevron.down")
                         .font(.system(size: 7, weight: .bold))
-                        .foregroundColor(.labelMuted.opacity(0.45))
+                        .foregroundColor(.labelFaint)
                     Text(label.capitalized(with: Locale(identifier: "fr_FR")))   // 5.18 : en-tête discret, comme le Finder
                         .font(.system(size: AppLook.fs(11), weight: .semibold))
-                        .foregroundColor(.labelMuted.opacity(0.75))
+                        .foregroundColor(.labelFaint)
                     Spacer()
                 }
                 .contentShape(Rectangle())
@@ -354,7 +354,7 @@ struct SidebarView: View {
                 Button { editingFolderName = ""; showAddFolder = true } label: {
                     Image(systemName: "folder.badge.plus")
                         .font(.system(size: AppLook.fs(11), weight: .semibold)).foregroundColor(.labelMuted)
-                        .frame(width: 22, height: 22).clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                        .frame(width: 22, height: 22).clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
                 }
                 .buttonStyle(.pressable).help("Nouveau dossier")
                 .accessibilityLabel("Nouveau dossier")
@@ -373,7 +373,7 @@ struct SidebarView: View {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: AppLook.fs(10), weight: .medium))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
                 TextField("Filtrer projets, dossiers, chapitres…", text: $sidebarFilter)
                     .textFieldStyle(.plain)
                     .font(.system(size: AppLook.fs(11)))
@@ -382,7 +382,7 @@ struct SidebarView: View {
                     Button { sidebarFilter = "" } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: AppLook.fs(11)))
-                            .foregroundColor(.labelMuted.opacity(0.7))
+                            .foregroundColor(.labelFaint)
                     }
                     .buttonStyle(.pressable)
                     .help("Effacer le filtre")
@@ -400,13 +400,13 @@ struct SidebarView: View {
                     VStack(spacing: 10) {
                         Image(systemName: "books.vertical")
                             .font(.system(size: 32, weight: .light))
-                            .foregroundColor(.labelMuted.opacity(0.7))
+                            .foregroundColor(.labelFaint)
                         Text("Aucun projet")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(.labelMuted)
                         Text("Crée ton premier projet pour suivre l'écriture chapitre par chapitre.")
                             .font(.system(size: 10.5))
-                            .foregroundColor(.labelMuted.opacity(0.75))
+                            .foregroundColor(.labelFaint)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 18)
@@ -415,7 +415,7 @@ struct SidebarView: View {
                                 Image(systemName: "plus.circle.fill").font(.system(size: AppLook.fs(11)))
                                 Text("Nouveau projet").font(.system(size: AppLook.fs(11), weight: .semibold))
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(AppLook.onAccent)
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .background(Color.accent)
                             .clipShape(Capsule())
@@ -570,14 +570,14 @@ struct SidebarView: View {
                         Text(project.name).font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
                         if let days = chapter.daysSinceSent(), chapter.reviewState == .sent {
                             Text("· envoyé il y a \(days) j")
-                                .font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted.opacity(0.7))
+                                .font(.system(size: AppLook.fs(10))).foregroundColor(.labelFaint)
                         }
                     }
                 }
                 Spacer()
             }
             .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: AppLook.r(7, 10)).fill(Color.cardBg.opacity(0.7)))
+            .background(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous).fill(Color.cardBg.opacity(0.7)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
@@ -597,7 +597,7 @@ struct SidebarView: View {
                         .foregroundColor(.accentWarm)
                     Text("ÉPINGLÉS")
                         .font(.system(size: AppLook.fs(10), weight: .bold))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                         .kerning(0.8)
                     Spacer()
                 }
@@ -621,7 +621,7 @@ struct SidebarView: View {
                             } label: {
                                 Image(systemName: "pin.slash.fill")
                                     .font(.system(size: AppLook.fs(10)))
-                                    .foregroundColor(.labelMuted.opacity(0.6))
+                                    .foregroundColor(.labelFaint)
                             }
                             .buttonStyle(.pressable).help("Désépingler")
                             .accessibilityLabel("Désépingler")
@@ -646,7 +646,7 @@ struct SidebarView: View {
                                 .font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(item.chapter.name).font(.system(size: AppLook.fs(11), weight: .medium)).lineLimit(1)
-                                Text(item.project.name).font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted.opacity(0.7)).lineLimit(1)
+                                Text(item.project.name).font(.system(size: AppLook.fs(10))).foregroundColor(.labelFaint).lineLimit(1)
                             }
                             Spacer()
                             Button {
@@ -654,7 +654,7 @@ struct SidebarView: View {
                             } label: {
                                 Image(systemName: "pin.slash.fill")
                                     .font(.system(size: AppLook.fs(10)))
-                                    .foregroundColor(.labelMuted.opacity(0.6))
+                                    .foregroundColor(.labelFaint)
                             }
                             .buttonStyle(.pressable).help("Désépingler")
                             .accessibilityLabel("Désépingler")
@@ -693,7 +693,7 @@ struct SidebarView: View {
                     Spacer()
                     Image(systemName: showArchivedSection ? "chevron.up" : "chevron.down")
                         .font(.system(size: AppLook.fs(10), weight: .medium))
-                        .foregroundColor(.labelMuted.opacity(0.6))
+                        .foregroundColor(.labelFaint)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 6)
             }
@@ -704,7 +704,7 @@ struct SidebarView: View {
                     ForEach(archivedProjects) { project in
                         HStack(spacing: 8) {
                             if let tag = project.tag { Circle().fill(tag.color).frame(width: 6, height: 6) }
-                            Image(systemName: "archivebox").font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted.opacity(0.6))
+                            Image(systemName: "archivebox").font(.system(size: AppLook.fs(10))).foregroundColor(.labelFaint)
                             Text(project.name)
                                 .font(.system(size: 12))
                                 .foregroundColor(.labelMuted)
@@ -748,11 +748,11 @@ struct SidebarView: View {
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                 .fill(Color.cardBorder)
                                 .frame(height: 3)
                             if ratio > 0 {
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
                                     .fill(ratio >= 1.0 ? Color.accentGreen : Color.accent)
                                     .frame(width: geo.size.width * CGFloat(ratio), height: 3)
                                     .appAnimation(Motion.progress, value: ratio)
@@ -782,7 +782,7 @@ struct SidebarView: View {
                         .foregroundColor(.labelMuted)
                     HStack(spacing: 3) {
                         ForEach(todaySessions.prefix(12)) { entry in
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                 .fill(sessionDotColor(for: entry))
                                 .frame(width: 10, height: 10)
                                 .help(entry.title)
@@ -841,7 +841,7 @@ struct SidebarView: View {
                 if count > 0 {
                     Text("\(count)")
                         .font(.system(size: AppLook.fs(10), weight: .bold, design: AppLook.fontDesign))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 4).padding(.vertical, 1)
                         .background(Capsule().fill(Color.accentWarm))
                         .offset(x: 4, y: -4)
@@ -952,7 +952,7 @@ private struct NavItemRow: View {
         Button(action: action) {
             HStack(spacing: 0) {
                 // Left accent bar
-                RoundedRectangle(cornerRadius: 1.5)
+                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                     .fill(isSelected && !AppLook.tiles   // 5.24 : en Tuiles, la ligne choisie est une pastille pleine
                           ? LinearGradient(colors: [.accentWarm, .accentGold], startPoint: .top, endPoint: .bottom)
                           : LinearGradient(colors: [Color.clear], startPoint: .top, endPoint: .bottom))
@@ -964,7 +964,7 @@ private struct NavItemRow: View {
                     Image(systemName: item.icon)
                         .font(.system(size: 12, weight: .medium))
                         .frame(width: 16)
-                        .foregroundColor(isSelected ? (AppLook.tiles ? TilesTheme.onBlue : .accentWarm) : (isHovering ? .primary.opacity(0.7) : .labelMuted.opacity(0.7)))
+                        .foregroundColor(isSelected ? (AppLook.tiles ? TilesTheme.onBlue : .accentWarm) : (isHovering ? .primary.opacity(0.7) : .labelFaint))
                     Text(item.rawValue)
                         .font(.system(size: AppLook.tiles ? 13 : 12.5, weight: isSelected ? .semibold : .regular))
                         .foregroundColor(isSelected ? (AppLook.tiles ? TilesTheme.onBlue : .primary) : (isHovering ? .primary.opacity(0.85) : .secondary.opacity(0.75)))
@@ -972,10 +972,10 @@ private struct NavItemRow: View {
                     if isHovering, let hint = item.shortcutHint {
                         Text(hint)
                             .font(.system(size: AppLook.fs(10), weight: .medium, design: .monospaced))
-                            .foregroundColor(.labelMuted.opacity(0.7))
+                            .foregroundColor(.labelFaint)
                             .padding(.horizontal, 5).padding(.vertical, 2)
                             .background(Color.fieldBg)
-                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                             .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .trailing)))
                     }
                 }
@@ -1021,18 +1021,18 @@ struct FolderFormView: View {
                     Button("Annuler") { onCancel() }
                         .font(.system(size: 13, weight: .medium)).foregroundColor(.labelMuted)
                         .padding(.horizontal, 18).padding(.vertical, 10).background(Color.cardBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                         .buttonStyle(.pressable).keyboardShortcut(.escape)
                     Spacer()
                     Button("Créer") {
                         guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
                         onSave()
                     }
-                    .font(.system(size: 13, weight: .semibold)).foregroundColor(.white)
+                    .font(.system(size: 13, weight: .semibold)).foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 22).padding(.vertical, 10)
                     .background(!name.trimmingCharacters(in: .whitespaces).isEmpty ? Color.accent : Color.cardBorder)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
                     .buttonStyle(.pressable).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                     .keyboardShortcut(.return)
                 }
@@ -1075,11 +1075,11 @@ private struct ArchivedChaptersPopover: View {
             Divider()
             if items.isEmpty {
                 VStack(spacing: 6) {
-                    Image(systemName: "tray").font(.system(size: 18)).foregroundColor(.labelMuted.opacity(0.5))
+                    Image(systemName: "tray").font(.system(size: 18)).foregroundColor(.labelFaint)
                     Text("Aucun chapitre archivé.")
                         .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                     Text("Glisse un chapitre sur l'icône 🗄 pour le mettre de côté.")
-                        .font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted.opacity(0.7))
+                        .font(.system(size: AppLook.fs(10))).foregroundColor(.labelFaint)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity).padding(.horizontal, 16).padding(.vertical, 22)
@@ -1110,7 +1110,7 @@ private struct ArchivedChaptersPopover: View {
                                 .buttonStyle(.pressable)
                             }
                             .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(RoundedRectangle(cornerRadius: AppLook.r(6, 10)).fill(Color.cardBg.opacity(0.7)))
+                            .background(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous).fill(Color.cardBg.opacity(0.7)))
                         }
                     }
                     .padding(8)
@@ -1262,7 +1262,7 @@ struct FolderSidebarRow: View {
             }
         }
         .background(AppLook.buttonShape(8).fill(Color.accent.opacity(0.03)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
         .sheet(isPresented: $showAddSubfolder) {
             FolderFormView(
                 name: $newSubfolderName,
@@ -1339,21 +1339,21 @@ struct FolderSidebarRow: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 7)
         .background(
-            RoundedRectangle(cornerRadius: AppLook.r(7, 10))
+            RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
                 .fill(isDropTarget ? Color.accent.opacity(0.18) : Color.clear)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(7, 10))
+            RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
                 .stroke(isDropTarget ? Color.accent : Color.clear, lineWidth: 1)
         )
         .draggable("pf:\(folder.id.uuidString)") {
             HStack(spacing: 6) {
-                Image(systemName: "folder.fill").font(.system(size: AppLook.fs(11))).foregroundColor(.white)
+                Image(systemName: "folder.fill").font(.system(size: AppLook.fs(11))).foregroundColor(AppLook.onAccent)
                 Text(folder.name).font(.system(size: 12, weight: .medium))
             }
             .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(Color.accent.opacity(0.85)).foregroundColor(.white)
-            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+            .background(Color.accent.opacity(0.85)).foregroundColor(AppLook.onAccent)
+            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
         }
         .dropDestination(for: String.self) { items, _ in
             guard let raw = items.first else { return false }
@@ -1564,8 +1564,8 @@ private struct InlineRenameField: View {
             .font(font)
             .foregroundColor(foreground)
             .padding(.vertical, 1).padding(.horizontal, 4)
-            .background(RoundedRectangle(cornerRadius: 4).fill(Color.fieldBg))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.accent.opacity(0.6), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.fieldBg))
+            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Color.accent.opacity(0.6), lineWidth: 1))
             .focused($focused)
             .onAppear { focused = true }
             .onSubmit {
@@ -1711,7 +1711,7 @@ struct ProjectSidebarRow: View {
                             if let summary = chapterCountSummary, !AppLook.tiles {   // 5.33 : au survol en Tuiles
                                 Text(summary)
                                     .font(.system(size: AppLook.fs(10), weight: .medium))
-                                    .foregroundColor(.labelMuted.opacity(0.7))
+                                    .foregroundColor(.labelFaint)
                                     .lineLimit(1)
                             }
                         }
@@ -1860,8 +1860,8 @@ struct ProjectSidebarRow: View {
                     Text(project.name).font(.system(size: 12, weight: .medium))
                 }
                 .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(Color.accent.opacity(0.85)).foregroundColor(.white)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                .background(Color.accent.opacity(0.85)).foregroundColor(AppLook.onAccent)
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             // Drop target : (a) réordonner les projets, (b) déplacer un (ou plusieurs) chapitres vers ce projet
             .dropDestination(for: String.self) { items, _ in
@@ -1885,7 +1885,7 @@ struct ProjectSidebarRow: View {
             }
             .overlay(alignment: .top) {
                 if dropTargetProjectId == project.id {
-                    RoundedRectangle(cornerRadius: 1).fill(Color.accent).frame(height: 2)
+                    RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Color.accent).frame(height: 2)
                 }
             }
 
@@ -1930,8 +1930,8 @@ struct ProjectSidebarRow: View {
                                             .font(.system(size: AppLook.fs(11), weight: .medium))
                                     }
                                     .padding(.horizontal, 10).padding(.vertical, 6)
-                                    .background(Color.accentWarm.opacity(0.85)).foregroundColor(.white)
-                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                                    .background(Color.accentWarm.opacity(0.85)).foregroundColor(AppLook.onAccent)
+                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                                 }
                                 .dropDestination(for: String.self) { items, _ in
                                     guard let raw = items.first else { return false }
@@ -1945,7 +1945,7 @@ struct ProjectSidebarRow: View {
                                 }
                                 .overlay(alignment: .top) {
                                     if dropTargetChapterId == chapter.id {
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.accentWarm).frame(height: 2)
+                                        RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Color.accentWarm).frame(height: 2)
                                             .padding(.leading, 20)
                                     }
                                 }
@@ -1978,12 +1978,12 @@ struct ProjectSidebarRow: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: "folder.fill")
                                         .font(.system(size: AppLook.fs(11)))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(AppLook.onAccent)
                                     Text(folder.name).font(.system(size: AppLook.fs(11), weight: .medium))
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 6)
-                                .background(Color.accent.opacity(0.85)).foregroundColor(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                                .background(Color.accent.opacity(0.85)).foregroundColor(AppLook.onAccent)
+                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                             }
                         }
                         // Zone de drop : déplacer un dossier tout à la fin
@@ -2235,7 +2235,7 @@ private struct ChapterFolderSidebarRow: View {
                     } label: {
                         Image(systemName: "ellipsis").font(.system(size: AppLook.fs(10), weight: .medium)).foregroundColor(.secondary)
                             .frame(width: 18, height: 18)
-                            .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.07)))
+                            .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.primary.opacity(0.07)))
                     }
                     .menuStyle(.borderlessButton).fixedSize()
                     .help("Options du dossier").modifier(RevealOnRowHover())
@@ -2243,11 +2243,11 @@ private struct ChapterFolderSidebarRow: View {
                 }
                 .padding(.horizontal, 8).padding(.vertical, 6)
                 .background(
-                    RoundedRectangle(cornerRadius: AppLook.r(7, 10))
+                    RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
                         .fill(isDropTarget ? Color.accent.opacity(0.18) : (AppLook.tiles ? Color.clear : Color.primary.opacity(0.03)))   // 5.36
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: AppLook.r(7, 10))
+                    RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
                         .stroke(isDropTarget ? Color.accent : Color.clear, lineWidth: 1)
                 )
                 .help(folderTooltip)
@@ -2300,12 +2300,12 @@ private struct ChapterFolderSidebarRow: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: "folder.fill")
                                         .font(.system(size: AppLook.fs(11)))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(AppLook.onAccent)
                                     Text(sub.name).font(.system(size: AppLook.fs(11), weight: .medium))
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 6)
-                                .background(Color.accent.opacity(0.85)).foregroundColor(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                                .background(Color.accent.opacity(0.85)).foregroundColor(AppLook.onAccent)
+                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                             }
                         }
                         // Chapitres directs
@@ -2342,8 +2342,8 @@ private struct ChapterFolderSidebarRow: View {
                                             .font(.system(size: AppLook.fs(11), weight: .medium))
                                     }
                                     .padding(.horizontal, 10).padding(.vertical, 6)
-                                    .background(Color.accentWarm.opacity(0.85)).foregroundColor(.white)
-                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                                    .background(Color.accentWarm.opacity(0.85)).foregroundColor(AppLook.onAccent)
+                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                                 }
                             }
                         }
@@ -2509,8 +2509,8 @@ struct ChapterSidebarRow: View {
                 if goal > 0 && !compactMode {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 2).fill(statusColor.opacity(0.15)).frame(height: 3)
-                            RoundedRectangle(cornerRadius: 2).fill(statusColor)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(statusColor.opacity(0.15)).frame(height: 3)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(statusColor)
                                 .frame(width: geo.size.width * ratio, height: 3)
                         }
                     }
@@ -2528,13 +2528,13 @@ struct ChapterSidebarRow: View {
                            let parsed = DataStore.parseDate(lastDate) {
                             Text("Modifié " + relativeDate(parsed))
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.6))
+                                .foregroundColor(.labelFaint)
                         }
                         if let eta = store.estimatedCompletionDate(for: chapter.id, in: projectId) {
                             let label = projectionLabel(eta)
                             Text("⏱ " + label)
                                 .font(.system(size: AppLook.fs(10), weight: .medium))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                         }
                         if !chapter.isCompleted, let deadline = chapter.deadline, let date = DataStore.parseDate(deadline) {
                             Text("Échéance : " + DataStore.formatDate(date))
@@ -2627,8 +2627,8 @@ struct ChapterSidebarRow: View {
                 : (AppLook.tiles ? (isActive ? Color.primary.opacity(0.07) : Color.clear)
                    : (isActive ? Color.accent.opacity(0.08) : Color.cardBg.opacity(0.7)))
             )
-            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                 .stroke(
                     isMultiSelected ? Color.accentWarm.opacity(0.55)
                     : (AppLook.tiles ? Color.clear : (isActive ? Color.accent.opacity(0.25) : Color.cardBorder)),
@@ -2729,7 +2729,7 @@ struct ChapterSidebarRow: View {
         if chapter.notes != nil {
             Image(systemName: "note.text")
                 .font(.system(size: AppLook.fs(10)))
-                .foregroundColor(.labelMuted.opacity(0.6))
+                .foregroundColor(.labelFaint)
         }
         // #36 — Tags libres (premiers 2 tags)
         ForEach(chapter.customTags.prefix(2), id: \.self) { tag in
@@ -2743,7 +2743,7 @@ struct ChapterSidebarRow: View {
         if !chapter.countsInThesisTotal {
             Image(systemName: "tray.full")
                 .font(.system(size: AppLook.fs(10)))
-                .foregroundColor(.labelMuted.opacity(0.7))
+                .foregroundColor(.labelFaint)
                 .help("Hors total de la thèse")
         }
         if chapter.isCompleted {
@@ -2761,7 +2761,7 @@ struct ChapterSidebarRow: View {
         if let st = chapter.status, !chapter.isCompleted {
             Text(st.label)
                 .font(.system(size: AppLook.fs(10), weight: .semibold))
-                .foregroundColor(Color(hex: st.color))
+                .foregroundColor(st.textColor)
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, 7).padding(.vertical, 2)

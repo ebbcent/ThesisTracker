@@ -23,7 +23,7 @@ struct DailySnapshotWidget: View {
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color(hex: "#7C3AED").opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "camera.viewfinder")
@@ -91,8 +91,8 @@ struct DailySnapshotWidget: View {
                         }
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 2).fill(Color.cardBorder).frame(height: 4)
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.cardBorder).frame(height: 4)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
                                     .fill(r >= 1.0 ? Color.accentGreen : Color.accent)
                                     .frame(width: geo.size.width * r, height: 4)
                             }

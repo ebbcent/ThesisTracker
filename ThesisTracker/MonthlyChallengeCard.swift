@@ -27,7 +27,7 @@ struct MonthlyChallengeCard: View {
                 // Header
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(ringColor.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: ratio >= 1.0 ? "trophy.fill" : "calendar.badge.clock")
@@ -116,10 +116,10 @@ struct MonthlyChallengeCard: View {
     private var progressBar: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 3)
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .fill(Color.cardBorder)
                     .frame(height: 6)
-                RoundedRectangle(cornerRadius: 3)
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .fill(LinearGradient(colors: [ringColor.opacity(0.7), ringColor],
                                         startPoint: .leading, endPoint: .trailing))
                     .frame(width: geo.size.width * animatedRatio, height: 6)
@@ -132,7 +132,7 @@ struct MonthlyChallengeCard: View {
         HStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.system(size: AppLook.fs(10)))
-                .foregroundColor(.labelMuted.opacity(0.6))
+                .foregroundColor(.labelFaint)
                 .frame(width: 12)
             Text(text)
                 .font(.system(size: AppLook.fs(11)))

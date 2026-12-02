@@ -15,6 +15,8 @@ struct HeatmapView: View {
     @State private var cachedWeeks: [[Date?]] = []
     @State private var cachedLabels: [(col: Int, name: String)] = []
     @State private var cachedMetrics: ActivityMetrics = ActivityMetrics(totals: [:])
+    /// 5.41 — niveau de couleur de chaque jour écrit, relatif à l'objectif du jour.
+    @State private var cachedLevels: [String: Int] = [:]
 
     private static let monthFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -50,7 +52,8 @@ struct HeatmapView: View {
                 heatmapCard(totals: cachedTotals, weeks: cachedWeeks, monthLabels: cachedLabels)
                 legendRow
             }
-            .padding(20)
+            .padding(.vertical, 20)
+            .pageFrame()   // 5.41 — marges de page communes
         }
         .onAppear { rebuildCache() }
         .onChange(of: selectedProjectId) { rebuildCache() }
@@ -65,6 +68,7 @@ struct HeatmapView: View {
         cachedTotals = totals
         cachedWeeks = weeks
         cachedLabels = monthLabels(for: weeks)
+        cachedLevels = levels(for: totals)
         // Les chiffres (total, jours actifs, moyenne, meilleur jour) portent sur les
         // 365 jours affichés, pas sur tout l'historique.
         cachedMetrics = ActivityMetrics(totals: Self.totalsInWindow(totals, endingOn: Date(), calendar: cal))
@@ -84,66 +88,24 @@ struct HeatmapView: View {
 
     // ── Header ────────────────────────────────────────────────────────────────
 
+    // 5.41 — en-tête de page commun : bouton rond de barre latérale, « Activité » orthographié, export PNG en bouton rond.
     private func headerView(metrics: ActivityMetrics) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            Button {
-                withAppAnimation(.easeOut(duration: 0.15)) { showSidebar.toggle() }
-            } label: {
-                Image(systemName: "sidebar.left")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(showSidebar ? .accent : .labelMuted)
-                    .frame(width: 36, height: 36)
-                    .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
-                            .fill(showSidebar ? Color.accent.opacity(0.15) : Color.glassFill)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: AppLook.r(10, 14))
-                                    .stroke(showSidebar ? Color.accent.opacity(0.4) : Color.glassBorder, lineWidth: 1)
-                            )
-                    )
-            }
-            .buttonStyle(.pressable)
-            .help("Afficher ou masquer la barre latérale")
-            .accessibilityLabel("Afficher ou masquer la barre latérale")
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Activite")
-                    .font(.system(size: 20, weight: .bold, design: AppLook.fontDesign))
-                    .foregroundColor(.primary)
-                Text("365 derniers jours · \(metrics.activeDays) jour(s) actif(s)")
-                    .font(.system(size: 12))
-                    .foregroundColor(.labelMuted)
-            }
-
-            Spacer()
-
-            // #33 — Export heatmap PNG
-            Button { exportHeatmapAsPNG(metrics: metrics) } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: pngExportSuccess ? "checkmark" : "photo.on.rectangle")
-                        .font(.system(size: 12))
-                        .foregroundColor(pngExportSuccess ? .accentGreen : .labelMuted)
-                    Text(pngExportSuccess ? "Sauvegardé" : "PNG")
-                        .font(.system(size: 11, weight: .medium))
-                        .lineLimit(1)
-                        .foregroundColor(pngExportSuccess ? .accentGreen : .labelMuted)
-                }
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Color.glassFill)
-                .clipShape(AppLook.buttonShape(10))
-                .overlay(AppLook.buttonShape(10).stroke(
-                    pngExportSuccess ? Color.accentGreen.opacity(0.4) : Color.glassBorder, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-            }
-            .buttonStyle(.pressable)
-            .appAnimation(.easeInOut(duration: 0.2), value: pngExportSuccess)
-            .help("Exporter la heatmap en image PNG")
-        }
+        PageHeader(title: "Activité",
+                   subtitle: "365 derniers jours · \(metrics.activeDays) jour(s) actif(s)",
+                   leading: { SidebarToggleButton(isShown: $showSidebar) },
+                   trailing: {
+                       PageHeaderButton(systemImage: pngExportSuccess ? "checkmark" : "photo.on.rectangle",
+                                        help: pngExportSuccess ? "Image PNG enregistrée" : "Exporter la heatmap en image PNG",
+                                        isActive: pngExportSuccess) {
+                           exportHeatmapAsPNG(metrics: metrics)
+                       }
+                       .appAnimation(.easeInOut(duration: 0.2), value: pngExportSuccess)
+                   })
     }
 
     private func exportHeatmapAsPNG(metrics: ActivityMetrics) {
         let totals = Self.totalsInWindow(cachedTotals, endingOn: Date(), calendar: cal)
-        let snapshot = HeatmapSnapshotView(totals: totals, activeDays: metrics.activeDays)
+        let snapshot = HeatmapSnapshotView(totals: totals, activeDays: metrics.activeDays, levels: cachedLevels)
         let host = NSHostingView(rootView: snapshot)
         let size = NSSize(width: 900, height: 200)
         host.setFrameSize(size)
@@ -189,13 +151,7 @@ struct HeatmapView: View {
             Text(name)
                 .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
                 .lineLimit(1)
-                .foregroundColor(isSelected ? .white : .labelMuted)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(isSelected ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
-                .contentShape(Capsule())
+                .filterChip(selected: isSelected)   // 5.41 — pastille de filtre commune
         }
         .buttonStyle(.pressable)
     }
@@ -204,10 +160,11 @@ struct HeatmapView: View {
 
     private func statsRow(metrics: ActivityMetrics) -> some View {
         HStack(spacing: 12) {
-            MiniStatCard(label: "Total 1 an", value: fmt(metrics.totalChars), unit: "car.", color: .accent)
+            // 5.41 — unité « signes », « Moy./séance » orthographié, plus d'or écrit en dur
+            MiniStatCard(label: "Total 1 an", value: fmt(metrics.totalChars), unit: "signes", color: .accent)
             MiniStatCard(label: "Jours actifs", value: "\(metrics.activeDays)", unit: "j", color: .accentWarm)
-            MiniStatCard(label: "Moy./seance", value: fmt(metrics.averagePerActiveDay), unit: "car.", color: .accentGreen)
-            MiniStatCard(label: "Meilleur jour", value: fmt(metrics.bestDayCount), unit: "car.", color: Color(red: 0.843, green: 0.700, blue: 0.125))
+            MiniStatCard(label: "Moy./séance", value: fmt(metrics.averagePerActiveDay), unit: "signes", color: .accentGreen)
+            MiniStatCard(label: "Meilleur jour", value: fmt(metrics.bestDayCount), unit: "signes", color: Color.semYellow)
         }
     }
 
@@ -220,7 +177,7 @@ struct HeatmapView: View {
                     Color.clear.frame(height: 16)
                     ForEach(monthLabels, id: \.col) { item in
                         Text(item.name)
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.system(size: AppLook.fs(10), weight: .medium))
                             .foregroundColor(.labelMuted)
                             .offset(x: CGFloat(item.col) * (cellSize + cellGap) + 28)
                     }
@@ -230,7 +187,7 @@ struct HeatmapView: View {
                     VStack(spacing: cellGap) {
                         ForEach(["L", "M", "M", "J", "V", "S", "D"], id: \.self) { day in
                             Text(day)
-                                .font(.system(size: 10, weight: .medium))
+                                .font(.system(size: AppLook.fs(10), weight: .medium))
                                 .foregroundColor(.labelMuted)
                                 .frame(width: 24, height: cellSize, alignment: .trailing)
                         }
@@ -244,7 +201,7 @@ struct HeatmapView: View {
                                     ForEach(0..<7, id: \.self) { row in
                                         if let date = weeks[col][row] {
                                             let dateString = DataStore.dateString(from: date)
-                                            let level = intensity(totals[dateString] ?? 0)
+                                            let level: Int = cachedLevels[dateString] ?? 0
                                             HeatmapCell(
                                                 dateString: dateString,
                                                 level: level,
@@ -282,57 +239,64 @@ struct HeatmapView: View {
 
         return HStack(spacing: 10) {
             Circle()
-                .fill(count > 0 ? Color.accent : Color.white.opacity(0.15))
+                .fill(count > 0 ? Color.accent : Color.trackBg)
                 .frame(width: 7, height: 7)
 
             Text(displayDate)
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: AppLook.fs(11), weight: .medium))
                 .foregroundColor(.primary)
 
             Spacer()
 
             if count > 0 {
                 Text(fmt(count) + " signes écrits")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .font(.system(size: AppLook.fs(11), weight: .semibold, design: .monospaced))
                     .foregroundColor(.accent)
             } else {
                 Text("Aucune écriture")
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.labelMuted)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+            RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                 .stroke(Color.cardBorder, lineWidth: 1)
         )
     }
 
     // ── Legend ────────────────────────────────────────────────────────────────
 
+    // 5.41 — légende chiffrée : les paliers suivent l'objectif du jour, non plus des seuils fixes.
     private var legendRow: some View {
         HStack(spacing: 8) {
             Text("Moins")
-                .font(.system(size: 10))
+                .font(.system(size: AppLook.fs(10)))
                 .foregroundColor(.labelMuted)
 
             ForEach(0..<5) { level in
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(cellColor(level))
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(Self.levelColor(level))
                     .frame(width: cellSize, height: cellSize)
             }
 
             Text("Plus")
-                .font(.system(size: 10))
+                .font(.system(size: AppLook.fs(10)))
                 .foregroundColor(.labelMuted)
+
+            Text("25 % · 50 % · 100 % de l'objectif")
+                .font(.system(size: AppLook.fs(10)))
+                .foregroundColor(.labelMuted)
+                .lineLimit(1)
+                .help("Paliers de couleur : écrit, puis 25 %, 50 % et 100 % de l'objectif du jour (objectif habituel les jours de repos).")
 
             Spacer()
 
-            Text("1 carre = 1 jour")
-                .font(.system(size: 10))
+            Text("1 carré = 1 jour")
+                .font(.system(size: AppLook.fs(10)))
                 .foregroundColor(.labelMuted)
         }
     }
@@ -384,17 +348,38 @@ struct HeatmapView: View {
         return labels
     }
 
-    private func intensity(_ value: Int) -> Int {
-        if value == 0 { return 0 }
-        if value < 400 { return 1 }
-        if value < 1200 { return 2 }
-        if value < 2500 { return 3 }
-        return 4
+    /// 5.41 — niveau de couleur (0 à 4) d'un jour, relatif à l'objectif : 1 dès qu'on a écrit,
+    /// 2 à 25 %, 3 à 50 %, 4 à 100 %. Sans objectif (≤ 0), tout jour écrit vaut le niveau 1.
+    static func heatLevel(count: Int, goal: Int) -> Int {
+        if count <= 0 { return 0 }
+        if goal <= 0 { return 1 }
+        let ratio: Double = Double(count) / Double(goal)
+        if ratio >= 1.0 { return 4 }
+        if ratio >= 0.5 { return 3 }
+        if ratio >= 0.25 { return 2 }
+        return 1
     }
 
-    private func cellColor(_ level: Int) -> Color {
+    /// 5.41 — objectif servant d'échelle pour un jour : celui du jour, ou l'objectif habituel
+    /// les jours de repos (objectif du jour à 0).
+    static func scaleGoal(store: DataStore, dateString: String) -> Int {
+        let dayGoal: Int = store.dailyGoal(forDateString: dateString)
+        return dayGoal > 0 ? dayGoal : store.data.dailyGoal
+    }
+
+    /// 5.41 — niveaux des jours écrits (les jours absents valent 0).
+    private func levels(for totals: [String: Int]) -> [String: Int] {
+        var result: [String: Int] = [:]
+        for (day, count) in totals where count > 0 {
+            result[day] = Self.heatLevel(count: count, goal: Self.scaleGoal(store: store, dateString: day))
+        }
+        return result
+    }
+
+    /// Couleur d'un niveau ; jours vides sur `trackBg`.
+    static func levelColor(_ level: Int) -> Color {
         switch level {
-        case 0: return Color.white.opacity(0.07)
+        case 0: return Color.trackBg
         case 1: return Color.accent.opacity(0.28)
         case 2: return Color.accent.opacity(0.55)
         case 3: return Color.accent.opacity(0.78)
@@ -418,26 +403,17 @@ private struct HeatmapCell: View {
     let onTap: () -> Void
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 3)
-            .fill(isHovered ? Color.white.opacity(0.9) : cellColor(level))
+        // 5.41 — case survolée : contour à l'accent (le remplissage blanc éblouissait en sombre)
+        RoundedRectangle(cornerRadius: 3, style: .continuous)
+            .fill(HeatmapView.levelColor(level))
             .frame(width: cellSize, height: cellSize)
             .overlay(
-                RoundedRectangle(cornerRadius: 3)
-                    .stroke(isHovered ? Color.accent : Color.clear, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .strokeBorder(isHovered ? Color.accent : Color.clear, lineWidth: 2)
             )
             .contentShape(Rectangle())
             .onHover { onHoverChange($0) }
             .onTapGesture { onTap() }
-    }
-
-    private func cellColor(_ level: Int) -> Color {
-        switch level {
-        case 0: return Color.white.opacity(0.07)
-        case 1: return Color.accent.opacity(0.28)
-        case 2: return Color.accent.opacity(0.55)
-        case 3: return Color.accent.opacity(0.78)
-        default: return Color.accent
-        }
     }
 }
 
@@ -462,6 +438,8 @@ private struct ActivityMetrics {
 struct HeatmapSnapshotView: View {
     let totals: [String: Int]
     let activeDays: Int
+    /// 5.41 — niveaux relatifs à l'objectif du jour (vide : repli sur la part du meilleur jour).
+    var levels: [String: Int] = [:]
 
     private let cellSize: CGFloat = 11
     private let cellGap: CGFloat = 2
@@ -494,7 +472,11 @@ struct HeatmapSnapshotView: View {
     private func cellColor(for date: Date) -> Color {
         let str = DataStore.dateString(from: date)
         let val = totals[str] ?? 0
-        if val == 0 { return Color.white.opacity(0.06) }
+        if val == 0 { return Color.trackBg }
+        if let level = levels[str] {
+            let opacities: [Double] = [0, 0.28, 0.55, 0.78, 1.0]
+            return Color.semBlue.opacity(opacities[min(max(level, 0), 4)])
+        }
         let ratio = intensity(for: date)
         return Color.semBlue.opacity(0.2 + 0.8 * ratio)
     }
@@ -521,7 +503,7 @@ struct HeatmapSnapshotView: View {
                     VStack(spacing: cellGap) {
                         ForEach(0..<7, id: \.self) { dayIdx in
                             if dayIdx < week.count, let date = week[dayIdx] {
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
                                     .fill(cellColor(for: date))
                                     .frame(width: cellSize, height: cellSize)
                             } else {

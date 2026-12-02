@@ -202,35 +202,35 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 16) {
 
                         // ── Objectifs ──────────────────────────────────
-                        settingsSection("OBJECTIFS") {
+                        settingsSection("Objectifs") {
                             VStack(spacing: 0) {
                                 GoalRow(
                                     icon: "sun.max.fill", color: Color.accent,
                                     label: "Objectif journalier",
-                                    subtitle: useWordCount ? "Mots par jour" : "Caractères par jour",
+                                    subtitle: useWordCount ? "Mots par jour" : "Signes par jour",
                                     text: $dailyGoalText, useWordCount: useWordCount
                                 )
                                 Divider().padding(.leading, 48)
                                 GoalRow(
                                     icon: "calendar.badge.clock", color: Color.accentWarm,
                                     label: "Objectif 30 jours",
-                                    subtitle: useWordCount ? "Mots sur 30 jours glissants" : "Caractères sur 30 jours glissants",
+                                    subtitle: useWordCount ? "Mots sur 30 jours glissants" : "Signes sur 30 jours glissants",
                                     text: $monthlyGoalText, useWordCount: useWordCount
                                 )
                                 Divider().padding(.leading, 48)
                                 GoalRow(
                                     icon: "calendar", color: Color.accentGold,
                                     label: "Objectif hebdomadaire",
-                                    subtitle: useWordCount ? "Mots par semaine" : "Caractères par semaine",
+                                    subtitle: useWordCount ? "Mots par semaine" : "Signes par semaine",
                                     text: $weeklyGoalText, useWordCount: useWordCount
                                 )
                                 Divider().padding(.leading, 48)
                                 // #24 — Buffer de sécurité
                                 HStack(spacing: 14) {
                                     ZStack {
-                                        Circle().fill(Color.red.opacity(0.10)).frame(width: 34, height: 34)
+                                        Circle().fill(Color.semRed.opacity(0.10)).frame(width: 34, height: 34)
                                         Image(systemName: "shield.lefthalf.filled")
-                                            .font(.system(size: 13)).foregroundColor(.red.opacity(0.7))
+                                            .font(.system(size: 13)).foregroundColor(.semRed.opacity(0.7))
                                     }
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text("Buffer de sécurité")
@@ -253,7 +253,7 @@ struct SettingsView: View {
                         }
 
                         // ── Objectif variable ──────────────────────────
-                        settingsSection("OBJECTIF PAR JOUR") {
+                        settingsSection("Objectif par jour") {
                             VStack(spacing: 0) {
                                 HStack(spacing: 14) {
                                     ZStack {
@@ -299,8 +299,8 @@ struct SettingsView: View {
                                                 .frame(width: 80)
                                                 .padding(.horizontal, 8).padding(.vertical, 5)
                                                 .background(Color.fieldBg)
-                                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
-                                                .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10))
+                                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
+                                                .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
                                                     .stroke(Color.cardBorder, lineWidth: 1))
                                                 Text(useWordCount ? "mots" : "signes")
                                                     .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
@@ -308,7 +308,7 @@ struct SettingsView: View {
                                                 if wdGoalTexts[wd]?.isEmpty ?? true {
                                                     Text("= global")
                                                         .font(.system(size: AppLook.fs(10)))
-                                                        .foregroundColor(.labelMuted.opacity(0.6))
+                                                        .foregroundColor(.labelFaint)
                                                 }
                                             }
                                             .padding(.horizontal, 14).padding(.vertical, 7)
@@ -321,17 +321,17 @@ struct SettingsView: View {
                         }
 
                         // ── Calendrier d'écriture (5.9) ────────────────
-                        settingsSection("CALENDRIER D'ÉCRITURE") {
+                        settingsSection("Calendrier d'écriture") {
                             WritingScheduleSettingsView(store: store)
                         }
 
                         // ── Créneaux d'écriture (5.11) ─────────────────
-                        settingsSection("CRÉNEAUX D'ÉCRITURE") {
+                        settingsSection("Créneaux d'écriture") {
                             WritingSlotsSettingsView(store: store)
                         }
 
                         // ── Raccourcis clavier (#40) ──────────────��────
-                        settingsSection("RACCOURCIS CLAVIER (⌘⇧ + …)") {
+                        settingsSection("Raccourcis clavier (⌘⇧ + …)") {
                             VStack(spacing: 0) {
                                 shortcutRow(
                                     icon: "pencil.and.outline",
@@ -360,7 +360,7 @@ struct SettingsView: View {
                         }
 
                         // ── Données & Sauvegarde (#64 #66 #67 #68 #69) ────
-                        settingsSection("DONNÉES & SAUVEGARDE") {
+                        settingsSection("Données & sauvegarde") {
                             VStack(spacing: 0) {
 
                                 // #64 — Snapshots
@@ -415,7 +415,7 @@ struct SettingsView: View {
                                             .foregroundColor(.blue)
                                             .padding(.horizontal, 10).padding(.vertical, 5)
                                             .background(Color.blue.opacity(0.1))
-                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                                             .buttonStyle(.pressable)
                                     }
                                 }
@@ -426,7 +426,7 @@ struct SettingsView: View {
                                 // #68 — Compaction
                                 HStack(spacing: 14) {
                                     ZStack {
-                                        Circle().fill(Color.orange.opacity(0.12)).frame(width: 34, height: 34)
+                                        Circle().fill(Color.semOrange.opacity(0.12)).frame(width: 34, height: 34)
                                         Image(systemName: "archivebox.fill")
                                             .font(.system(size: 14)).foregroundColor(.semOrange)
                                     }
@@ -446,8 +446,8 @@ struct SettingsView: View {
                                         .font(.system(size: 12, weight: .medium))
                                         .foregroundColor(.semOrange)
                                         .padding(.horizontal, 10).padding(.vertical, 5)
-                                        .background(Color.orange.opacity(0.1))
-                                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                                        .background(Color.semOrange.opacity(0.1))
+                                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                                         .buttonStyle(.pressable)
                                 }
                                 .padding(14)
@@ -470,14 +470,14 @@ struct SettingsView: View {
                                     VStack(alignment: .leading, spacing: 6) {
                                         HStack(spacing: 6) {
                                             Image(systemName: "exclamationmark.triangle.fill")
-                                                .foregroundColor(.red).font(.system(size: 12))
+                                                .foregroundColor(.semRed).font(.system(size: 12))   // 5.41 — couleur de sens
                                             Text("\(store.corruptionIssues.count) problème(s) détecté(s)")
-                                                .font(.system(size: 12, weight: .semibold)).foregroundColor(.red)
+                                                .font(.system(size: 12, weight: .semibold)).foregroundColor(.semRed)
                                         }
                                         ForEach(store.corruptionIssues) { issue in
                                             HStack(alignment: .top, spacing: 6) {
                                                 Image(systemName: issue.severity == .error ? "xmark.circle.fill" : "exclamationmark.circle.fill")
-                                                    .foregroundColor(issue.severity == .error ? .red : .orange)
+                                                    .foregroundColor(issue.severity == .error ? Color.semRed : Color.semAmber)
                                                     .font(.system(size: AppLook.fs(10)))
                                                 Text(issue.message)
                                                     .font(.system(size: AppLook.fs(10), design: .monospaced))
@@ -532,7 +532,7 @@ struct SettingsView: View {
                         ProfessorSettingsSection()
 
                         // ── Affichage ──────────────────────────────────
-                        settingsSection("AFFICHAGE") {
+                        settingsSection("Affichage") {
                             VStack(spacing: 0) {
                                 HStack(spacing: 14) {
                                     ZStack {
@@ -580,7 +580,7 @@ struct SettingsView: View {
                         }
 
                         // ── Thème couleur ──────────────────────────────
-                        settingsSection("THÈME") {
+                        settingsSection("Thème") {
                             VStack(spacing: 0) {
                                 HStack(spacing: 10) {
                                     ZStack {
@@ -636,8 +636,8 @@ struct SettingsView: View {
                             }
                         }
 
-                        // ── Mode focus (#10) ───────────────────────────
-                        settingsSection("MODE FOCUS") {
+                        // ── Écriture immersive (#10) ── 5.41 — nom de la fonction depuis la 5.40 (taille du compteur de l'écran ⌘⇧I)
+                        settingsSection("Écriture immersive") {
                             VStack(spacing: 0) {
                                 HStack(spacing: 12) {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -664,7 +664,7 @@ struct SettingsView: View {
                         }
 
                         // ── Pomodoro & focus (#44 #46 #48) ────────────
-                        settingsSection("POMODORO & FOCUS") {
+                        settingsSection("Pomodoro & focus") {
                             VStack(spacing: 0) {
                                 // #44 — Objectif sessions par semaine
                                 HStack(spacing: 14) {
@@ -691,8 +691,8 @@ struct SettingsView: View {
                                             .frame(width: 48)
                                             .padding(.horizontal, 8).padding(.vertical, 6)
                                             .background(Color.fieldBg)
-                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                                         Text("/ sem.")
                                             .font(.system(size: 12)).foregroundColor(.labelMuted)
                                     }
@@ -742,7 +742,7 @@ struct SettingsView: View {
                         }
 
                         // ── Rappels ────────────────────────────────────
-                        settingsSection("RAPPELS") {
+                        settingsSection("Rappels") {
                             VStack(spacing: 0) {
                                 HStack(spacing: 14) {
                                     ZStack {
@@ -798,7 +798,7 @@ struct SettingsView: View {
 
                                     HStack(spacing: 14) {
                                         ZStack {
-                                            Circle().fill(Color.orange.opacity(0.12)).frame(width: 34, height: 34)
+                                            Circle().fill(Color.semOrange.opacity(0.12)).frame(width: 34, height: 34)
                                             Image(systemName: "flame.fill")
                                                 .font(.system(size: 14)).foregroundColor(.semOrange)
                                         }
@@ -975,11 +975,11 @@ struct SettingsView: View {
                                                     } label: {
                                                         Text(label)
                                                             .font(.system(size: AppLook.fs(10), weight: isOn ? .bold : .regular))
-                                                            .foregroundColor(isOn ? .white : .labelMuted)
+                                                            .foregroundColor(isOn ? AppLook.onAccent : .labelMuted)   // 5.41
                                                             .frame(width: 34, height: 24)
                                                             .background(isOn ? Color.accent : Color.fieldBg)
-                                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
-                                                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10))
+                                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
+                                                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous)
                                                                 .stroke(isOn ? Color.accent : Color.cardBorder, lineWidth: 1))
                                                     }
                                                     .buttonStyle(.pressable)
@@ -1019,7 +1019,7 @@ struct SettingsView: View {
                             .foregroundColor(.labelMuted)
                             .lineLimit(1).truncationMode(.middle)
                         Circle()
-                            .fill(fileExists ? Color.accentGreen : Color.red)
+                            .fill(fileExists ? Color.accentGreen : Color.semRed)
                             .frame(width: 5, height: 5)
                         Spacer()
                         Text("\(store.data.projects.count) projet(s)")
@@ -1033,7 +1033,7 @@ struct SettingsView: View {
                     }
                     if let err = store.loadErrorMessage {
                         Text("⚠ \(err)")
-                            .font(.system(size: AppLook.fs(10), design: .monospaced)).foregroundColor(.red).lineLimit(2)
+                            .font(.system(size: AppLook.fs(10), design: .monospaced)).foregroundColor(.semRed).lineLimit(2)   // 5.41
                     }
 
                     // Boutons Annuler / Enregistrer
@@ -1052,7 +1052,7 @@ struct SettingsView: View {
 
                         Button("Enregistrer") { save() }
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(AppLook.onAccent)   // 5.41
                             .padding(.horizontal, 22).padding(.vertical, 9)
                             .background(Color.accent)
                             .clipShape(AppLook.buttonShape(10))
@@ -1124,15 +1124,21 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func settingsSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(size: AppLook.fs(10), weight: .bold))
-                .foregroundColor(.labelMuted)
-                .kerning(1.2)
+        VStack(alignment: .leading, spacing: AppLook.tiles ? 8 : 6) {
+            // 5.41 — titre en casse normale en Tuiles (SectionHeader) ; petites capitales d'origine sinon.
+            if AppLook.tiles {
+                SectionHeader(title)
+            } else {
+                Text(title.uppercased())
+                    .font(.system(size: AppLook.fs(10), weight: .bold))
+                    .foregroundColor(.labelMuted)
+                    .kerning(1.2)
+            }
+            // 5.41 — liseré de carte absent en Tuiles (AppLook.hairline).
             content()
                 .background(Color.cardBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous).stroke(AppLook.hairline, lineWidth: 1))
         }
     }
 
@@ -1236,8 +1242,8 @@ struct SettingsView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 6).padding(.vertical, 4)
                         .background(Color.fieldBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10)).stroke(Color.cardBorder, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                         .onChange(of: keyBinding.wrappedValue) { old, new in
                             // Garder seulement 1 caractère minuscule
                             let clean: (String) -> String = { raw in
@@ -1309,8 +1315,8 @@ struct GoalRow: View {
                     .frame(width: 76)
                     .padding(.horizontal, 10).padding(.vertical, 7)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                 Text(useWordCount ? "mots" : "signes")
                     .font(.system(size: 12)).foregroundColor(.labelMuted)
                     .fixedSize().frame(minWidth: 44, alignment: .leading)   // 5.37 : « signes » se coupait en deux lignes

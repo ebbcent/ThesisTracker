@@ -62,43 +62,28 @@ struct DeadlineBoardView: View {
 
     // MARK: - Header
 
+    /// Sous-titre de l'en-tête selon l'onglet.
+    private var headerSubtitle: String {
+        switch selectedTab {
+        case .chapitres: return "\(items.count) chapitre\(items.count > 1 ? "s" : "") avec échéance"
+        case .jalons:    return "\(store.allMilestonesSorted.count) jalon(s)"
+        case .next72h:   return "72 heures à venir"
+        case .critique:  return "\(store.criticalPathMilestones.count) jalon(s) bloquant(s)"
+        case .gantt:     return "Vue chronologique"
+        }
+    }
+
+    // 5.41 — en-tête de page commun (bouton rond de barre latérale, titre, actions à droite).
     private var headerView: some View {
+        PageHeader(title: "Échéances", subtitle: headerSubtitle) {
+            SidebarToggleButton(isShown: $showSidebar)
+        } trailing: {
+            headerActions
+        }
+    }
+
+    @ViewBuilder private var headerActions: some View {
         HStack(spacing: 12) {
-            Button {
-                withAppAnimation(.easeOut(duration: 0.15)) { showSidebar.toggle() }
-            } label: {
-                Image(systemName: "sidebar.left")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(showSidebar ? .accent : .labelMuted)
-                    .frame(width: 36, height: 36)
-                    .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
-                            .fill(showSidebar ? Color.accent.opacity(0.10) : Color.glassFill)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
-                                showSidebar ? Color.accent.opacity(0.30) : Color.cardBorder, lineWidth: 1))
-                    )
-            }
-            .buttonStyle(.pressable)
-            .help("Afficher ou masquer la barre latérale")
-            .accessibilityLabel("Afficher ou masquer la barre latérale")
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Échéances")
-                    .font(TypeScale.pageTitle)
-                Text(selectedTab == .chapitres
-                     ? "\(items.count) chapitre\(items.count > 1 ? "s" : "") avec échéance"
-                     : selectedTab == .jalons
-                         ? "\(store.allMilestonesSorted.count) jalon(s)"
-                         : selectedTab == .next72h
-                             ? "72 heures à venir"
-                             : selectedTab == .critique
-                                 ? "\(store.criticalPathMilestones.count) jalon(s) bloquant(s)"
-                                 : "Vue chronologique")
-                    .font(.system(size: 12))
-                    .foregroundColor(.labelMuted)
-            }
-            Spacer()
-
             // #25 — Export .ics
             Button {
                 exportICS()
@@ -134,7 +119,7 @@ struct DeadlineBoardView: View {
                         Text("Jalon")
                             .font(.system(size: 12, weight: .semibold))
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .background(Color.accent)
                     .clipShape(AppLook.buttonShape(8))
@@ -147,37 +132,35 @@ struct DeadlineBoardView: View {
 
     // MARK: - Tab Bar
 
+    // 5.41 — onglets en pastilles communs (CapsuleTabs), avec leurs icônes.
     private var tabBar: some View {
         HStack(spacing: 0) {
-            tabButton("Chapitres", icon: "doc.text",                    tab: .chapitres)
-            tabButton("Jalons",    icon: "flag.fill",                    tab: .jalons)
-            tabButton("Gantt",     icon: "chart.bar.xaxis",              tab: .gantt)
-            tabButton("72h",       icon: "clock.badge.exclamationmark",  tab: .next72h)
-            tabButton("Critique",  icon: "exclamationmark.triangle.fill", tab: .critique)
+            CapsuleTabs(tabs: [Tab.chapitres, .jalons, .gantt, .next72h, .critique],
+                        selection: $selectedTab,
+                        title: { (tab: Tab) -> String in Self.tabTitle(tab) },
+                        icon: { (tab: Tab) -> String? in Self.tabIcon(tab) })
+            Spacer(minLength: 0)
         }
-        .background(FloatingSurface(radius: 10))   // 5.27 : verre en Tuiles
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(AppLook.hairline, lineWidth: 1))
     }
 
-    private func tabButton(_ label: String, icon: String, tab: Tab) -> some View {
-        Button {
-            withAppAnimation(.easeInOut(duration: 0.15)) { selectedTab = tab }
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: AppLook.fs(11)))
-                Text(label)
-                    .font(.system(size: 13, weight: selectedTab == tab ? .semibold : .regular))
-                    .lineLimit(1)
-            }
-            .foregroundColor(selectedTab == tab ? .accent : .labelMuted)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
-            .background(selectedTab == tab ? Color.accent.opacity(0.10) : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(9, 13)))
-            .contentShape(RoundedRectangle(cornerRadius: AppLook.r(9, 13)))
+    private static func tabTitle(_ tab: Tab) -> String {
+        switch tab {
+        case .chapitres: return "Chapitres"
+        case .jalons:    return "Jalons"
+        case .gantt:     return "Gantt"
+        case .next72h:   return "72h"
+        case .critique:  return "Critique"
         }
-        .buttonStyle(.pressable)
+    }
+
+    private static func tabIcon(_ tab: Tab) -> String {
+        switch tab {
+        case .chapitres: return "doc.text"
+        case .jalons:    return "flag.fill"
+        case .gantt:     return "chart.bar.xaxis"
+        case .next72h:   return "clock.badge.exclamationmark"
+        case .critique:  return "exclamationmark.triangle.fill"
+        }
     }
 
     // MARK: - Chapitres tab
@@ -207,7 +190,7 @@ struct DeadlineBoardView: View {
 
     private var classicSummaryRow: some View {
         HStack(spacing: 12) {
-            MiniStatCard(label: "En retard", value: "\(overdueCount)", unit: "", color: .red)
+            MiniStatCard(label: "En retard", value: "\(overdueCount)", unit: "", color: .semRed)
             MiniStatCard(label: "Cette semaine", value: "\(dueThisWeekCount)", unit: "", color: .accentWarm)
             MiniStatCard(label: "Terminés", value: "\(completedCount)", unit: "", color: .accentGreen)
         }
@@ -260,7 +243,7 @@ struct DeadlineBoardView: View {
                                 if store.deadlineBuffer > 0 {
                                     Text("(buffer \(store.deadlineBuffer)j)")
                                         .font(.system(size: AppLook.fs(10)))
-                                        .foregroundColor(.orange.opacity(0.8))
+                                        .foregroundColor(.semAmber.opacity(0.8))
                                 }
                             }
                             Text(progressLabel(latest: latest, goal: item.chapter.goal, useWordCount: store.data.useWordCount)
@@ -270,7 +253,7 @@ struct DeadlineBoardView: View {
                             if let eta {
                                 Text("Projection : \(DataStore.formatDate(eta))")
                                     .font(.system(size: 12))
-                                    .foregroundColor(eta > deadline ? .red : .accentGreen)
+                                    .foregroundColor(eta > deadline ? .semRed : .accentGreen)
                             }
                             // #27 — rythme nécessaire
                             if let pace, !item.chapter.isCompleted {
@@ -297,7 +280,7 @@ struct DeadlineBoardView: View {
                                     .foregroundColor(statusColor(for: deadline))
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(statusColor(for: deadline).opacity(0.1))
-                                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                             }
                         if item.chapter.isCompleted {   // 5.36 : sinon le badge du dessus dit déjà la même chose
                         Text(statusText(for: deadline, completed: item.chapter.isCompleted))
@@ -435,6 +418,9 @@ struct DeadlineBoardView: View {
                 }
                 .buttonStyle(.pressable)
                 .padding(.top, 2)
+                // 5.41 — coche nommée pour VoiceOver.
+                .help(item.milestone.isCompleted ? "Marquer le jalon comme non terminé" : "Marquer le jalon comme terminé")
+                .accessibilityLabel(item.milestone.isCompleted ? "Marquer le jalon comme non terminé" : "Marquer le jalon comme terminé")
 
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 8) {
@@ -462,7 +448,7 @@ struct DeadlineBoardView: View {
 
                     Text(DataStore.formatDate(milestoneDate))
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(isOverdue ? .red.opacity(0.8) : .labelMuted)
+                        .foregroundColor(isOverdue ? .semRed.opacity(0.8) : .labelMuted)
 
                     if let notes = item.milestone.notes, !notes.isEmpty {
                         Text(notes)
@@ -543,9 +529,9 @@ struct DeadlineBoardView: View {
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: 12))
-                        .foregroundColor(.red.opacity(0.5))
+                        .foregroundColor(.semRed.opacity(0.5))
                         .padding(6)
-                        .background(Color.red.opacity(0.06))
+                        .background(Color.semRed.opacity(0.06))
                         .clipShape(Circle())
                 }
                 .buttonStyle(.pressable)
@@ -625,7 +611,7 @@ struct DeadlineBoardView: View {
                             .foregroundColor(u.color)
                             .padding(.horizontal, 7).padding(.vertical, 3)
                             .background(u.color.opacity(0.10))
-                            .clipShape(RoundedRectangle(cornerRadius: 5))
+                            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
 
                     HStack(spacing: 4) {
@@ -667,9 +653,9 @@ struct DeadlineBoardView: View {
                                 Image(systemName: "link").font(.system(size: AppLook.fs(10)))
                                 Text("Bloquant").font(.system(size: AppLook.fs(10), weight: .semibold))
                             }
-                            .foregroundColor(.red.opacity(0.7))
+                            .foregroundColor(.semRed.opacity(0.7))
                             .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Color.red.opacity(0.06))
+                            .background(Color.semRed.opacity(0.06))
                             .clipShape(Capsule())
                         }
                     }
@@ -707,7 +693,7 @@ struct DeadlineBoardView: View {
                     .foregroundColor(.labelMuted)
                 Text("Utilisez le bouton + pour ajouter des étapes clés à vos projets.")
                     .font(.system(size: 12))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
@@ -735,16 +721,25 @@ struct DeadlineBoardView: View {
 
     private var completedCount: Int { items.filter { $0.chapter.isCompleted }.count }
 
+    /// 5.41 — titre de groupe de l'onglet 72h : SectionHeader en Tuiles, petit titre en casse normale sinon.
+    @ViewBuilder private func urgentSectionTitle(_ title: String) -> some View {
+        if AppLook.tiles {
+            SectionHeader(title)
+        } else {
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.labelMuted)
+        }
+    }
+
     private func statusColor(for date: Date) -> Color {
         let today = Calendar.current.startOfDay(for: Date())
         let days = Calendar.current.dateComponents([.day], from: today, to: Calendar.current.startOfDay(for: date)).day ?? 0
-        switch days {
-        case ..<0:    return Color(red: 0.929, green: 0.259, blue: 0.259)
-        case 0...2:   return Color(red: 0.961, green: 0.329, blue: 0.184)
-        case 3...7:   return Color.semAmber
-        case 8...14:  return Color(red: 0.898, green: 0.773, blue: 0.118)
-        default:      return Color.semGreen
-        }
+        // 5.41 — trois niveaux seulement, en couleurs de sens : urgent (dépassé ou ≤ 2 jours),
+        // proche (≤ 14 jours), lointain (gris).
+        if days <= 2 { return Color.semRed }
+        if days <= 14 { return Color.semAmber }
+        return Color.labelMuted
     }
 
     private func daysRemaining(for date: Date) -> Int {
@@ -825,17 +820,15 @@ struct DeadlineBoardView: View {
                 VStack(spacing: 16) {
                     if !urgentChapters.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("CHAPITRES")
-                                .font(.system(size: AppLook.fs(10), weight: .bold))
-                                .foregroundColor(.labelMuted).kerning(1)
+                            // 5.41 — titre en casse normale (SectionHeader en Tuiles).
+                            urgentSectionTitle("Chapitres")
                             deadlineListCards(items: urgentChapters)
                         }
                     }
                     if !urgentMilestones.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("JALONS")
-                                .font(.system(size: AppLook.fs(10), weight: .bold))
-                                .foregroundColor(.labelMuted).kerning(1)
+                            // 5.41 — titre en casse normale (SectionHeader en Tuiles).
+                            urgentSectionTitle("Jalons")
                             ForEach(urgentMilestones, id: \.milestone.id) { item in
                                 milestoneCard(item)
                             }
@@ -972,8 +965,8 @@ extension DeadlineBoardView {
                     ganttBody
                 }
                 .background(Color.cardBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
             }
         }
     }
@@ -1018,7 +1011,7 @@ extension DeadlineBoardView {
             let todayX = gx(cal.startOfDay(for: Date()))
             Text("auj.")
                 .font(.system(size: AppLook.fs(10), weight: .bold))
-                .foregroundColor(.red.opacity(0.7))
+                .foregroundColor(.semRed.opacity(0.7))
                 .offset(x: todayX - 10, y: 0)
         }
     }
@@ -1048,7 +1041,7 @@ extension DeadlineBoardView {
                     // Ligne "aujourd'hui"
                     let todayX = gx(Calendar.current.startOfDay(for: Date()))
                     Rectangle()
-                        .fill(Color.red.opacity(0.45))
+                        .fill(Color.semRed.opacity(0.45))
                         .frame(width: 1.5, height: CGFloat(ganttRows.count) * rowH)
                         .offset(x: todayX)
 
@@ -1091,12 +1084,12 @@ extension DeadlineBoardView {
                 Spacer(minLength: 0)
                 Image(systemName: row.isMilestone ? "flag.fill" : "doc.text")
                     .font(.system(size: AppLook.fs(10)))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
                     .padding(.trailing, 4)
             }
             .frame(width: labelColW, height: rowH, alignment: .leading)
             .padding(.leading, 12)
-            .background(isEven ? Color.clear : Color.black.opacity(0.018))
+            .background(isEven ? Color.clear : Color.primary.opacity(0.03))
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
@@ -1136,11 +1129,11 @@ extension DeadlineBoardView {
                 let barW  = x1 - x0
 
                 // Barre principale
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(row.accentColor.opacity(row.isCompleted ? 0.45 : 0.70))
                     .frame(width: barW, height: 14)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 4)
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .stroke(row.accentColor, lineWidth: 1)
                     )
                     .offset(x: x0, y: (rowH - 14) / 2)
@@ -1162,7 +1155,7 @@ extension DeadlineBoardView {
             VStack(spacing: 0) {
                 ForEach(Array(ganttRows.enumerated()), id: \.offset) { idx, _ in
                     Rectangle()
-                        .fill(idx % 2 == 0 ? Color.clear : Color.black.opacity(0.018))
+                        .fill(idx % 2 == 0 ? Color.clear : Color.primary.opacity(0.03))
                         .frame(height: rowH)
                     if idx < ganttRows.count - 1 { Divider().opacity(0) }
                 }
@@ -1413,8 +1406,8 @@ struct MilestoneFormView: View {
                     .padding(14)
                 }
                 .background(Color.cardBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
 
                 // Boutons
                 HStack(spacing: 12) {
@@ -1432,10 +1425,10 @@ struct MilestoneFormView: View {
 
                     Button(isEditing ? "Enregistrer" : "Ajouter") { save() }
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 22).padding(.vertical, 10)
                         .background(title.trimmingCharacters(in: .whitespaces).isEmpty ? Color.accent.opacity(0.4) : Color.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
                         .buttonStyle(.pressable)
                         .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                         .keyboardShortcut(.return)

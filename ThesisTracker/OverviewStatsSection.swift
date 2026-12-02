@@ -220,7 +220,7 @@ struct MonthlyMiniChart: View {
                                         } else {
                                             Text("—")
                                                 .font(.system(size: AppLook.fs(10)))
-                                                .foregroundColor(.labelMuted.opacity(0.5))
+                                                .foregroundColor(.labelFaint)
                                         }
                                     }
                                     .frame(height: 11)
@@ -230,7 +230,7 @@ struct MonthlyMiniChart: View {
                                         .frame(height: barMaxH - barH)
 
                                     // Barre
-                                    RoundedRectangle(cornerRadius: 5)
+                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
                                         .fill(
                                             isLast
                                             ? Color.accent
@@ -315,7 +315,7 @@ struct WeekdayChart: View {
                                     GeometryReader { geo in
                                         VStack(spacing: 0) {
                                             Spacer()
-                                            RoundedRectangle(cornerRadius: 3)
+                                            RoundedRectangle(cornerRadius: 3, style: .continuous)
                                                 .fill(isBest
                                                       ? Color.accentWarm
                                                       : Color.accent.opacity(0.28))

@@ -16,7 +16,7 @@ struct JournalWidget: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semPurple.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "book.closed.fill")
@@ -40,7 +40,7 @@ struct JournalWidget: View {
                         .lineLimit(3)
                         .padding(8)
                         .background(Color.semPurple.opacity(0.06))
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
                 } else if let last = entries.first {
                     Text("Dernière entrée — \(last.date.suffix(5))")
                         .font(.system(size: AppLook.fs(10)))
@@ -187,7 +187,7 @@ struct JournalSheet: View {
                     .frame(minHeight: 60, maxHeight: 90)
                     .padding(6)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                 Button {
                     _ = store.addJournalEntry(content: newEntryText)
                     newEntryText = ""
@@ -199,7 +199,7 @@ struct JournalSheet: View {
                     .foregroundColor(.white)
                     .padding(.horizontal, 12).padding(.vertical, 10)
                     .background(Color.semPurple)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                 }
                 .buttonStyle(.pressable)
                 .disabled(newEntryText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -225,7 +225,7 @@ struct JournalSheet: View {
         VStack(spacing: 12) {
             Image(systemName: query.isEmpty ? "book.closed" : "magnifyingglass")
                 .font(.system(size: 36, weight: .light))
-                .foregroundColor(.labelMuted.opacity(0.55))
+                .foregroundColor(.labelFaint)
             Text(query.isEmpty ? "Pas encore d'entrée" : "Aucun résultat")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(.labelMuted)
@@ -233,7 +233,7 @@ struct JournalSheet: View {
                  ? "Note tes blocages, déclics et idées du jour. Le champ du haut sauvegarde immédiatement."
                  : "Aucune entrée ne correspond à « \(query) ».")
                 .font(.system(size: AppLook.fs(11)))
-                .foregroundColor(.labelMuted.opacity(0.75))
+                .foregroundColor(.labelFaint)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 40)
@@ -266,7 +266,7 @@ struct JournalSheet: View {
                 if let mood = entry.mood {
                     Text("· humeur \(mood)/5")
                         .font(.system(size: AppLook.fs(10)))
-                        .foregroundColor(.labelMuted.opacity(0.8))
+                        .foregroundColor(.labelFaint)
                 }
                 Spacer()
                 Button {
@@ -275,7 +275,7 @@ struct JournalSheet: View {
                 } label: {
                     Image(systemName: editingId == entry.id ? "checkmark.circle.fill" : "pencil")
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(editingId == entry.id ? .accentGreen : .labelMuted.opacity(0.6))
+                        .foregroundColor(editingId == entry.id ? .accentGreen : .labelFaint)
                 }
                 .buttonStyle(.pressable)
                 .help(editingId == entry.id ? "Terminer" : "Modifier")
@@ -285,7 +285,7 @@ struct JournalSheet: View {
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(.labelMuted.opacity(0.6))
+                        .foregroundColor(.labelFaint)
                 }
                 .buttonStyle(.pressable)
                 .help("Supprimer")
@@ -297,14 +297,14 @@ struct JournalSheet: View {
                     .frame(minHeight: 80)
                     .padding(6)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
                 Button("Enregistrer") {
                     store.updateJournalEntry(entry.id, content: editingText)
                     editingId = nil
                 }
                 .buttonStyle(.pressable)
                 .font(.system(size: AppLook.fs(11), weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(AppLook.onAccent)
                 .padding(.horizontal, 10).padding(.vertical, 4)
                 .background(Color.accent)
                 .clipShape(Capsule())

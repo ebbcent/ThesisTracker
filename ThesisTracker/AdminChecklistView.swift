@@ -22,7 +22,7 @@ struct AdminChecklistWidget: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semSky.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "tray.full.fill")
@@ -53,7 +53,7 @@ struct AdminChecklistWidget: View {
                         if upcoming.count > 3 {
                             Text("+ \(upcoming.count - 3) autre\(upcoming.count - 3 > 1 ? "s" : "")")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                         }
                     }
                 }
@@ -189,7 +189,7 @@ struct AdminChecklistSheet: View {
         VStack(spacing: 10) {
             Image(systemName: "tray")
                 .font(.system(size: 32))
-                .foregroundColor(.labelMuted.opacity(0.5))
+                .foregroundColor(.labelFaint)
             Text(showCompleted ? "Aucune tâche terminée" : "Aucune tâche en cours")
                 .font(.system(size: 13))
                 .foregroundColor(.labelMuted)
@@ -216,7 +216,7 @@ struct AdminChecklistSheet: View {
             Button { store.toggleAdminTask(task.id) } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 16))
-                    .foregroundColor(task.isCompleted ? .accentGreen : .labelMuted.opacity(0.5))
+                    .foregroundColor(task.isCompleted ? .accentGreen : .labelFaint)
             }
             .buttonStyle(.pressable)
             .help(task.isCompleted ? "Marquer comme non fait" : "Marquer comme fait")
@@ -239,7 +239,7 @@ struct AdminChecklistSheet: View {
                     HStack(spacing: 4) {
                         Image(systemName: "calendar")
                             .font(.system(size: AppLook.fs(10)))
-                            .foregroundColor(.labelMuted.opacity(0.7))
+                            .foregroundColor(.labelFaint)
                         Text(due)
                             .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(.labelMuted)
@@ -259,7 +259,7 @@ struct AdminChecklistSheet: View {
             Button { editingTask = task } label: {
                 Image(systemName: "pencil")
                     .font(.system(size: AppLook.fs(11)))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
             }
             .buttonStyle(.pressable)
             .help("Modifier la tâche")
@@ -267,7 +267,7 @@ struct AdminChecklistSheet: View {
             Button { store.deleteAdminTask(task.id) } label: {
                 Image(systemName: "trash")
                     .font(.system(size: AppLook.fs(11)))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
             }
             .buttonStyle(.pressable)
             .help("Supprimer la tâche")
@@ -318,7 +318,7 @@ private struct AddAdminTaskSheet: View {
                     .font(.system(size: 12))
                     .padding(8)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             Toggle(isOn: $hasDueDate) {
                 Text("Échéance").font(.system(size: 12))
@@ -337,7 +337,7 @@ private struct AddAdminTaskSheet: View {
                     .frame(minHeight: 60)
                     .padding(6)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             HStack {
                 Button("Annuler") { dismiss() }
@@ -355,7 +355,7 @@ private struct AddAdminTaskSheet: View {
                 } label: {
                     Text("Ajouter")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 14).padding(.vertical, 7)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -394,11 +394,8 @@ private struct EditAdminTaskSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Modifier la tâche administrative")
-                    .font(.system(size: 15, weight: .semibold))
-                Spacer()
-            }
+            // 5.41 — en-tête de feuille commun.
+            SheetHeader(title: "Modifier la tâche administrative", onClose: { dismiss() })
             VStack(alignment: .leading, spacing: 6) {
                 Text("Type").font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.labelMuted)
                 Picker("", selection: $kind) {
@@ -416,7 +413,7 @@ private struct EditAdminTaskSheet: View {
                     .font(.system(size: 12))
                     .padding(8)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             Toggle(isOn: $hasDueDate) {
                 Text("Échéance").font(.system(size: 12))
@@ -430,32 +427,23 @@ private struct EditAdminTaskSheet: View {
                 Text("Notes (optionnel)")
                     .font(.system(size: AppLook.fs(11), weight: .medium))
                     .foregroundColor(.labelMuted)
+                // 5.41 — fond système masqué : plus de rectangle blanc en mode sombre.
                 TextEditor(text: $notes)
                     .font(.system(size: 12))
+                    .scrollContentBackground(.hidden)
                     .frame(minHeight: 60)
                     .padding(6)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
-            HStack {
-                Button("Annuler") { dismiss() }
-                    .buttonStyle(.pressable)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                Spacer()
-                Button {
-                    save()
-                    dismiss()
-                } label: {
-                    Text("Enregistrer")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 14).padding(.vertical, 7)
-                        .background(Color.accent)
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.pressable)
-                .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
+            // 5.41 — pied de feuille commun (Annuler, Enregistrer en accent).
+            SheetFooter(primaryTitle: "Enregistrer",
+                        primaryDisabled: title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                        onCancel: { dismiss() },
+                        onPrimary: {
+                            save()
+                            dismiss()
+                        })
         }
         .padding(20)
         .frame(width: 460)

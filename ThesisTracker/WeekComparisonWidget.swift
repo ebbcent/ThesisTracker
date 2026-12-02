@@ -17,7 +17,7 @@ struct WeekComparisonWidget: View {
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color(hex: "#6366F1").opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "chart.bar.doc.horizontal")
@@ -68,11 +68,11 @@ struct WeekComparisonWidget: View {
                 VStack(spacing: 3) {
                     HStack(alignment: .bottom, spacing: 1) {
                         let lh = max(2, maxH * CGFloat(data.lastWeek[i]) / maxV)
-                        RoundedRectangle(cornerRadius: 2)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(Color.labelMuted.opacity(0.22))
                             .frame(width: 7, height: lh)
                         let th = max(2, maxH * CGFloat(data.thisWeek[i]) / maxV)
-                        RoundedRectangle(cornerRadius: 2)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(Color.accent)
                             .frame(width: 7, height: th)
                     }
@@ -88,7 +88,7 @@ struct WeekComparisonWidget: View {
 
     private func legendDot(color: Color, label: String) -> some View {
         HStack(spacing: 5) {
-            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 12, height: 4)
+            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(color).frame(width: 12, height: 4)
             Text(label).font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
         }
     }

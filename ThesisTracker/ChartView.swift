@@ -373,64 +373,26 @@ struct ChartView: View {
                     chapterComparisonCard
                 }
             }
-            .padding(20)
+            .padding(.vertical, 20)
+            .pageFrame()   // 5.41 — marges de page communes
         }
     }
 
     // MARK: - Header
 
+    // 5.41 — en-tête de page commun : bouton rond de barre latérale, titre, export PNG en bouton rond.
     private var headerView: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Button {
-                withAppAnimation(.easeOut(duration: 0.15)) { showSidebar.toggle() }
-            } label: {
-                Image(systemName: "sidebar.left")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(showSidebar ? .accent : .labelMuted)
-                    .frame(width: 36, height: 36)
-                    .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
-                            .fill(showSidebar ? Color.accent.opacity(0.15) : Color.glassFill)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
-                                showSidebar ? Color.accent.opacity(0.4) : Color.glassBorder, lineWidth: 1))
-                    )
-            }
-            .buttonStyle(.pressable)
-            .help("Afficher ou masquer la barre latérale")
-            .accessibilityLabel("Afficher ou masquer la barre latérale")
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Graphiques")
-                    .font(TypeScale.pageTitle)
-                    .foregroundColor(.primary)
-                Text(selectedProject.map { "Projet : \($0.name)" } ?? "Vue globale")
-                    .font(.system(size: 12))
-                    .foregroundColor(.labelMuted)
-            }
-            Spacer()
-
-            // #33 — Export PNG
-            Button { exportChartAsPNG() } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: pngExportSuccess ? "checkmark" : "photo.on.rectangle")
-                        .font(.system(size: 12))
-                        .foregroundColor(pngExportSuccess ? .accentGreen : .labelMuted)
-                    Text(pngExportSuccess ? "Sauvegardé" : "PNG")
-                        .font(.system(size: 11, weight: .medium))
-                        .lineLimit(1)
-                        .foregroundColor(pngExportSuccess ? .accentGreen : .labelMuted)
-                }
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Color.glassFill)
-                .clipShape(AppLook.buttonShape(10))
-                .overlay(AppLook.buttonShape(10).stroke(
-                    pngExportSuccess ? Color.accentGreen.opacity(0.4) : Color.glassBorder, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-            }
-            .buttonStyle(.pressable)
-            .appAnimation(.easeInOut(duration: 0.2), value: pngExportSuccess)
-            .help("Exporter ce graphique en image PNG")
-        }
+        PageHeader(title: "Graphiques",
+                   subtitle: selectedProject.map { "Projet : \($0.name)" } ?? "Vue globale",
+                   leading: { SidebarToggleButton(isShown: $showSidebar) },
+                   trailing: {
+                       PageHeaderButton(systemImage: pngExportSuccess ? "checkmark" : "photo.on.rectangle",
+                                        help: pngExportSuccess ? "Image PNG enregistrée" : "Exporter ce graphique en image PNG",
+                                        isActive: pngExportSuccess) {
+                           exportChartAsPNG()
+                       }
+                       .appAnimation(.easeInOut(duration: 0.2), value: pngExportSuccess)
+                   })
     }
 
     private func exportChartAsPNG() {
@@ -483,18 +445,18 @@ struct ChartView: View {
                         } label: {
                             Text(p.rawValue)
                                 .font(.system(size: 12, weight: period == p ? .semibold : .regular))
-                                .foregroundColor(period == p ? .white : Color.primary.opacity(0.65))
+                                .foregroundColor(period == p ? AppLook.onAccent : Color.primary.opacity(0.65))   // 5.41 — texte sur accent
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 7)
                                 .background(period == p ? Color.accent : Color.clear)
-                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                         }
                         .buttonStyle(.pressable)
                     }
                 }
                 .padding(3)
-                .background(Color.black.opacity(0.2))
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                .background(AppLook.tiles ? Color.fieldBg : Color.black.opacity(0.2))   // 5.41 — fond de champ lisible en clair (Tuiles)
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
 
                 // Custom date pickers
                 if period == .custom {
@@ -502,18 +464,18 @@ struct ChartView: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("DU")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.system(size: AppLook.fs(10), weight: .bold))
                                 .foregroundColor(.labelMuted)
                                 .kerning(0.8)
                             CompactDatePicker(date: $customStart, maxDate: now)
                         }
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                             .padding(.top, 18)
                         VStack(alignment: .leading, spacing: 5) {
                             Text("AU")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.system(size: AppLook.fs(10), weight: .bold))
                                 .foregroundColor(.labelMuted)
                                 .kerning(0.8)
                             CompactDatePicker(date: $customEnd, maxDate: now)
@@ -521,7 +483,7 @@ struct ChartView: View {
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
                             Text("Durée")
-                                .font(.system(size: 10, weight: .semibold))
+                                .font(.system(size: AppLook.fs(10), weight: .semibold))
                                 .foregroundColor(.labelMuted)
                             Text("\(rangeDays + 1) j")
                                 .font(.system(size: 13, weight: .bold))
@@ -573,19 +535,12 @@ struct ChartView: View {
                             }
                         } label: {
                             HStack(spacing: 5) {
-                                Image(systemName: type.icon).font(.system(size: 11))
+                                Image(systemName: type.icon).font(.system(size: AppLook.fs(11)))
                                 Text(type.rawValue)
                                     .font(.system(size: 12, weight: chartType == type ? .semibold : .regular))
                                     .lineLimit(1)
                             }
-                            .foregroundColor(chartType == type ? .white : .labelMuted)
-                            .padding(.horizontal, 12).padding(.vertical, 6)
-                            .background(chartType == type ? Color.accent.opacity(0.85) : Color.primary.opacity(0.06))
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(
-                                chartType == type ? Color.accent : Color.primary.opacity(0.1),
-                                lineWidth: 1))
-                            .contentShape(Capsule())
+                            .filterChip(selected: chartType == type)   // 5.41 — pastille de filtre commune
                         }
                         .buttonStyle(.pressable)
                     }
@@ -600,17 +555,12 @@ struct ChartView: View {
                             withAppAnimation(.easeInOut(duration: 0.2)) { showProjection.toggle() }
                         } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: "arrow.forward.to.line").font(.system(size: 11))
+                                Image(systemName: "arrow.forward.to.line").font(.system(size: AppLook.fs(11)))
                                 Text("Afficher la projection")
                                     .font(.system(size: 12, weight: showProjection ? .semibold : .regular))
                                     .lineLimit(1)
                             }
-                            .foregroundColor(showProjection ? .white : .labelMuted)
-                            .padding(.horizontal, 12).padding(.vertical, 6)
-                            .background(showProjection ? Color.accentGreen.opacity(0.85) : Color.primary.opacity(0.06))
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(showProjection ? Color.accentGreen : Color.primary.opacity(0.1), lineWidth: 1))
-                            .contentShape(Capsule())
+                            .filterChip(selected: showProjection)   // 5.41 — pastille de filtre commune
                         }
                         .buttonStyle(.pressable)
                         Spacer()
@@ -627,17 +577,12 @@ struct ChartView: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: "arrow.left.arrow.right")
-                                    .font(.system(size: 11))
+                                    .font(.system(size: AppLook.fs(11)))
                                 Text("Comparer avec la période précédente")
                                     .font(.system(size: 12, weight: showComparison ? .semibold : .regular))
                                     .lineLimit(1)
                             }
-                            .foregroundColor(showComparison ? .white : .labelMuted)
-                            .padding(.horizontal, 12).padding(.vertical, 6)
-                            .background(showComparison ? Color.accentWarm.opacity(0.85) : Color.primary.opacity(0.06))
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(showComparison ? Color.accentWarm : Color.primary.opacity(0.1), lineWidth: 1))
-                            .contentShape(Capsule())
+                            .filterChip(selected: showComparison)   // 5.41 — pastille de filtre commune
                         }
                         .buttonStyle(.pressable)
                         Spacer()
@@ -652,17 +597,12 @@ struct ChartView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "calendar.badge.clock")
-                                .font(.system(size: 11))
+                                .font(.system(size: AppLook.fs(11)))
                             Text("Vue mensuelle")
                                 .font(.system(size: 12, weight: showMonthlyView ? .semibold : .regular))
                                 .lineLimit(1)
                         }
-                        .foregroundColor(showMonthlyView ? .white : .labelMuted)
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(showMonthlyView ? Color.accent.opacity(0.85) : Color.primary.opacity(0.06))
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(showMonthlyView ? Color.accent : Color.primary.opacity(0.1), lineWidth: 1))
-                        .contentShape(Capsule())
+                        .filterChip(selected: showMonthlyView)   // 5.41 — pastille de filtre commune
                     }
                     .buttonStyle(.pressable)
 
@@ -671,17 +611,12 @@ struct ChartView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "chart.bar.doc.horizontal")
-                                .font(.system(size: 11))
+                                .font(.system(size: AppLook.fs(11)))
                             Text("Comparaison chapitres")
                                 .font(.system(size: 12, weight: showChapterComparison ? .semibold : .regular))
                                 .lineLimit(1)
                         }
-                        .foregroundColor(showChapterComparison ? .white : .labelMuted)
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(showChapterComparison ? Color.accentGreen.opacity(0.85) : Color.primary.opacity(0.06))
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(showChapterComparison ? Color.accentGreen : Color.primary.opacity(0.1), lineWidth: 1))
-                        .contentShape(Capsule())
+                        .filterChip(selected: showChapterComparison)   // 5.41 — pastille de filtre commune
                     }
                     .buttonStyle(.pressable)
                     Spacer()
@@ -699,17 +634,12 @@ struct ChartView: View {
             }
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: icon).font(.system(size: 10))
+                Image(systemName: icon).font(.system(size: AppLook.fs(10)))
                 Text(name)
                     .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
                     .lineLimit(1)
             }
-            .foregroundColor(isSelected ? .white : .labelMuted)
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(isSelected ? Color.accent.opacity(0.85) : Color.primary.opacity(0.06))
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(isSelected ? Color.accent : Color.primary.opacity(0.1), lineWidth: 1))
-            .contentShape(Capsule())
+            .filterChip(selected: isSelected)   // 5.41 — pastille de filtre commune
         }
         .buttonStyle(.pressable)
     }
@@ -722,12 +652,7 @@ struct ChartView: View {
             Text(name)
                 .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
                 .lineLimit(1)
-                .foregroundColor(isSelected ? .white : .labelMuted)
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(isSelected ? Color.accentWarm.opacity(0.85) : Color.primary.opacity(0.06))
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.accentWarm : Color.primary.opacity(0.1), lineWidth: 1))
-                .contentShape(Capsule())
+                .filterChip(selected: isSelected)   // 5.41 — pastille de filtre commune
         }
         .buttonStyle(.pressable)
     }
@@ -737,12 +662,10 @@ struct ChartView: View {
     private var chartCard: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 16) {
-                Text(chartType == .bar && selectedProjectId != nil
-                     ? "Caractères écrits par jour (barres empilées)"
-                     : "Caractères écrits par jour")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(.labelMuted)
-                    .kerning(1.0)
+                ChartCardTitle(chartType == .bar && selectedProjectId != nil
+                               ? "Signes écrits par jour (barres empilées)"
+                               : "Signes écrits par jour",
+                               uppercasedInClassic: false)
 
                 if chartType == .bar, selectedProjectId != nil {
                     stackedBarChart
@@ -752,27 +675,17 @@ struct ChartView: View {
 
                 if store.data.dailyGoal > 0 && chartType == .line {
                     HStack(spacing: 6) {
-                        Rectangle()
-                            .fill(Color.accentWarm.opacity(0.55))
-                            .frame(width: 18, height: 2)
+                        DashedLegendSwatch()   // 5.41 — série secondaire : gris pointillé
                         Text("Objectif journalier : \(formatNumber(store.data.dailyGoal)) signes")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                     }
                 }
                 if showComparison && chartType == .line && isComparisonAvailable {
                     HStack(spacing: 6) {
-                        HStack(spacing: 2) {
-                            ForEach(0..<3) { _ in
-                                RoundedRectangle(cornerRadius: 1)
-                                    .fill(Color.accentWarm.opacity(0.50))
-                                    .frame(width: 5, height: 2)
-                                Color.clear.frame(width: 3, height: 2)
-                            }
-                        }
-                        .frame(width: 20)
+                        DashedLegendSwatch(lineWidth: 1.5)   // 5.41 — période précédente : gris pointillé
                         Text("Période précédente (même durée)")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                     }
                 }
@@ -785,7 +698,7 @@ struct ChartView: View {
             ForEach(lineDataPoints) { point in
                 AreaMark(
                     x: .value("Date", point.date, unit: .day),
-                    y: .value("Caractères", point.count)
+                    y: .value("Signes", point.count)
                 )
                 .foregroundStyle(
                     LinearGradient(
@@ -797,7 +710,7 @@ struct ChartView: View {
 
                 LineMark(
                     x: .value("Date", point.date, unit: .day),
-                    y: .value("Caractères", point.count)
+                    y: .value("Signes", point.count)
                 )
                 .foregroundStyle(Color.accent)
                 .lineStyle(StrokeStyle(lineWidth: 2))
@@ -806,7 +719,7 @@ struct ChartView: View {
                 if point.count > 0 {
                     PointMark(
                         x: .value("Date", point.date, unit: .day),
-                        y: .value("Caractères", point.count)
+                        y: .value("Signes", point.count)
                     )
                     .foregroundStyle(Color.accent)
                     .symbolSize(30)
@@ -815,8 +728,8 @@ struct ChartView: View {
 
             if store.data.dailyGoal > 0 {
                 RuleMark(y: .value("Objectif", store.data.dailyGoal))
-                    .foregroundStyle(Color.accentWarm.opacity(0.55))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                    .foregroundStyle(Color.chartSecondary)   // 5.41 — gris pointillé (l'accent chaud = bleu en Tuiles)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
             }
             // Courbe fantôme — période précédente alignée sur le même axe
             if showComparison && isComparisonAvailable {
@@ -825,7 +738,7 @@ struct ChartView: View {
                         x: .value("Date", point.date, unit: .day),
                         y: .value("Précédent", point.count)
                     )
-                    .foregroundStyle(Color.accentWarm.opacity(0.40))
+                    .foregroundStyle(Color.chartSecondary)   // 5.41 — période précédente en gris pointillé
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                     .interpolationMethod(.catmullRom)
                 }
@@ -838,7 +751,7 @@ struct ChartView: View {
                 AxisValueLabel {
                     if let date = value.as(Date.self) {
                         Text(xAxisLabel(date))
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundStyle(Color.labelMuted)
                     }
                 }
@@ -851,7 +764,7 @@ struct ChartView: View {
                 AxisValueLabel {
                     if let n = value.as(Int.self) {
                         Text(formatNumber(n))
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundStyle(Color.labelMuted)
                     }
                 }
@@ -866,7 +779,7 @@ struct ChartView: View {
             ForEach(stackedDataPoints) { point in
                 BarMark(
                     x: .value("Date", point.date, unit: .day),
-                    y: .value("Caractères", point.count)
+                    y: .value("Signes", point.count)
                 )
                 .foregroundStyle(by: .value("Chapitre", point.chapterName))
             }
@@ -881,7 +794,7 @@ struct ChartView: View {
                 AxisValueLabel {
                     if let date = value.as(Date.self) {
                         Text(xAxisLabel(date))
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundStyle(Color.labelMuted)
                     }
                 }
@@ -894,7 +807,7 @@ struct ChartView: View {
                 AxisValueLabel {
                     if let n = value.as(Int.self) {
                         Text(formatNumber(n))
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundStyle(Color.labelMuted)
                     }
                 }
@@ -925,9 +838,9 @@ struct ChartView: View {
 
     private var statsRow: some View {
         HStack(spacing: 12) {
-            MiniStatCard(label: "Total", value: formatNumber(totalWritten), unit: "car.", color: .accent)
+            MiniStatCard(label: "Total", value: formatNumber(totalWritten), unit: "signes", color: .accent)
             MiniStatCard(label: "Jours actifs", value: "\(activeDays)", unit: "/ \(daysInRange.count) j", color: .accentWarm)
-            MiniStatCard(label: "Meilleur jour", value: formatNumber(maxDay), unit: "car.", color: .accentGreen)
+            MiniStatCard(label: "Meilleur jour", value: formatNumber(maxDay), unit: "signes", color: .accentGreen)
         }
     }
 
@@ -936,10 +849,7 @@ struct ChartView: View {
     private var monthlyChartCard: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 16) {
-                Text("CARACTÈRES PAR MOIS")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(.labelMuted)
-                    .kerning(1.0)
+                ChartCardTitle("Signes par mois")   // 5.41
 
                 if monthlyDataPoints.isEmpty {
                     Text("Pas encore de données")
@@ -952,7 +862,7 @@ struct ChartView: View {
                         ForEach(monthlyDataPoints) { point in
                             BarMark(
                                 x: .value("Mois", point.month, unit: .month),
-                                y: .value("Caractères", point.count)
+                                y: .value("Signes", point.count)
                             )
                             .foregroundStyle(Color.accent.gradient)
                             .cornerRadius(4)
@@ -965,7 +875,7 @@ struct ChartView: View {
                             AxisValueLabel {
                                 if let date = value.as(Date.self) {
                                     Text(monthAxisLabel(date))
-                                        .font(.system(size: 10))
+                                        .font(.system(size: AppLook.fs(10)))
                                         .foregroundStyle(Color.labelMuted)
                                 }
                             }
@@ -978,7 +888,7 @@ struct ChartView: View {
                             AxisValueLabel {
                                 if let n = value.as(Int.self) {
                                     Text(formatNumber(n))
-                                        .font(.system(size: 10))
+                                        .font(.system(size: AppLook.fs(10)))
                                         .foregroundStyle(Color.labelMuted)
                                 }
                             }
@@ -997,9 +907,9 @@ struct ChartView: View {
         let best = points.map(\.count).max() ?? 0
         let avg = points.isEmpty ? 0 : total / points.count
         return HStack(spacing: 12) {
-            MiniStatCard(label: "Total", value: formatNumber(total), unit: "car.", color: .accent)
-            MiniStatCard(label: "Meilleur mois", value: formatNumber(best), unit: "car.", color: .accentWarm)
-            MiniStatCard(label: "Moy./mois", value: formatNumber(avg), unit: "car.", color: .accentGreen)
+            MiniStatCard(label: "Total", value: formatNumber(total), unit: "signes", color: .accent)
+            MiniStatCard(label: "Meilleur mois", value: formatNumber(best), unit: "signes", color: .accentWarm)
+            MiniStatCard(label: "Moy./mois", value: formatNumber(avg), unit: "signes", color: .accentGreen)
         }
     }
 
@@ -1015,10 +925,7 @@ struct ChartView: View {
     private var chapterComparisonCard: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 14) {
-                Text(selectedProjectId != nil ? "PROGRESSION DES CHAPITRES" : "PROGRESSION DES PROJETS")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(.labelMuted)
-                    .kerning(1.0)
+                ChartCardTitle(selectedProjectId != nil ? "Progression des chapitres" : "Progression des projets")   // 5.41
 
                 VStack(spacing: 10) {
                     ForEach(chapterProgressData) { item in
@@ -1047,14 +954,14 @@ struct ChartView: View {
                 Spacer(minLength: 8)
                 HStack(spacing: 0) {
                     Text(formatNumber(item.total))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: AppLook.fs(11), weight: .semibold))
                         .foregroundColor(.primary)
                     if hasGoal {
                         Text(" / \(formatNumber(item.goal))")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                         Text("  \(pct)%")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: AppLook.fs(11), weight: .bold))
                             .foregroundColor(isComplete ? .accentGreen : item.color)
                     }
                 }
@@ -1062,11 +969,11 @@ struct ChartView: View {
             if hasGoal {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 2)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(item.color.opacity(0.12))
                             .frame(height: 3)
                         if ratio > 0 {
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                 .fill(isComplete ? Color.accentGreen : item.color)
                                 .frame(width: max(3, geo.size.width * ratio), height: 3)
                         }
@@ -1083,13 +990,10 @@ struct ChartView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("VITESSE D'ÉCRITURE GLISSANTE · 7 JOURS")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(.labelMuted)
-                        .kerning(1.0)
+                    ChartCardTitle("Vitesse d'écriture glissante · 7 jours")   // 5.41
                     Text("Moyenne des jours actifs sur les 7 jours précédents")
-                        .font(.system(size: 11))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .font(.system(size: AppLook.fs(11)))
+                        .foregroundColor(.labelFaint)
                 }
 
                 let points = velocityDataPoints
@@ -1122,12 +1026,13 @@ struct ChartView: View {
                             .interpolationMethod(.catmullRom)
                         }
                         if store.data.dailyGoal > 0 {
+                            // 5.41 — objectif en série secondaire grise pointillée
                             RuleMark(y: .value("Objectif", store.data.dailyGoal))
-                                .foregroundStyle(Color.accent.opacity(0.55))
-                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                                .foregroundStyle(Color.chartSecondary)
+                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                                 .annotation(position: .top, alignment: .trailing) {
                                     Text("Objectif \(formatNumber(store.data.dailyGoal))")
-                                        .font(.system(size: 10)).foregroundColor(.accent.opacity(0.7))
+                                        .font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
                                 }
                         }
                     }
@@ -1137,7 +1042,7 @@ struct ChartView: View {
                                 .foregroundStyle(Color.primary.opacity(0.06))
                             AxisValueLabel {
                                 if let date = value.as(Date.self) {
-                                    Text(xAxisLabel(date)).font(.system(size: 10))
+                                    Text(xAxisLabel(date)).font(.system(size: AppLook.fs(10)))
                                         .foregroundStyle(Color.labelMuted)
                                 }
                             }
@@ -1149,7 +1054,7 @@ struct ChartView: View {
                                 .foregroundStyle(Color.primary.opacity(0.06))
                             AxisValueLabel {
                                 if let n = value.as(Int.self) {
-                                    Text(formatNumber(n)).font(.system(size: 10))
+                                    Text(formatNumber(n)).font(.system(size: AppLook.fs(10)))
                                         .foregroundStyle(Color.labelMuted)
                                 }
                             }
@@ -1162,18 +1067,12 @@ struct ChartView: View {
                     HStack(spacing: 16) {
                         HStack(spacing: 5) {
                             Rectangle().fill(Color.accentWarm).frame(width: 14, height: 2)
-                            Text("Vitesse glissante 7j").font(.system(size: 11)).foregroundColor(.labelMuted)
+                            Text("Vitesse glissante 7j").font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                         }
                         if store.data.dailyGoal > 0 {
                             HStack(spacing: 5) {
-                                HStack(spacing: 2) {
-                                    ForEach(0..<3, id: \.self) { _ in
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.accent.opacity(0.55))
-                                            .frame(width: 4, height: 2)
-                                        Color.clear.frame(width: 2, height: 2)
-                                    }
-                                }
-                                Text("Objectif journalier").font(.system(size: 11)).foregroundColor(.labelMuted)
+                                DashedLegendSwatch(width: 14)   // 5.41
+                                Text("Objectif journalier").font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                             }
                         }
                     }
@@ -1188,7 +1087,7 @@ struct ChartView: View {
                         if store.data.dailyGoal > 0 {
                             let pct = Int(Double(current14) / Double(store.data.dailyGoal) * 100)
                             velocityStatPill(label: "vs objectif", value: "\(pct)%",
-                                           color: current14 >= store.data.dailyGoal ? .accentGreen : .accentWarm)
+                                           color: current14 >= store.data.dailyGoal ? .accentGreen : .caution)   // 5.41 — en dessous : couleur « attention »
                         }
                     }
                 }
@@ -1198,7 +1097,7 @@ struct ChartView: View {
 
     private func velocityStatPill(label: String, value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(size: 10)).foregroundColor(.labelMuted)
+            Text(label).font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
             Text(value).font(.system(size: 14, weight: .bold)).foregroundColor(color)
         }
     }
@@ -1209,12 +1108,9 @@ struct ChartView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("PROGRESSION CUMULATIVE")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(.labelMuted)
-                        .kerning(1.0)
+                    ChartCardTitle("Progression cumulative")   // 5.41
                     Text(showProjection ? "Réel · Projection (vitesse 14j) · Trajectoire idéale" : "Total écrit depuis le début")
-                        .font(.system(size: 11)).foregroundColor(.labelMuted.opacity(0.7))
+                        .font(.system(size: AppLook.fs(11))).foregroundColor(.labelFaint)
                 }
 
                 let cPoints = cumulativePoints
@@ -1277,8 +1173,8 @@ struct ChartView: View {
                         // Ligne d'objectif
                         if let goal = cumulativeGoal, goal > 0 {
                             RuleMark(y: .value("Objectif", goal))
-                                .foregroundStyle(Color.accentWarm.opacity(0.5))
-                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                                .foregroundStyle(Color.chartSecondary)   // 5.41 — gris pointillé
+                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                         }
                     }
                     .chartXAxis {
@@ -1287,7 +1183,7 @@ struct ChartView: View {
                                 .foregroundStyle(Color.primary.opacity(0.06))
                             AxisValueLabel {
                                 if let date = value.as(Date.self) {
-                                    Text(cumulativeAxisLabel(date)).font(.system(size: 10))
+                                    Text(cumulativeAxisLabel(date)).font(.system(size: AppLook.fs(10)))
                                         .foregroundStyle(Color.labelMuted)
                                 }
                             }
@@ -1299,7 +1195,7 @@ struct ChartView: View {
                                 .foregroundStyle(Color.primary.opacity(0.06))
                             AxisValueLabel {
                                 if let n = value.as(Int.self) {
-                                    Text(formatNumber(n)).font(.system(size: 10))
+                                    Text(formatNumber(n)).font(.system(size: AppLook.fs(10)))
                                         .foregroundStyle(Color.labelMuted)
                                 }
                             }
@@ -1312,40 +1208,34 @@ struct ChartView: View {
                     HStack(spacing: 14) {
                         HStack(spacing: 5) {
                             Rectangle().fill(Color.accent).frame(width: 14, height: 2)
-                            Text("Réel").font(.system(size: 11)).foregroundColor(.labelMuted)
+                            Text("Réel").font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                         }
                         if showProjection {
                             HStack(spacing: 5) {
                                 HStack(spacing: 2) {
                                     ForEach(0..<3, id: \.self) { _ in
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.accentGreen.opacity(0.7))
+                                        RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Color.accentGreen.opacity(0.7))
                                             .frame(width: 4, height: 2)
                                         Color.clear.frame(width: 2, height: 2)
                                     }
                                 }
-                                Text("Projection").font(.system(size: 11)).foregroundColor(.labelMuted)
+                                Text("Projection").font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                             }
                             HStack(spacing: 5) {
                                 HStack(spacing: 2) {
                                     ForEach(0..<3, id: \.self) { _ in
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.primary.opacity(0.25))
+                                        RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Color.primary.opacity(0.25))
                                             .frame(width: 4, height: 2)
                                         Color.clear.frame(width: 2, height: 2)
                                     }
                                 }
-                                Text("Idéal").font(.system(size: 11)).foregroundColor(.labelMuted)
+                                Text("Idéal").font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                             }
                         }
                         if let goal = cumulativeGoal, goal > 0 {
                             HStack(spacing: 5) {
-                                HStack(spacing: 2) {
-                                    ForEach(0..<3, id: \.self) { _ in
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.accentWarm.opacity(0.5))
-                                            .frame(width: 4, height: 2)
-                                        Color.clear.frame(width: 2, height: 2)
-                                    }
-                                }
-                                Text("Objectif \(formatNumber(goal))").font(.system(size: 11)).foregroundColor(.labelMuted)
+                                DashedLegendSwatch(width: 14)   // 5.41
+                                Text("Objectif \(formatNumber(goal))").font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                             }
                         }
                     }
@@ -1372,9 +1262,9 @@ struct ChartView: View {
         let remaining = max(0, goal - current)
         let daysToFinish: Int? = vel > 0 && remaining > 0 ? Int(ceil(Double(remaining) / Double(vel))) : nil
         return HStack(spacing: 12) {
-            MiniStatCard(label: "Total écrit", value: formatNumber(current), unit: "car.", color: .accent)
+            MiniStatCard(label: "Total écrit", value: formatNumber(current), unit: "signes", color: .accent)
             if goal > 0 {
-                MiniStatCard(label: "Restant", value: formatNumber(remaining), unit: "car.", color: .accentWarm)
+                MiniStatCard(label: "Restant", value: formatNumber(remaining), unit: "signes", color: .accentWarm)
             }
             if let d = daysToFinish {
                 MiniStatCard(label: "Fin estimée", value: "\(d) j", unit: "à ce rythme", color: .accentGreen)
@@ -1396,7 +1286,7 @@ struct ChartView: View {
             VStack(spacing: 14) {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .font(.system(size: 40))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
                 VStack(spacing: 4) {
                     Text("Aucune donnée pour cette période")
                         .font(.system(size: 14, weight: .semibold))
@@ -1419,6 +1309,49 @@ struct ChartView: View {
     }
 }
 
+// MARK: - 5.41 Titres de carte et légende pointillée
+
+/// 5.41 — titre de carte de graphique : casse normale en Tuiles (`TypeScale.sectionTitle`, à l'encre),
+/// petites capitales espacées dans l'apparence d'origine.
+struct ChartCardTitle: View {
+    let title: String
+    var uppercasedInClassic: Bool = true
+
+    init(_ title: String, uppercasedInClassic: Bool = true) {
+        self.title = title
+        self.uppercasedInClassic = uppercasedInClassic
+    }
+
+    @ViewBuilder
+    var body: some View {
+        if AppLook.tiles {
+            Text(title)
+                .font(TypeScale.sectionTitle)
+                .foregroundColor(.primary)
+        } else {
+            Text(uppercasedInClassic ? title.uppercased() : title)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(.labelMuted)
+                .kerning(1.0)
+        }
+    }
+}
+
+/// 5.41 — échantillon de légende d'une série secondaire (objectif, période précédente) : trait gris pointillé.
+struct DashedLegendSwatch: View {
+    var width: CGFloat = 20
+    var lineWidth: CGFloat = 1.5
+
+    var body: some View {
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: 1))
+            path.addLine(to: CGPoint(x: width, y: 1))
+        }
+        .stroke(Color.chartSecondary, style: StrokeStyle(lineWidth: lineWidth, dash: [4, 3]))
+        .frame(width: width, height: 2)
+    }
+}
+
 // MARK: - Mini stat card
 
 struct MiniStatCard: View {
@@ -1427,25 +1360,41 @@ struct MiniStatCard: View {
     let unit: String
     let color: Color
 
+    /// 5.41 — l'unité affichée dit « signes » (et non plus « car. »).
+    private var displayUnit: String { unit == "car." ? "signes" : unit }
+
     var body: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 5) {
-                Text(label.uppercased())
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(.labelMuted)
-                    .kerning(1.0)
+                labelText
                 HStack(alignment: .lastTextBaseline, spacing: 3) {
                     Text(value)
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(color)
+                        .foregroundColor(AppLook.tiles ? Color.primary : color)   // 5.41 — chiffre à l'encre en Tuiles
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Text(unit)
-                        .font(.system(size: 11))
+                    Text(displayUnit)
+                        .font(.system(size: AppLook.fs(11)))
                         .foregroundColor(.labelMuted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// 5.41 — en Tuiles : libellé en casse normale, gris, 12 pt ; d'origine : petites capitales inchangées.
+    @ViewBuilder
+    private var labelText: some View {
+        if AppLook.tiles {
+            Text(label)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(.labelMuted)
+                .lineLimit(1)
+        } else {
+            Text(label.uppercased())
+                .font(.system(size: 10, weight: .bold))
+                .foregroundColor(.labelMuted)
+                .kerning(1.0)
         }
     }
 }
@@ -1492,10 +1441,10 @@ struct ChartSnapshotView: View {
                 ForEach(dataPoints) { pt in
                     let ratio = Double(pt.count) / Double(maxVal)
                     let h = max(3.0, 120.0 * ratio)
-                    RoundedRectangle(cornerRadius: 3)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
                         .fill(pt.count > 0
                               ? Self.accent.opacity(0.35 + 0.65 * ratio)
-                              : Color.white.opacity(0.05))
+                              : Color.trackBg)
                         .frame(maxWidth: .infinity, minHeight: 3, maxHeight: CGFloat(h))
                 }
             }

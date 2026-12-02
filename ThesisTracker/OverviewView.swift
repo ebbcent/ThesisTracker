@@ -48,9 +48,9 @@ struct OverviewView: View {
                     .foregroundColor(showSidebar ? .accent : .labelMuted)
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                        RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                             .fill(showSidebar ? Color.accent.opacity(0.10) : Color.glassFill)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(
                                 showSidebar ? Color.accent.opacity(0.30) : Color.cardBorder, lineWidth: 1))
                     )
             }
@@ -81,7 +81,7 @@ struct OverviewView: View {
                     .background(Color.accentWarm.opacity(0.10))
                     .clipShape(AppLook.buttonShape(8))
                     .overlay(AppLook.buttonShape(8).stroke(Color.accentWarm.opacity(0.25), lineWidth: 1))
-                    .contentShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .contentShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                 }
                 .buttonStyle(.pressable)
 
@@ -98,7 +98,7 @@ struct OverviewView: View {
                     .background(Color.accent.opacity(0.10))
                     .clipShape(AppLook.buttonShape(8))
                     .overlay(AppLook.buttonShape(8).stroke(Color.accent.opacity(0.25), lineWidth: 1))
-                    .contentShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .contentShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                 }
                 .buttonStyle(.pressable)
             }
@@ -148,7 +148,7 @@ struct OverviewView: View {
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 4)
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
                                 .fill(Color.accent.opacity(0.12))
                                 .frame(height: 8)
                             // Segmented bars per project
@@ -159,10 +159,10 @@ struct OverviewView: View {
                                     let pRatio = pGoal > 0 ? min(1.0, Double(pWritten) / Double(pGoal)) : 0.0
                                     let segWidth = geo.size.width * (Double(pGoal) / Double(totalGoal))
                                     ZStack(alignment: .leading) {
-                                        RoundedRectangle(cornerRadius: 3)
+                                        RoundedRectangle(cornerRadius: 3, style: .continuous)
                                             .fill(Color.chapterColor(at: idx).opacity(0.18))
                                             .frame(width: segWidth, height: 8)
-                                        RoundedRectangle(cornerRadius: 3)
+                                        RoundedRectangle(cornerRadius: 3, style: .continuous)
                                             .fill(Color.chapterColor(at: idx))
                                             .frame(width: segWidth * pRatio, height: 8)
                                     }
@@ -180,7 +180,7 @@ struct OverviewView: View {
                                     let pWritten = project.chapters.reduce(0) { t, ch in t + (ch.entries.max(by: { $0.date < $1.date })?.totalCount ?? 0) }
                                     let pRatio = pGoal > 0 ? min(1.0, Double(pWritten) / Double(pGoal)) : 0.0
                                     HStack(spacing: 4) {
-                                        RoundedRectangle(cornerRadius: 2)
+                                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                                             .fill(Color.chapterColor(at: idx))
                                             .frame(width: 10, height: 10)
                                         Text(project.name)
@@ -254,13 +254,13 @@ struct OverviewView: View {
                             ForEach(ChapterStatus.allCases, id: \.self) { st in
                                 let count = counts.first(where: { $0.0 == st })?.1 ?? 0
                                 if count > 0 {
-                                    RoundedRectangle(cornerRadius: 4)
+                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
                                         .fill(Color(hex: st.color))
                                         .frame(width: geo.size.width * CGFloat(count) / CGFloat(max(total, 1)))
                                 }
                             }
                             if noStatus > 0 {
-                                RoundedRectangle(cornerRadius: 4)
+                                RoundedRectangle(cornerRadius: 4, style: .continuous)
                                     .fill(Color.primary.opacity(0.10))
                                     .frame(width: geo.size.width * CGFloat(noStatus) / CGFloat(max(total, 1)))
                             }
@@ -332,7 +332,7 @@ struct OverviewView: View {
                             Spacer()
                             Image(systemName: showArchivedOverview ? "chevron.up" : "chevron.down")
                                 .font(.system(size: AppLook.fs(11)))
-                                .foregroundColor(.labelMuted.opacity(0.6))
+                                .foregroundColor(.labelFaint)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 10)
                         .background(Color.glassFill)
@@ -389,7 +389,7 @@ struct OverviewView: View {
                 // En-tête projet
                 HStack(spacing: 10) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.accent.opacity(0.12))
                             .frame(width: 34, height: 34)
                         Image(systemName: "folder.fill")
@@ -404,7 +404,7 @@ struct OverviewView: View {
                             if isActive {
                                 Text("actif")
                                     .font(.system(size: AppLook.fs(10), weight: .semibold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AppLook.onAccent)
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Color.accent.opacity(0.85))
                                     .clipShape(Capsule())
@@ -423,7 +423,7 @@ struct OverviewView: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "person.fill")
                                     .font(.system(size: AppLook.fs(10)))
-                                    .foregroundColor(.labelMuted.opacity(0.7))
+                                    .foregroundColor(.labelFaint)
                                 Text(supervisor)
                                     .font(.system(size: AppLook.fs(11)))
                                     .foregroundColor(.labelMuted)
@@ -465,10 +465,10 @@ struct OverviewView: View {
                         }
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 3)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
                                     .fill(Color.accent.opacity(0.12))
                                     .frame(height: 6)
-                                RoundedRectangle(cornerRadius: 3)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
                                     .fill(ratio >= 1 ? Color.accentGreen : Color.accent)
                                     .frame(width: geo.size.width * ratio, height: 6)
                             }
@@ -499,7 +499,7 @@ struct OverviewView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "note.text")
                             .font(.system(size: AppLook.fs(10)))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                         Text(notes)
                             .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
@@ -552,8 +552,8 @@ struct OverviewView: View {
             if goal > 0 {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 2).fill(color.opacity(0.15)).frame(height: 4)
-                        RoundedRectangle(cornerRadius: 2).fill(chapter.isCompleted ? Color.accentGreen : color)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous).fill(color.opacity(0.15)).frame(height: 4)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous).fill(chapter.isCompleted ? Color.accentGreen : color)
                             .frame(width: geo.size.width * ratio, height: 4)
                     }
                 }

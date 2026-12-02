@@ -14,12 +14,12 @@ struct UpcomingDeadlinesWidget: View {
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
-                            .fill(Color(hex: "#DC2626").opacity(0.10))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
+                            .fill(Color.semRed.opacity(0.10))
                             .frame(width: 28, height: 28)
                         Image(systemName: "flag.checkered")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(Color(hex: "#DC2626"))
+                            .foregroundColor(Color.semRed)
                     }
                     Text("Prochains jalons")
                         .font(.system(size: 13, weight: .semibold))
@@ -57,7 +57,7 @@ struct UpcomingDeadlinesWidget: View {
     private func milestoneRow(_ item: DataStore.UpcomingMilestoneItem) -> some View {
         let (color, label) = countdownStyle(item.daysUntil)
         return HStack(spacing: 10) {
-            RoundedRectangle(cornerRadius: 3)
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(color)
                 .frame(width: 3, height: 32)
 
@@ -83,12 +83,13 @@ struct UpcomingDeadlinesWidget: View {
         }
     }
 
+    // 5.41 — couleurs de sens (lisibles en clair comme en sombre) au lieu de teintes en dur.
     private func countdownStyle(_ days: Int) -> (Color, String) {
-        if days < 0  { return (Color(hex: "#DC2626"), "\(-days) j de retard") }
-        if days == 0 { return (Color(hex: "#DC2626"), "Aujourd'hui") }
-        if days == 1 { return (Color(hex: "#DC2626"), "Demain") }
-        if days <= 7 { return (Color(hex: "#F97316"), "dans \(days) j") }
-        if days <= 14{ return (Color(hex: "#F5C518"), "dans \(days) j") }
+        if days < 0  { return (Color.semRed, "\(-days) j de retard") }
+        if days == 0 { return (Color.semRed, "Aujourd'hui") }
+        if days == 1 { return (Color.semRed, "Demain") }
+        if days <= 7 { return (Color.semOrange, "dans \(days) j") }
+        if days <= 14 { return (Color.semAmber, "dans \(days) j") }
         return (.accentGreen, "dans \(days) j")
     }
 }

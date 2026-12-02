@@ -14,7 +14,7 @@ struct FragmentsWidget: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semAmber.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "scribble.variable")
@@ -38,7 +38,7 @@ struct FragmentsWidget: View {
                         .font(.system(size: 12))
                         .padding(7)
                         .background(Color.fieldBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                     Button(action: addFragment) {
                         Image(systemName: "plus.circle.fill")
                             .font(.system(size: 18))
@@ -67,7 +67,7 @@ struct FragmentsWidget: View {
                         if active.count > 3 {
                             Text("+ \(active.count - 3) autres")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                         }
                     }
                 }
@@ -180,7 +180,7 @@ struct FragmentsSheet: View {
         VStack(spacing: 12) {
             Image(systemName: "scribble.variable")
                 .font(.system(size: 36, weight: .light))
-                .foregroundColor(.labelMuted.opacity(0.55))
+                .foregroundColor(.labelFaint)
             Text(showArchived ? "Aucun fragment archivé" : "Aucun fragment")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(.labelMuted)
@@ -188,7 +188,7 @@ struct FragmentsSheet: View {
                  ? "Les fragments que tu marqueras comme « utilisé » apparaîtront ici."
                  : "Capture une idée, une citation, une phrase à recycler — sans casser ton flux d'écriture.")
                 .font(.system(size: AppLook.fs(11)))
-                .foregroundColor(.labelMuted.opacity(0.75))
+                .foregroundColor(.labelFaint)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 40)
@@ -214,14 +214,15 @@ struct FragmentsSheet: View {
     private func fragmentRow(_ fragment: Fragment) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text(fragment.createdAt)
+                // 5.41 — date écrite en français.
+                Text(EditFragmentSheet.frenchTimestamp(fragment.createdAt))
                     .font(.system(size: AppLook.fs(10), weight: .medium))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
                 Spacer()
                 Button { editingFragment = fragment } label: {
                     Image(systemName: "pencil")
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(.labelMuted.opacity(0.6))
+                        .foregroundColor(.labelFaint)
                 }
                 .buttonStyle(.pressable)
                 .help("Modifier le texte et les tags")
@@ -246,7 +247,7 @@ struct FragmentsSheet: View {
                     Button { store.archiveFragment(fragment.id) } label: {
                         Image(systemName: "archivebox")
                             .font(.system(size: AppLook.fs(11)))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                     }
                     .buttonStyle(.pressable)
                     .help("Archiver")
@@ -255,7 +256,7 @@ struct FragmentsSheet: View {
                     Button { store.unarchiveFragment(fragment.id) } label: {
                         Image(systemName: "tray.and.arrow.up")
                             .font(.system(size: AppLook.fs(11)))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                     }
                     .buttonStyle(.pressable)
                     .help("Restaurer")
@@ -264,7 +265,7 @@ struct FragmentsSheet: View {
                 Button { store.deleteFragment(fragment.id) } label: {
                     Image(systemName: "trash")
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(.labelMuted.opacity(0.6))
+                        .foregroundColor(.labelFaint)
                 }
                 .buttonStyle(.pressable)
                 .help("Supprimer")
@@ -319,6 +320,18 @@ struct EditFragmentSheet: View {
         _tagsText = State(initialValue: fragment.tags.joined(separator: ", "))
     }
 
+    /// 5.41 — « 2026-11-30 14:32 » → « 30 novembre 2026 à 14:32 » (la chaîne brute si elle ne se lit pas).
+    static func frenchTimestamp(_ raw: String) -> String {
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd HH:mm"
+        guard let date: Date = parser.date(from: raw) else { return raw }
+        let out = DateFormatter()
+        out.locale = Locale(identifier: "fr_FR")
+        out.dateFormat = "d MMMM yyyy 'à' HH:mm"
+        return out.string(from: date)
+    }
+
     /// « thèse, #archives,  Rex , thèse » → ["thèse", "archives", "Rex"] :
     /// séparés par des virgules, « # » de tête retiré, vides et doublons écartés.
     static func parseTags(_ text: String) -> [String] {
@@ -337,22 +350,19 @@ struct EditFragmentSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Modifier le fragment")
-                    .font(.system(size: 15, weight: .semibold))
-                Spacer()
-                Text(fragment.createdAt)
-                    .font(.system(size: AppLook.fs(10), weight: .medium))
-                    .foregroundColor(.labelMuted.opacity(0.7))
-            }
+            // 5.41 — en-tête de feuille commun ; date du fragment écrite en français.
+            SheetHeader(title: "Modifier le fragment",
+                        subtitle: Self.frenchTimestamp(fragment.createdAt),
+                        onClose: { dismiss() })
             VStack(alignment: .leading, spacing: 6) {
                 Text("Texte").font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.labelMuted)
                 TextEditor(text: $content)
                     .font(.system(size: 12))
+                    .scrollContentBackground(.hidden)
                     .frame(minHeight: 120)
                     .padding(6)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("Tags (séparés par des virgules)")
@@ -363,29 +373,18 @@ struct EditFragmentSheet: View {
                     .font(.system(size: 12))
                     .padding(8)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
-            HStack {
-                Button("Annuler") { dismiss() }
-                    .buttonStyle(.pressable)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                Spacer()
-                Button {
-                    store.updateFragment(fragment.id,
-                                         content: content,
-                                         tags: Self.parseTags(tagsText))
-                    dismiss()
-                } label: {
-                    Text("Enregistrer")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 14).padding(.vertical, 7)
-                        .background(Color.semAmber)
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.pressable)
-                .disabled(content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
+            // 5.41 — pied de feuille commun : Enregistrer en accent (plus de blanc sur l'ambre).
+            SheetFooter(primaryTitle: "Enregistrer",
+                        primaryDisabled: content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                        onCancel: { dismiss() },
+                        onPrimary: {
+                            store.updateFragment(fragment.id,
+                                                 content: content,
+                                                 tags: Self.parseTags(tagsText))
+                            dismiss()
+                        })
         }
         .padding(20)
         .frame(width: 460)

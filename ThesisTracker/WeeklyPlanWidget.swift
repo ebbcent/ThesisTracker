@@ -19,7 +19,7 @@ struct WeeklyPlanWidget: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(color.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "checklist")
@@ -45,7 +45,7 @@ struct WeeklyPlanWidget: View {
                             HStack(spacing: 6) {
                                 Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
                                     .font(.system(size: AppLook.fs(11)))
-                                    .foregroundColor(item.isDone ? .accentGreen : .labelMuted.opacity(0.5))
+                                    .foregroundColor(item.isDone ? .accentGreen : .labelFaint)
                                 Text(item.text)
                                     .font(.system(size: AppLook.fs(11)))
                                     .foregroundColor(item.isDone ? .labelMuted : .primary)
@@ -57,13 +57,13 @@ struct WeeklyPlanWidget: View {
                         if plan.items.count > 4 {
                             Text("+ \(plan.items.count - 4) autre\(plan.items.count - 4 > 1 ? "s" : "")…")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                         }
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 3).fill(color.opacity(0.12)).frame(height: 5)
-                            RoundedRectangle(cornerRadius: 3).fill(color)
+                            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(color.opacity(0.12)).frame(height: 5)
+                            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(color)
                                 .frame(width: geo.size.width * ratio, height: 5)
                         }
                     }
@@ -159,13 +159,13 @@ struct WeeklyPlanSheet: View {
         VStack(spacing: 10) {
             Image(systemName: "list.bullet.rectangle")
                 .font(.system(size: 32))
-                .foregroundColor(.labelMuted.opacity(0.5))
+                .foregroundColor(.labelFaint)
             Text("Pas d'actions prévues")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundColor(.labelMuted)
             Text("Ajoute 3-5 actions concrètes pour la semaine (rédiger l'intro, relire le chapitre 2, etc).")
                 .font(.system(size: AppLook.fs(11)))
-                .foregroundColor(.labelMuted.opacity(0.7))
+                .foregroundColor(.labelFaint)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 360)
         }
@@ -180,7 +180,7 @@ struct WeeklyPlanSheet: View {
             } label: {
                 Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 16))
-                    .foregroundColor(item.isDone ? .accentGreen : .labelMuted.opacity(0.5))
+                    .foregroundColor(item.isDone ? .accentGreen : .labelFaint)
             }
             .buttonStyle(.pressable)
             .help(item.isDone ? "Marquer comme non fait" : "Marquer comme fait")
@@ -207,12 +207,12 @@ struct WeeklyPlanSheet: View {
             if let doneDate = item.doneDate {
                 Text(doneDate.suffix(5))
                     .font(.system(size: AppLook.fs(10)))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
             }
             Button { store.deleteWeeklyPlanItem(itemId: item.id) } label: {
                 Image(systemName: "trash")
                     .font(.system(size: AppLook.fs(11)))
-                    .foregroundColor(.labelMuted.opacity(0.6))
+                    .foregroundColor(.labelFaint)
             }
             .buttonStyle(.pressable)
             .help("Supprimer")
@@ -268,7 +268,7 @@ struct WeeklyPlanSheet: View {
             Button(action: addItem) {
                 Text("Ajouter")
                     .font(.system(size: AppLook.fs(11), weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(Color.accent)
                     .clipShape(Capsule())

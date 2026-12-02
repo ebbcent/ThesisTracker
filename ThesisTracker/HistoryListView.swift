@@ -78,39 +78,16 @@ struct HistoryListView: View {
 
     // MARK: - Header
 
+    /// 5.41 — en-tête de page commun (bouton rond de barre latérale, titre `TypeScale.pageTitle`).
+    private var headerSubtitle: String? {
+        guard let project = selectedProject, let chapter = selectedChapter else { return nil }
+        return "\(project.name) · \(chapter.name)"
+    }
+
     private var headerView: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Button {
-                withAppAnimation(.easeOut(duration: 0.15)) { showSidebar.toggle() }
-            } label: {
-                Image(systemName: "sidebar.left")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(showSidebar ? .accent : .labelMuted)
-                    .frame(width: 36, height: 36)
-                    .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
-                            .fill(showSidebar ? Color.accent.opacity(0.10) : Color.glassFill)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
-                                showSidebar ? Color.accent.opacity(0.30) : Color.cardBorder, lineWidth: 1))
-                    )
-            }
-            .buttonStyle(.pressable)
-            .help("Afficher ou masquer la barre latérale")
-            .accessibilityLabel("Afficher ou masquer la barre latérale")
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Historique")
-                    .font(TypeScale.pageTitle)
-                    .foregroundColor(.primary)
-                if let project = selectedProject, let chapter = selectedChapter {
-                    Text("\(project.name) · \(chapter.name)")
-                        .font(.system(size: 12))
-                        .foregroundColor(.labelMuted)
-                }
-            }
-
-            Spacer()
-        }
+        PageHeader(title: "Historique", subtitle: headerSubtitle,
+                   leading: { SidebarToggleButton(isShown: $showSidebar) },
+                   trailing: { EmptyView() })
     }
 
     // MARK: - Project picker
@@ -132,12 +109,7 @@ struct HistoryListView: View {
                                     .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
                                     .lineLimit(1)
                             }
-                            .foregroundColor(isSelected ? .white : .secondary)
-                            .padding(.horizontal, 12).padding(.vertical, 6)
-                            .background(isSelected ? Color.accent : Color.glassFill)
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(isSelected ? Color.accent : Color.cardBorder, lineWidth: 1))
-                            .contentShape(Capsule())
+                            .filterChip(selected: isSelected)   // 5.41 — pastille de filtre commune
                         }
                         .buttonStyle(.pressable)
                     }
@@ -161,17 +133,15 @@ struct HistoryListView: View {
                                 selectedChapterId = chapter.id
                             }
                         } label: {
-                            Text(chapter.name)
+                            // 5.41 — étiquette courte (« Ch. 4 »), titre complet en infobulle ; pastille commune
+                            Text(chapter.shortLabel)
                                 .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
                                 .lineLimit(1)
-                                .foregroundColor(isSelected ? .white : .secondary)
-                                .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(isSelected ? Color.accentWarm : Color.glassFill)
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(isSelected ? Color.accentWarm : Color.cardBorder, lineWidth: 1))
-                                .contentShape(Capsule())
+                                .filterChip(selected: isSelected)
                         }
                         .buttonStyle(.pressable)
+                        .help(chapter.name)
+                        .accessibilityLabel(chapter.name)
                     }
                 }
                 .padding(.horizontal, 2)

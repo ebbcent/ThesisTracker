@@ -62,7 +62,7 @@ struct SelfReviewSheet: View {
                         .frame(minHeight: 80)
                         .padding(6)
                         .background(Color.fieldBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                 }
                 .padding(20)
             }
@@ -107,7 +107,7 @@ struct SelfReviewSheet: View {
         }
         .padding(10)
         .background(Color.labelMuted.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
     }
 
     private func criterionRow(_ c: Criterion) -> some View {
@@ -147,8 +147,8 @@ struct SelfReviewSheet: View {
         }
         .padding(10)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
     }
 
     private var footer: some View {
@@ -173,7 +173,7 @@ struct SelfReviewSheet: View {
             } label: {
                 Text("Enregistrer")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Color.accent)
                     .clipShape(Capsule())
@@ -229,7 +229,7 @@ struct PainfulChaptersWidget: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semRed.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "bandage.fill")
@@ -271,12 +271,12 @@ struct PainfulChaptersWidget: View {
                             }
                             .padding(8)
                             .background(severityColor(p.score).opacity(0.06))
-                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
                         }
                         if painful.count > 3 {
                             Text("+ \(painful.count - 3) autre\(painful.count - 3 > 1 ? "s" : "")")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                         }
                     }
                 }

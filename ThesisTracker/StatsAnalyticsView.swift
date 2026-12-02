@@ -15,7 +15,7 @@ private enum ZoomedChart: String, Identifiable {
     case acceleration    = "Courbe d'accélération"
     case chapterCompar   = "Comparatif chapitres"
     case monthReview     = "Mois en revue"
-    case rollingVelocity = "Vélocité glissante · 14j"
+    case rollingVelocity = "Vélocité glissante · 14 j"
     case hourHeatmap     = "Heatmap horaire d'écriture"
     var id: String { rawValue }
 }
@@ -29,10 +29,10 @@ struct StatsAnalyticsView: View {
 
     // #56 — Tooltips riches
     @State private var momentumHover:     Date?   = nil
-    @State private var velocityHoverStr:  String? = nil
+    @State private var velocityHoverDate: Date?   = nil   // 5.41 — axe en vraies dates
 
     private let projectPalette: [Color] = [
-        .accent, .accentGreen, .accentWarm,
+        .accent, .accentGreen, Color.semOrange,   // 5.41 — accentWarm doublait l'accent (deux projets de même couleur)
         Color.semViolet,
         Color(red: 0.294, green: 0.686, blue: 0.961),
         Color(red: 0.961, green: 0.365, blue: 0.482)
@@ -43,35 +43,11 @@ struct StatsAnalyticsView: View {
             VStack(spacing: 16) {
 
                 // ── En-tête ──────────────────────────────────────
-                HStack(spacing: 12) {
-                    Button {
-                        withAppAnimation(.easeOut(duration: 0.15)) { showSidebar.toggle() }
-                    } label: {
-                        Image(systemName: "sidebar.left")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(showSidebar ? .accentWarm : .labelMuted)
-                            .frame(width: 28, height: 28)
-                            .background(
-                                RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
-                                    .fill(showSidebar ? Color.accentWarm.opacity(0.09) : Color.glassFill)
-                                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
-                                        .stroke(showSidebar ? Color.accentWarm.opacity(0.25) : Color.cardBorder, lineWidth: 1))
-                            )
-                    }
-                    .buttonStyle(.pressable)
-                    .help("Afficher ou masquer la barre latérale")
-                    .accessibilityLabel("Afficher ou masquer la barre latérale")
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Statistiques & Analyse")
-                            .font(TypeScale.pageTitle)
-                            .foregroundColor(.primary)
-                        Text("Patterns, tendances et prévisions d'écriture")
-                            .font(.system(size: 11))
-                            .foregroundColor(.labelMuted)
-                    }
-                    Spacer()
-                }
+                // 5.41 — en-tête de page commun (bouton rond de barre latérale, titre `TypeScale.pageTitle`)
+                PageHeader(title: "Statistiques & Analyse",
+                           subtitle: "Patterns, tendances et prévisions d'écriture",
+                           leading: { SidebarToggleButton(isShown: $showSidebar) },
+                           trailing: { EmptyView() })
 
                 let hasData = store.dailyTotals().values.contains { $0 > 0 }
 
@@ -118,7 +94,8 @@ struct StatsAnalyticsView: View {
                     hourHeatmapSection
                 }
             }
-            .padding(20)
+            .padding(.vertical, 20)
+            .pageFrame()   // 5.41 — marges de page communes
         }
         .background(AppBackdrop())
         // #55 — Zoom graphique
@@ -140,16 +117,17 @@ struct StatsAnalyticsView: View {
             GlassCard {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("Vitesse glissante · fenêtre 7j")
-                            .font(.system(size: 11))
+                        Text("Vitesse glissante · courbe sur 7 j")
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                         Spacer()
                         let vel = store.velocity14Days
                         if vel > 0 {
                             HStack(spacing: 3) {
-                                Image(systemName: "bolt.fill").font(.system(size: 10))
-                                Text("\(store.formatCount(vel))/j moy.")
-                                    .font(.system(size: 11, weight: .semibold))
+                                Image(systemName: "bolt.fill").font(.system(size: AppLook.fs(10)))
+                                // 5.41 — ce chiffre est la moyenne sur 14 jours (velocity14Days) : on le dit
+                                Text("\(store.formatCount(vel))/j · moy. 14 j")
+                                    .font(.system(size: AppLook.fs(11), weight: .semibold))
                             }
                             .foregroundColor(.accent)
                         }
@@ -200,7 +178,7 @@ struct StatsAnalyticsView: View {
                         .chartXAxis {
                             AxisMarks(values: .stride(by: .day, count: 7)) { _ in
                                 AxisValueLabel(format: .dateTime.day().month(.abbreviated))
-                                    .font(.system(size: 10))
+                                    .font(.system(size: AppLook.fs(10)))
                                     .foregroundStyle(Color.labelMuted)
                             }
                         }
@@ -210,7 +188,7 @@ struct StatsAnalyticsView: View {
                                 if let v = val.as(Int.self) {
                                     AxisValueLabel {
                                         Text(store.formatCount(v))
-                                            .font(.system(size: 10))
+                                            .font(.system(size: AppLook.fs(10)))
                                             .foregroundStyle(Color.labelMuted)
                                     }
                                 }
@@ -222,14 +200,14 @@ struct StatsAnalyticsView: View {
                         if let t = momentumTrend(points) {
                             HStack(spacing: 4) {
                                 Image(systemName: t.up ? "arrow.up.right" : "arrow.down.right")
-                                    .font(.system(size: 10))
-                                Text(t.label).font(.system(size: 10))
+                                    .font(.system(size: AppLook.fs(10)))
+                                Text(t.label).font(.system(size: AppLook.fs(10)))
                             }
-                            .foregroundColor(t.up ? .accentGreen : .accentWarm)
+                            .foregroundColor(t.up ? .accentGreen : .caution)   // 5.41 — baisse en couleur « attention »
                         }
                     } else {
                         Text("Données insuffisantes pour la courbe")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                             .frame(maxWidth: .infinity)
                             .frame(height: 80)
@@ -261,7 +239,7 @@ struct StatsAnalyticsView: View {
             GlassCard {
                 let top = store.top10Days
                 if top.isEmpty {
-                    Text("Aucune donnée").font(.system(size: 11)).foregroundColor(.labelMuted)
+                    Text("Aucune donnée").font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                         .frame(maxWidth: .infinity)
                 } else {
                     VStack(spacing: 0) {
@@ -272,10 +250,10 @@ struct StatsAnalyticsView: View {
                                     if idx == 0 {
                                         Circle().fill(Color.yellow.opacity(0.15)).frame(width: 20, height: 20)
                                         Image(systemName: "crown.fill")
-                                            .font(.system(size: 10)).foregroundColor(.semYellow)
+                                            .font(.system(size: AppLook.fs(10))).foregroundColor(.semYellow)
                                     } else {
                                         Text("\(idx + 1)")
-                                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                            .font(.system(size: AppLook.fs(10), weight: .bold, design: .monospaced))
                                             .foregroundColor(.labelMuted)
                                     }
                                 }
@@ -283,11 +261,11 @@ struct StatsAnalyticsView: View {
 
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(shortDate(entry.date))
-                                        .font(.system(size: 11, weight: .medium))
+                                        .font(.system(size: AppLook.fs(11), weight: .medium))
                                         .foregroundColor(.primary)
                                     if let proj = entry.projectName {
                                         Text(proj)
-                                            .font(.system(size: 10))
+                                            .font(.system(size: AppLook.fs(10)))
                                             .foregroundColor(.labelMuted)
                                             .lineLimit(1)
                                     }
@@ -300,7 +278,7 @@ struct StatsAnalyticsView: View {
                                         .font(.system(size: 12, weight: .bold, design: .monospaced))
                                         .foregroundColor(idx == 0 ? .yellow : .primary)
                                     Text(store.data.useWordCount ? "mots" : "signes")
-                                        .font(.system(size: 10))
+                                        .font(.system(size: AppLook.fs(10)))
                                         .foregroundColor(.labelMuted)
                                 }
                             }
@@ -359,15 +337,15 @@ struct StatsAnalyticsView: View {
                     // Légende
                     HStack {
                         HStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 2).fill(Color.accent)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.accent)
                                 .frame(width: 12, height: 4)
-                            Text("Cette semaine").font(.system(size: 10)).foregroundColor(.labelMuted)
+                            Text("Cette semaine").font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
                         }
                         Spacer()
                         HStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 2).fill(Color.labelMuted.opacity(0.35))
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.labelMuted.opacity(0.35))
                                 .frame(width: 12, height: 4)
-                            Text("Semaine préc.").font(.system(size: 10)).foregroundColor(.labelMuted)
+                            Text("Semaine préc.").font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
                         }
                     }
 
@@ -384,14 +362,14 @@ struct StatsAnalyticsView: View {
                                         // Barre préc.
                                         VStack {
                                             Spacer(minLength: 0)
-                                            RoundedRectangle(cornerRadius: 2)
+                                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                                 .fill(Color.labelMuted.opacity(0.25))
                                                 .frame(height: max(2, h * rPrev))
                                         }
                                         // Barre courante
                                         VStack {
                                             Spacer(minLength: 0)
-                                            RoundedRectangle(cornerRadius: 2)
+                                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                                 .fill(day.isToday ? Color.accentGreen : (day.isPast ? Color.accent : Color.accent.opacity(0.25)))
                                                 .frame(height: max(day.current > 0 ? 2 : 0, h * rCurr))
                                         }
@@ -399,7 +377,7 @@ struct StatsAnalyticsView: View {
                                 }
                                 .frame(height: 60)
                                 Text(day.letter)
-                                    .font(.system(size: 10, weight: day.isToday ? .bold : .regular))
+                                    .font(.system(size: AppLook.fs(10), weight: day.isToday ? .bold : .regular))
                                     .foregroundColor(day.isToday ? .accent : .labelMuted)
                             }
                             .frame(maxWidth: .infinity)
@@ -413,7 +391,7 @@ struct StatsAnalyticsView: View {
                                 .font(.system(size: 13, weight: .bold))
                                 .foregroundColor(.primary)
                             Text("Cette semaine")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                         }
                         Spacer()
@@ -422,19 +400,19 @@ struct StatsAnalyticsView: View {
                             let pct = Int(abs(Double(delta) / Double(prevTotal) * 100))
                             HStack(spacing: 3) {
                                 Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                    .font(.system(size: 10))
+                                    .font(.system(size: AppLook.fs(10)))
                                 Text("\(delta >= 0 ? "+" : "-")\(pct)%")
                                     .font(.system(size: 12, weight: .semibold))
                             }
-                            .foregroundColor(delta >= 0 ? .accentGreen : .accentWarm)
+                            .foregroundColor(delta >= 0 ? .accentGreen : .caution)   // 5.41
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(store.formatCount(prevTotal))
                                 .font(.system(size: 13, weight: .bold))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                             Text("Semaine préc.")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                         }
                     }
@@ -454,7 +432,7 @@ struct StatsAnalyticsView: View {
                 guard total > 0 else {
                     return AnyView(
                         Text("Pas encore de données par heure")
-                            .font(.system(size: 11)).foregroundColor(.labelMuted)
+                            .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                             .frame(maxWidth: .infinity)
                     )
                 }
@@ -479,7 +457,7 @@ struct StatsAnalyticsView: View {
                                 .foregroundColor(.accentWarm)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text("Pic d'écriture")
-                                    .font(.system(size: 10))
+                                    .font(.system(size: AppLook.fs(10)))
                                     .foregroundColor(.labelMuted)
                                 Text("\(bestWindow.start)h–\(bestWindow.start + 3)h")
                                     .font(.system(size: 15, weight: .bold))
@@ -488,7 +466,7 @@ struct StatsAnalyticsView: View {
                             Spacer()
                             VStack(alignment: .trailing, spacing: 1) {
                                 Text("Pic unique")
-                                    .font(.system(size: 10))
+                                    .font(.system(size: AppLook.fs(10)))
                                     .foregroundColor(.labelMuted)
                                 Text("\(peakHour)h\(peakHour < 12 ? " (matin)" : peakHour < 18 ? " (après-midi)" : " (soir)")")
                                     .font(.system(size: 13, weight: .semibold))
@@ -507,7 +485,7 @@ struct StatsAnalyticsView: View {
                                 let ratio = CGFloat(val) / CGFloat(maxVal)
                                 let isPeak = (h >= bestWindow.start && h < bestWindow.start + 3)
                                 VStack(spacing: 2) {
-                                    RoundedRectangle(cornerRadius: 1.5)
+                                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                                         .fill(isPeak ? Color.accentWarm : Color.accent.opacity(0.4))
                                         .frame(height: max(2, 44 * ratio))
                                     if h % 3 == 0 {
@@ -538,7 +516,7 @@ struct StatsAnalyticsView: View {
                 guard stats.avg > 0 else {
                     return AnyView(
                         Text("Rythme insuffisant pour projeter")
-                            .font(.system(size: 11)).foregroundColor(.labelMuted)
+                            .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                             .frame(maxWidth: .infinity)
                     )
                 }
@@ -580,18 +558,18 @@ struct StatsAnalyticsView: View {
                                       vel: stats.avg)
                         Divider()
                         confidenceRow(icon: "arrow.down.right.circle.fill",
-                                      color: .accentWarm,
+                                      color: .caution,   // 5.41
                                       label: "Pessimiste",
                                       days: daysWorse,
                                       date: dateWorse,
                                       vel: stats.min)
 
                         HStack(spacing: 4) {
-                            Image(systemName: "info.circle").font(.system(size: 10))
+                            Image(systemName: "info.circle").font(.system(size: AppLook.fs(10)))
                             Text("Basé sur \(store.formatCount(remaining)) restants · rythme sur 14 j")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                         }
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 2)
                     }
@@ -607,7 +585,7 @@ struct StatsAnalyticsView: View {
                 .font(.system(size: 12))
                 .foregroundColor(color)
             Text(label)
-                .font(.system(size: 11))
+                .font(.system(size: AppLook.fs(11)))
                 .foregroundColor(.labelMuted)
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
@@ -615,7 +593,7 @@ struct StatsAnalyticsView: View {
                     .font(.system(size: 12, weight: .bold))
                     .foregroundColor(.primary)
                 Text("\(days) j · \(store.formatCount(vel))/j")
-                    .font(.system(size: 10))
+                    .font(.system(size: AppLook.fs(10)))
                     .foregroundColor(.labelMuted)
             }
         }
@@ -630,7 +608,7 @@ struct StatsAnalyticsView: View {
                 let shares = store.projectDistribution30Days
                 if shares.isEmpty {
                     Text("Pas d'activité sur 30 jours")
-                        .font(.system(size: 11)).foregroundColor(.labelMuted).frame(maxWidth: .infinity)
+                        .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted).frame(maxWidth: .infinity)
                 } else {
                     let grandTotal = shares.reduce(0) { $0 + $1.total }
                     VStack(spacing: 10) {
@@ -643,26 +621,26 @@ struct StatsAnalyticsView: View {
                                     HStack(spacing: 6) {
                                         Circle().fill(color).frame(width: 7, height: 7)
                                         Text(share.name)
-                                            .font(.system(size: 11, weight: .medium))
+                                            .font(.system(size: AppLook.fs(11), weight: .medium))
                                             .foregroundColor(.primary)
                                             .lineLimit(1)
                                     }
                                     Spacer()
                                     HStack(spacing: 4) {
                                         Text(store.formatCount(share.total))
-                                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                            .font(.system(size: AppLook.fs(11), weight: .semibold, design: .monospaced))
                                             .foregroundColor(color)
                                         Text("(\(Int(ratio * 100))%)")
-                                            .font(.system(size: 10))
+                                            .font(.system(size: AppLook.fs(10)))
                                             .foregroundColor(.labelMuted)
                                     }
                                 }
                                 GeometryReader { geo in
                                     ZStack(alignment: .leading) {
-                                        RoundedRectangle(cornerRadius: 2)
+                                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                                             .fill(Color.cardBorder)
                                             .frame(height: 5)
-                                        RoundedRectangle(cornerRadius: 2)
+                                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                                             .fill(color)
                                             .frame(width: geo.size.width * CGFloat(ratio), height: 5)
                                             .appAnimation(Motion.progress, value: ratio)
@@ -675,14 +653,14 @@ struct StatsAnalyticsView: View {
                         Divider()
                         HStack {
                             Text("Total 30 jours")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                             Spacer()
                             Text(store.formatCount(grandTotal))
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundColor(.primary)
                             Text(store.data.useWordCount ? "mots" : "signes")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                         }
                     }
@@ -717,7 +695,7 @@ struct StatsAnalyticsView: View {
                         statPill(
                             value: without,
                             label: "jours sans écriture",
-                            color: without > 7 ? Color.semRed : .accentWarm,
+                            color: without > 7 ? Color.semRed : Color.caution,   // 5.41
                             icon: without > 7 ? "exclamationmark.circle.fill" : "minus.circle.fill"
                         )
                         Spacer()
@@ -737,8 +715,8 @@ struct StatsAnalyticsView: View {
                             let elapsed = max(0, dayOfMonth - (store.dailyTotals()[DataStore.today] ?? 0 > 0 ? 0 : 1))
                             let writtenRatio = elapsed > 0 ? CGFloat(written) / CGFloat(max(elapsed, 1)) : 0
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 3).fill(Color.cardBorder).frame(height: 6)
-                                RoundedRectangle(cornerRadius: 3)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Color.cardBorder).frame(height: 6)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
                                     .fill(LinearGradient(
                                         colors: written > 0 ? [.accentGreen, .accent] : [.cardBorder],
                                         startPoint: .leading, endPoint: .trailing))
@@ -748,22 +726,22 @@ struct StatsAnalyticsView: View {
                         }
                         .frame(height: 6)
                         Text("\(written) / \(dayOfMonth > 0 ? dayOfMonth : total) jours actifs · \(total - dayOfMonth) à venir")
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(.labelMuted)
                     }
 
                     if without > 7 {
                         HStack(spacing: 6) {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                             Text("Plus de 7 jours sans écriture ce mois — essaie de viser 15 min/jour.")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .foregroundColor(Color.semRed)
                         .padding(8)
                         .background(Color.semRed.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                     }
                 }
             }
@@ -779,7 +757,7 @@ struct StatsAnalyticsView: View {
                 .font(.system(size: 20, weight: .bold, design: AppLook.fontDesign))
                 .foregroundColor(color)
             Text(label)
-                .font(.system(size: 10))
+                .font(.system(size: AppLook.fs(10)))
                 .foregroundColor(.labelMuted)
                 .multilineTextAlignment(.center)
         }
@@ -796,14 +774,14 @@ struct StatsAnalyticsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: AppLook.r(8, 12)).fill(Color.accent.opacity(0.12)).frame(width: 28, height: 28)
+                            RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).fill(Color.accent.opacity(0.12)).frame(width: 28, height: 28)
                             Image(systemName: "calendar.badge.clock").font(.system(size: 12, weight: .semibold)).foregroundColor(.accent)
                         }
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Fin estimée du projet")
                                 .font(.system(size: 13, weight: .semibold))
                             Text("\(DataStore.formatNumber(proj.totalWritten)) / \(DataStore.formatNumber(proj.totalGoal)) signes écrits")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                         }
                         Spacer()
@@ -813,7 +791,7 @@ struct StatsAnalyticsView: View {
                                     .font(.system(size: 16, weight: .bold, design: AppLook.fontDesign))
                                     .foregroundColor(.accent)
                                 Text("au rythme actuel")
-                                    .font(.system(size: 10))
+                                    .font(.system(size: AppLook.fs(10)))
                                     .foregroundColor(.labelMuted)
                             }
                         }
@@ -824,14 +802,14 @@ struct StatsAnalyticsView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             GeometryReader { geo in
                                 ZStack(alignment: .leading) {
-                                    RoundedRectangle(cornerRadius: 3).fill(Color.cardBorder).frame(height: 5)
-                                    RoundedRectangle(cornerRadius: 3)
+                                    RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Color.cardBorder).frame(height: 5)
+                                    RoundedRectangle(cornerRadius: 3, style: .continuous)
                                         .fill(LinearGradient(colors: [.accent, .accentGreen], startPoint: .leading, endPoint: .trailing))
                                         .frame(width: geo.size.width * ratio, height: 5)
                                 }
                             }.frame(height: 5)
                             Text("\(Int(ratio * 100))% de l'objectif global atteint")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                         }
                     }
@@ -841,7 +819,7 @@ struct StatsAnalyticsView: View {
                         Spacer()
                         projDatePill(label: "Réaliste",  date: proj.realisticDate,  color: .accent)
                         Spacer()
-                        projDatePill(label: "Pessimiste", date: proj.pessimisticDate, color: .accentWarm)
+                        projDatePill(label: "Pessimiste", date: proj.pessimisticDate, color: .caution)   // 5.41
                     }
                 }
             }
@@ -850,7 +828,7 @@ struct StatsAnalyticsView: View {
 
     private func projDatePill(label: String, date: Date?, color: Color) -> some View {
         VStack(spacing: 3) {
-            Text(label).font(.system(size: 10, weight: .semibold)).foregroundColor(.labelMuted).textCase(.uppercase).tracking(0.3)
+            Text(label).font(.system(size: AppLook.fs(10), weight: .semibold)).foregroundColor(.labelMuted).textCase(.uppercase).tracking(0.3)
             Text(date.map { fmtMonthYear($0) } ?? "—")
                 .font(.system(size: 12, weight: .bold, design: AppLook.fontDesign))
                 .foregroundColor(date != nil ? color : .labelMuted)
@@ -883,18 +861,18 @@ struct StatsAnalyticsView: View {
                                         .frame(width: 48, height: 48)
                                         .rotationEffect(.degrees(-90))
                                     Text("\(Int(rate * 100))%")
-                                        .font(.system(size: 11, weight: .bold, design: AppLook.fontDesign))
+                                        .font(.system(size: AppLook.fs(11), weight: .bold, design: AppLook.fontDesign))
                                         .foregroundColor(consistencyColor(rate))
                                 }
                                 Text("\(days)j")
-                                    .font(.system(size: 10, weight: .medium))
+                                    .font(.system(size: AppLook.fs(10), weight: .medium))
                                     .foregroundColor(.labelMuted)
                             }
                             .frame(maxWidth: .infinity)
                         }
                     }
                     Text("Jours avec au moins une saisie d'écriture")
-                        .font(.system(size: 10))
+                        .font(.system(size: AppLook.fs(10)))
                         .foregroundColor(.labelMuted)
                 }
             }
@@ -904,7 +882,7 @@ struct StatsAnalyticsView: View {
     private func consistencyColor(_ rate: Double) -> Color {
         if rate >= 0.7 { return .accentGreen }
         if rate >= 0.4 { return .accent }
-        return .accentWarm
+        return .caution   // 5.41
     }
 
     // MARK: - #28 Courbe d'accélération
@@ -913,7 +891,7 @@ struct StatsAnalyticsView: View {
         let data = store.accelerationData
         let isAccel = data.trend > 0.05
         let isDecel = data.trend < -0.05
-        let trendColor: Color = isAccel ? .accentGreen : isDecel ? .accentWarm : .labelMuted
+        let trendColor: Color = isAccel ? .accentGreen : isDecel ? .caution : .labelMuted   // 5.41
         return VStack(spacing: 10) {
             HStack { SectionHeader("Courbe d'accélération"); Spacer(); expandButton(.acceleration) }
             GlassCard {
@@ -922,14 +900,14 @@ struct StatsAnalyticsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 4) {
                                 Image(systemName: isAccel ? "arrow.up.right" : isDecel ? "arrow.down.right" : "minus")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(.system(size: AppLook.fs(10), weight: .bold))
                                     .foregroundColor(trendColor)
                                 Text(isAccel ? "En accélération" : isDecel ? "En ralentissement" : "Stable")
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(trendColor)
                             }
                             Text("fenêtre 14 jours vs 14 jours précédents")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                         }
                         Spacer()
@@ -937,7 +915,7 @@ struct StatsAnalyticsView: View {
                             Text("\(store.formatCount(data.recentAvg))/j")
                                 .font(.system(size: 14, weight: .bold, design: AppLook.fontDesign))
                             Text("vs \(store.formatCount(data.priorAvg))/j")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                         }
                     }
@@ -949,7 +927,7 @@ struct StatsAnalyticsView: View {
                             ForEach(Array(vals.enumerated()), id: \.offset) { i, v in
                                 let h = maxVal > 0 ? v / maxVal : 0
                                 let dayLabel = "J-\(14 - i)"
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
                                     .fill(v > 0 ? trendColor.opacity(0.7 + 0.3 * h) : Color.cardBorder)
                                     .frame(maxWidth: .infinity)
                                     .frame(height: max(3, CGFloat(h) * 48))
@@ -963,7 +941,7 @@ struct StatsAnalyticsView: View {
                         let pct = Int(abs(data.trend) * 100)
                         Text(isAccel ? "↑ +\(pct)% par rapport aux 14 jours précédents"
                              : "↓ -\(pct)% — pense à identifier les blocages")
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(trendColor)
                     }
                 }
@@ -980,42 +958,42 @@ struct StatsAnalyticsView: View {
             GlassCard {
                 if rows.isEmpty {
                     Text("Aucun chapitre actif")
-                        .font(.system(size: 11)).foregroundColor(.labelMuted)
+                        .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                         .frame(maxWidth: .infinity)
                 } else {
                     VStack(spacing: 0) {
                         // Header
                         HStack(spacing: 0) {
-                            Text("Chapitre").font(.system(size: 10, weight: .semibold)).foregroundColor(.labelMuted).frame(maxWidth: .infinity, alignment: .leading)
-                            Text("%").font(.system(size: 10, weight: .semibold)).foregroundColor(.labelMuted).frame(width: 36, alignment: .trailing)
-                            Text("Moy/j").font(.system(size: 10, weight: .semibold)).foregroundColor(.labelMuted).frame(width: 52, alignment: .trailing)
-                            Text("Jours").font(.system(size: 10, weight: .semibold)).foregroundColor(.labelMuted).frame(width: 40, alignment: .trailing)
+                            Text("Chapitre").font(.system(size: AppLook.fs(10), weight: .semibold)).foregroundColor(.labelMuted).frame(maxWidth: .infinity, alignment: .leading)
+                            Text("%").font(.system(size: AppLook.fs(10), weight: .semibold)).foregroundColor(.labelMuted).frame(width: 36, alignment: .trailing)
+                            Text("Moy/j").font(.system(size: AppLook.fs(10), weight: .semibold)).foregroundColor(.labelMuted).frame(width: 52, alignment: .trailing)
+                            Text("Jours").font(.system(size: AppLook.fs(10), weight: .semibold)).foregroundColor(.labelMuted).frame(width: 40, alignment: .trailing)
                         }
                         .padding(.bottom, 6)
                         Divider()
                         ForEach(rows.prefix(8)) { row in
                             HStack(spacing: 0) {
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(row.chapterName).font(.system(size: 11, weight: .medium)).foregroundColor(.primary).lineLimit(1)
-                                    Text(row.projectName).font(.system(size: 10)).foregroundColor(.labelMuted).lineLimit(1)
+                                    Text(row.chapterName).font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.primary).lineLimit(1)
+                                    Text(row.projectName).font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted).lineLimit(1)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                let pctColor: Color = row.isCompleted ? .accentGreen : (row.progressPct >= 75 ? .accentGreen : row.progressPct >= 50 ? .accent : .accentWarm)
+                                let pctColor: Color = row.isCompleted ? .accentGreen : (row.progressPct >= 75 ? .accentGreen : row.progressPct >= 50 ? .accent : .caution)   // 5.41
                                 Text(row.isCompleted ? "✓" : "\(row.progressPct)%")
-                                    .font(.system(size: 11, weight: .bold, design: AppLook.fontDesign))
+                                    .font(.system(size: AppLook.fs(11), weight: .bold, design: AppLook.fontDesign))
                                     .foregroundColor(pctColor)
                                     .frame(width: 36, alignment: .trailing)
                                 Text(row.avgCharsPerDay > 0 ? store.formatCount(row.avgCharsPerDay) : "—")
-                                    .font(.system(size: 11))
+                                    .font(.system(size: AppLook.fs(11)))
                                     .foregroundColor(.labelMuted)
                                     .frame(width: 52, alignment: .trailing)
                                 if let d = row.estimatedDaysRemaining {
                                     Text("J-\(d)")
-                                        .font(.system(size: 11, weight: .semibold))
-                                        .foregroundColor(d <= 30 ? .accentWarm : .accent)
+                                        .font(.system(size: AppLook.fs(11), weight: .semibold))
+                                        .foregroundColor(d <= 30 ? .caution : .accent)   // 5.41
                                 } else {
                                     Text(row.isCompleted ? "—" : row.goal == 0 ? "∞" : "—")
-                                        .font(.system(size: 11)).foregroundColor(.labelMuted)
+                                        .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                                 }
                                 Divider().frame(width: 40)
                             }
@@ -1046,25 +1024,25 @@ struct StatsAnalyticsView: View {
                         reviewMetric(value: review.activeDays > 0 ? store.formatCount(review.totalChars / review.activeDays) : "—",
                                      label: "moyenne/jour actif", icon: "chart.line.uptrend.xyaxis", color: .accent)
                         Divider().frame(height: 40)
-                        let growthColor: Color = review.growthPct >= 0 ? .accentGreen : .accentWarm
+                        let growthColor: Color = review.growthPct >= 0 ? .accentGreen : .caution   // 5.41
                         VStack(spacing: 3) {
                             HStack(spacing: 2) {
                                 Image(systemName: review.growthPct >= 0 ? "arrow.up" : "arrow.down")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(.system(size: AppLook.fs(10), weight: .bold))
                                 Text("\(review.growthPct >= 0 ? "+" : "")\(Int(review.growthPct))%")
                                     .font(.system(size: 14, weight: .bold, design: AppLook.fontDesign))
                             }
                             .foregroundColor(growthColor)
-                            Text("vs mois dernier").font(.system(size: 10)).foregroundColor(.labelMuted)
+                            Text("vs mois dernier").font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
                         }
                         .frame(maxWidth: .infinity)
                     }
 
                     if !review.bestDayDate.isEmpty && review.bestDayChars > 0 {
                         HStack(spacing: 6) {
-                            Image(systemName: "star.fill").font(.system(size: 10)).foregroundColor(.accentWarm)
+                            Image(systemName: "star.fill").font(.system(size: AppLook.fs(10))).foregroundColor(.accentWarm)
                             Text("Meilleur jour · \(shortDate(review.bestDayDate)) — \(store.formatCount(review.bestDayChars)) signes")
-                                .font(.system(size: 11))
+                                .font(.system(size: AppLook.fs(11)))
                                 .foregroundColor(.secondary)
                         }
                         .padding(8)
@@ -1078,9 +1056,9 @@ struct StatsAnalyticsView: View {
 
     private func reviewMetric(value: String, label: String, icon: String, color: Color) -> some View {
         VStack(spacing: 3) {
-            Image(systemName: icon).font(.system(size: 10)).foregroundColor(color)
+            Image(systemName: icon).font(.system(size: AppLook.fs(10))).foregroundColor(color)
             Text(value).font(.system(size: 14, weight: .bold, design: AppLook.fontDesign)).foregroundColor(color)
-            Text(label).font(.system(size: 10)).foregroundColor(.labelMuted).multilineTextAlignment(.center)
+            Text(label).font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
     }
@@ -1088,74 +1066,96 @@ struct StatsAnalyticsView: View {
     // MARK: - #31 Vélocité glissante 14j
 
     private var rollingVelocitySection: some View {
-        let points = store.rollingVelocity14
-        let hasData = points.contains { $0.rollingAvg > 0 }
+        // 5.41 — points sur de vraies dates (l'axe en chaînes ne savait pas espacer les étiquettes)
+        let points: [RollingVelocityDatePoint] = store.rollingVelocity14.compactMap { (p: DataStore.VelocityPoint14) -> RollingVelocityDatePoint? in
+            guard let date = DataStore.parseDate(p.dateStr) else { return nil }
+            return RollingVelocityDatePoint(date: date, avg: p.rollingAvg)
+        }
+        let hasData = points.contains { $0.avg > 0 }
         return VStack(spacing: 10) {
-            HStack { SectionHeader("Vélocité glissante · 14j"); Spacer(); expandButton(.rollingVelocity) }
+            HStack { SectionHeader("Vélocité glissante · 14 j"); Spacer(); expandButton(.rollingVelocity) }
             GlassCard {
                 VStack(alignment: .leading, spacing: 8) {
                     if hasData {
-                        Chart(points) { p in
-                            AreaMark(x: .value("Date", p.dateStr), y: .value("Avg", p.rollingAvg))
-                                .foregroundStyle(LinearGradient(
-                                    colors: [Color.accentGreen.opacity(0.18), Color.accentGreen.opacity(0.02)],
-                                    startPoint: .top, endPoint: .bottom))
-                            LineMark(x: .value("Date", p.dateStr), y: .value("Avg", p.rollingAvg))
-                                .foregroundStyle(Color.accentGreen)
-                                .lineStyle(StrokeStyle(lineWidth: 1.5))
-                                .interpolationMethod(.catmullRom)
-
-                            // #56 — Tooltip rule
-                            if let hs = velocityHoverStr,
-                               let match = points.min(by: {
-                                   abs(($0.dateStr).compare(hs).rawValue) < abs(($1.dateStr).compare(hs).rawValue)
-                               }) {
-                                RuleMark(x: .value("Date", match.dateStr))
-                                    .foregroundStyle(Color.accentGreen.opacity(0.4))
-                                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3]))
-                                    .annotation(position: .top, alignment: .leading, spacing: 4) {
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(match.dateStr).font(.system(size: 10)).foregroundColor(.labelMuted)
-                                            Text(store.formatCount(Int(match.rollingAvg)) + "/j")
-                                                .font(.system(size: 11, weight: .semibold)).foregroundColor(.primary)
-                                        }
-                                        .padding(.horizontal, 8).padding(.vertical, 5)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
-                                                .fill(Color.glassFill)
-                                                .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
-                                                    .stroke(Color.cardBorder, lineWidth: 0.5))
-                                        )
-                                    }
-                                PointMark(x: .value("Date", match.dateStr), y: .value("Avg", match.rollingAvg))
-                                    .foregroundStyle(Color.accentGreen).symbolSize(30)
-                            }
-                        }
-                        .chartXSelection(value: $velocityHoverStr)
-                        .chartXAxis {
-                            AxisMarks(values: .stride(by: .day, count: 14)) { _ in
-                                AxisValueLabel(format: .dateTime.day().month(.abbreviated))
-                                    .font(.system(size: 10)).foregroundStyle(Color.labelMuted)
-                            }
-                        }
-                        .chartYAxis {
-                            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { val in
-                                AxisGridLine().foregroundStyle(Color.cardBorder.opacity(0.4))
-                                if let v = val.as(Double.self) {
-                                    AxisValueLabel {
-                                        Text(store.formatCount(Int(v)))
-                                            .font(.system(size: 10)).foregroundStyle(Color.labelMuted)
-                                    }
-                                }
-                            }
-                        }
-                        .frame(height: 100)
+                        rollingVelocityChart(points)
+                            .frame(height: 100)
                         Text("Moyenne glissante sur 14 jours consécutifs")
-                            .font(.system(size: 10)).foregroundColor(.labelMuted)
+                            .font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
                     } else {
-                        Text("Données insuffisantes (14j minimum requis)")
-                            .font(.system(size: 11)).foregroundColor(.labelMuted)
+                        Text("Données insuffisantes (14 j minimum requis)")
+                            .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                             .frame(maxWidth: .infinity).frame(height: 60)
+                    }
+                }
+            }
+        }
+    }
+
+    /// 5.41 — point le plus proche de la date survolée.
+    private func rollingVelocityMatch(in points: [RollingVelocityDatePoint]) -> RollingVelocityDatePoint? {
+        guard let target = velocityHoverDate else { return nil }
+        return points.min(by: { (a: RollingVelocityDatePoint, b: RollingVelocityDatePoint) -> Bool in
+            abs(a.date.timeIntervalSince(target)) < abs(b.date.timeIntervalSince(target))
+        })
+    }
+
+    /// 5.41 — infobulle : date en toutes lettres et moyenne formatée.
+    private func rollingVelocityTooltip(_ match: RollingVelocityDatePoint) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(DataStore.formatLongDate(match.date, capitalize: true))
+                .font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
+            Text(store.formatCount(Int(match.avg)) + " signes/j")
+                .font(.system(size: AppLook.fs(11), weight: .semibold)).foregroundColor(.primary)
+        }
+        .padding(.horizontal, 8).padding(.vertical, 5)
+        .background(
+            RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
+                .fill(Color.cardBg)
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
+                    .stroke(Color.cardBorder, lineWidth: 0.5))
+        )
+    }
+
+    private func rollingVelocityChart(_ points: [RollingVelocityDatePoint]) -> some View {
+        let match: RollingVelocityDatePoint? = rollingVelocityMatch(in: points)
+        return Chart {
+            ForEach(points) { (p: RollingVelocityDatePoint) in
+                AreaMark(x: .value("Date", p.date, unit: .day), y: .value("Moyenne", p.avg))
+                    .foregroundStyle(LinearGradient(
+                        colors: [Color.accentGreen.opacity(0.18), Color.accentGreen.opacity(0.02)],
+                        startPoint: .top, endPoint: .bottom))
+                LineMark(x: .value("Date", p.date, unit: .day), y: .value("Moyenne", p.avg))
+                    .foregroundStyle(Color.accentGreen)
+                    .lineStyle(StrokeStyle(lineWidth: 1.5))
+                    .interpolationMethod(.catmullRom)
+            }
+
+            // #56 — Tooltip rule
+            if let match {
+                RuleMark(x: .value("Date", match.date, unit: .day))
+                    .foregroundStyle(Color.accentGreen.opacity(0.4))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3]))
+                    .annotation(position: .top, alignment: .leading, spacing: 4) {
+                        rollingVelocityTooltip(match)
+                    }
+                PointMark(x: .value("Date", match.date, unit: .day), y: .value("Moyenne", match.avg))
+                    .foregroundStyle(Color.accentGreen).symbolSize(30)
+            }
+        }
+        .chartXSelection(value: $velocityHoverDate)
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .day, count: 14)) { _ in
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+                    .font(.system(size: AppLook.fs(10))).foregroundStyle(Color.labelMuted)
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { val in
+                AxisGridLine().foregroundStyle(Color.cardBorder.opacity(0.4))
+                if let v = val.as(Double.self) {
+                    AxisValueLabel {
+                        Text(store.formatCount(Int(v)))
+                            .font(.system(size: AppLook.fs(10))).foregroundStyle(Color.labelMuted)
                     }
                 }
             }
@@ -1173,7 +1173,7 @@ struct StatsAnalyticsView: View {
             GlassCard {
                 if !hasAny {
                     Text("Aucune donnée horaire disponible — saisie via l'horodatage")
-                        .font(.system(size: 11)).foregroundColor(.labelMuted)
+                        .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                         .frame(maxWidth: .infinity).padding(.vertical, 20)
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
@@ -1184,7 +1184,7 @@ struct StatsAnalyticsView: View {
                                 ForEach(entries) { e in
                                     let ratio = maxChars > 0 ? CGFloat(e.totalChars) / CGFloat(maxChars) : 0
                                     VStack(spacing: 2) {
-                                        RoundedRectangle(cornerRadius: 3)
+                                        RoundedRectangle(cornerRadius: 3, style: .continuous)
                                             .fill(heatColor(ratio: ratio))
                                             .frame(width: cellW, height: max(4, ratio * 60))
                                         if e.hour % 6 == 0 {
@@ -1203,9 +1203,9 @@ struct StatsAnalyticsView: View {
                         // Pic et résumé
                         if let peak = entries.max(by: { $0.totalChars < $1.totalChars }), peak.totalChars > 0 {
                             HStack(spacing: 6) {
-                                Image(systemName: "sun.max.fill").font(.system(size: 10)).foregroundColor(.accentWarm)
+                                Image(systemName: "sun.max.fill").font(.system(size: AppLook.fs(10))).foregroundColor(.accentWarm)
                                 Text("Pic d'écriture · \(peak.hour)h–\(peak.hour + 1)h (\(store.formatCount(peak.totalChars)) signes cumulés)")
-                                    .font(.system(size: 11))
+                                    .font(.system(size: AppLook.fs(11)))
                                     .foregroundColor(.secondary)
                             }
                         }
@@ -1232,10 +1232,10 @@ struct StatsAnalyticsView: View {
         df.dateFormat = "d MMM"
         return VStack(alignment: .leading, spacing: 2) {
             Text(df.string(from: date))
-                .font(.system(size: 10))
+                .font(.system(size: AppLook.fs(10)))
                 .foregroundColor(.labelMuted)
             Text(label)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: AppLook.fs(11), weight: .semibold))
                 .foregroundColor(.primary)
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
@@ -1256,7 +1256,7 @@ struct StatsAnalyticsView: View {
             zoomedChart = chart
         } label: {
             Image(systemName: "arrow.up.left.and.arrow.down.right")
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: AppLook.fs(10), weight: .medium))
                 .foregroundColor(.labelMuted)
                 .padding(4)
                 .background(
@@ -1278,10 +1278,11 @@ struct StatsAnalyticsView: View {
                 VStack(spacing: 16) {
                     // Header
                     HStack {
-                        Text(chart.rawValue.uppercased())
-                            .font(.system(size: 13, weight: .semibold))
+                        // 5.41 — en Tuiles : titre en casse normale ; petites capitales d'origine
+                        Text(AppLook.tiles ? chart.rawValue : chart.rawValue.uppercased())
+                            .font(AppLook.tiles ? TypeScale.sheetTitle : .system(size: 13, weight: .semibold))
                             .foregroundColor(.primary)
-                            .kerning(0.8)
+                            .kerning(AppLook.tiles ? 0 : 0.8)
                         Spacer()
                         Button { zoomedChart = nil } label: {
                             Image(systemName: "xmark.circle.fill")
@@ -1330,4 +1331,11 @@ struct StatsAnalyticsView: View {
         out.dateFormat = "d MMM yyyy"
         return out.string(from: d)
     }
+}
+
+/// 5.41 — point de vélocité glissante (14 j) placé sur une vraie date.
+private struct RollingVelocityDatePoint: Identifiable {
+    let date: Date
+    let avg: Double
+    var id: Date { date }
 }

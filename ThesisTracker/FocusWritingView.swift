@@ -166,10 +166,10 @@ struct FocusWritingView: View {
                             VStack(spacing: 4) {
                                 GeometryReader { geo in
                                     ZStack(alignment: .leading) {
-                                        RoundedRectangle(cornerRadius: 2)
+                                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                                             .fill(Color.white.opacity(0.08))
                                             .frame(height: 4)
-                                        RoundedRectangle(cornerRadius: 2)
+                                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                                             .fill(ratio >= 1.0 ? Color.accentGreen : Color.accent)
                                             .frame(width: max(0, geo.size.width * ratio), height: 4)
                                             .appAnimation(Motion.progress, value: ratio)
@@ -206,8 +206,8 @@ struct FocusWritingView: View {
                         }
                         .padding(.horizontal, 16).padding(.vertical, 12)
                         .background(Color.white.opacity(0.07))
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(12, 18)))
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(12, 18)).stroke(
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous).stroke(
                             fieldFocused ? Color.accent.opacity(0.6) : Color.white.opacity(0.12), lineWidth: 1))
                         .frame(maxWidth: 260)
 
@@ -223,9 +223,9 @@ struct FocusWritingView: View {
                             .background(
                                 Group {
                                     if savedConfirmation {
-                                        RoundedRectangle(cornerRadius: AppLook.r(12, 18)).fill(Color.accentGreen)
+                                        RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous).fill(Color.accentGreen)
                                     } else {
-                                        RoundedRectangle(cornerRadius: AppLook.r(12, 18))
+                                        RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous)
                                             .fill(LinearGradient(colors: [.accent, .accentWarm],
                                                                  startPoint: .topLeading, endPoint: .bottomTrailing))
                                     }
@@ -305,8 +305,8 @@ struct FocusWritingView: View {
                     }
                     .padding(.horizontal, 14).padding(.vertical, 9)
                     .background(Color.white.opacity(0.05))
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(
                         noteFocused ? Color.white.opacity(0.2) : Color.white.opacity(0.07), lineWidth: 1))
                     .frame(maxWidth: 480)
 
@@ -348,8 +348,8 @@ struct FocusWritingView: View {
                             }
                             .padding(.horizontal, 14).padding(.vertical, 9)
                             .background(Color.yellow.opacity(0.06))
-                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
+                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(
                                 Color.yellow.opacity(ideaFocused ? 0.3 : 0.12), lineWidth: 1))
                         }
                         .frame(maxWidth: 480)
@@ -479,7 +479,7 @@ struct FocusWritingView: View {
                 .foregroundColor(.white.opacity(0.5))
                 .padding(.horizontal, 5).padding(.vertical, 2)
                 .background(Color.white.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             Text(label)
                 .font(.system(size: AppLook.fs(11)))
                 .foregroundColor(.white.opacity(0.3))

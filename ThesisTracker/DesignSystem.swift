@@ -281,7 +281,7 @@ struct HoverDragHandle: ViewModifier {
             .overlay(alignment: .topTrailing) {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(.labelMuted.opacity(0.6))
+                    .foregroundColor(.labelFaint)
                     .padding(8)
                     .opacity(hovering || forceVisible ? 1 : 0)
                     .allowsHitTesting(false)

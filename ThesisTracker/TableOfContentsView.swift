@@ -101,7 +101,7 @@ struct TableOfContentsView: View {
                 } label: {
                     HStack(spacing: 10) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: AppLook.r(6, 10)).fill(Color.accent.opacity(0.12)).frame(width: 26, height: 26)
+                            RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous).fill(Color.accent.opacity(0.12)).frame(width: 26, height: 26)
                             Image(systemName: "folder.fill").font(.system(size: AppLook.fs(11))).foregroundColor(.accent)
                         }
                         VStack(alignment: .leading, spacing: 2) {
@@ -178,7 +178,7 @@ struct TableOfContentsView: View {
                         }
                     }
                     if let st = chapter.status, !chapter.isCompleted {
-                        Text(st.label).font(.system(size: AppLook.fs(10))).foregroundColor(Color(hex: st.color))
+                        Text(st.label).font(.system(size: AppLook.fs(10))).foregroundColor(st.textColor)
                     }
                 }
 

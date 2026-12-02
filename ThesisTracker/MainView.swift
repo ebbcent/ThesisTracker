@@ -373,9 +373,9 @@ struct MainView: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "eye.slash")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                             Text("Mode focus — ⌘⇧F pour quitter")
-                                .font(.system(size: 11))
+                                .font(.system(size: AppLook.fs(11)))
                                 .lineLimit(1)
                         }
                         .foregroundColor(.labelMuted)
@@ -714,7 +714,7 @@ struct StatusBarView: View {
                     HStack(spacing: 5) {
                         if store.iCloudSyncActive {
                             Image(systemName: "arrow.triangle.2.circlepath")
-                                .font(.system(size: 10, weight: .medium))
+                                .font(.system(size: AppLook.fs(10), weight: .medium))
                                 .foregroundColor(.accent)
                                 .rotationEffect(.degrees(syncRotation))
                                 .onAppear {
@@ -725,11 +725,11 @@ struct StatusBarView: View {
                                 .onDisappear { syncRotation = 0 }
                         } else {
                             Image(systemName: "checkmark.icloud")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.accentGreen.opacity(0.7))
                         }
                         Text("iCloud")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                     }
                 }
@@ -745,13 +745,13 @@ struct StatusBarView: View {
                         .shadow(color: store.currentStreak > 0 ? Color.accentGreen.opacity(0.7) : .clear, radius: 4)
                     if store.currentStreak > 0 {
                         Text("Série active")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: AppLook.fs(11), weight: .semibold))
                         Text("\(store.currentStreak) j")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                     } else {
                         Text("Pas de série")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                     }
                 }
@@ -762,10 +762,10 @@ struct StatusBarView: View {
                 sbItem {
                     HStack(spacing: 5) {
                         Image(systemName: "doc.text")
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(.accent)
                         Text("\(pages) p. thèse")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: AppLook.fs(11), weight: .semibold))
                     }
                 }
                 .help(store.pageCalibrationLabel.map { "Pages de thèse rédigées (\($0))" } ?? "Pages de thèse rédigées")
@@ -779,20 +779,20 @@ struct StatusBarView: View {
                     let done  = goal > 0 && today >= goal
                     HStack(spacing: 5) {
                         Image(systemName: done ? "checkmark.circle.fill" : "pencil")
-                            .font(.system(size: 10, weight: done ? .semibold : .regular))
+                            .font(.system(size: AppLook.fs(10), weight: done ? .semibold : .regular))
                             .foregroundColor(done ? .accentGreen : .accent)
                         Text("Aujourd'hui")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                         Text(store.formatCount(today))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: AppLook.fs(11), weight: .semibold))
                             .foregroundColor(done ? .accentGreen : .primary)
                         if goal > 0 {
                             Text("/")
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                             Text(store.formatCount(goal))
-                                .font(.system(size: 11))
+                                .font(.system(size: AppLook.fs(11)))
                                 .foregroundColor(.labelMuted)
                         }
                     }
@@ -803,13 +803,13 @@ struct StatusBarView: View {
             if expanded { sbItem {
                 HStack(spacing: 5) {
                     Image(systemName: "bolt.fill")
-                        .font(.system(size: 10))
+                        .font(.system(size: AppLook.fs(10)))
                         .foregroundColor(.accentWarm)
                     Text("Vitesse")
-                        .font(.system(size: 11))
+                        .font(.system(size: AppLook.fs(11)))
                         .foregroundColor(.labelMuted)
                     Text(store.formatCount(store.velocity14Days) + "/j")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: AppLook.fs(11), weight: .semibold))
                 }
             } }
 
@@ -821,18 +821,18 @@ struct StatusBarView: View {
                     let pct = goal > 0 ? min(100, Int(Double(written) / Double(goal) * 100)) : 0
                     HStack(spacing: 5) {
                         Image(systemName: "target")
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(.accentWarm)
                         Text("Semaine")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                         Text(store.formatCount(written))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: AppLook.fs(11), weight: .semibold))
                         Text("·")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                         Text("\(pct)%")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: AppLook.fs(11), weight: .semibold))
                             .foregroundColor(pct >= 100 ? .accentGreen : .accentWarm)
                     }
                 }
@@ -845,14 +845,14 @@ struct StatusBarView: View {
                     let pct = min(100, Int(Double(latest) / Double(chapter.goal) * 100))
                     HStack(spacing: 5) {
                         Image(systemName: "book.closed.fill")
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(.accentWarm.opacity(0.7))
                         Text(chapter.shortLabel)   // 5.19 : titres longs → « Ch. 4 »
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                             .lineLimit(1)
                         Text("\(pct)%")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: AppLook.fs(11), weight: .semibold))
                             .foregroundColor(pct >= 100 ? .accentGreen : .primary)
                     }
                 }
@@ -878,13 +878,13 @@ struct StatusBarView: View {
                 let days = Calendar.current.dateComponents([.day], from: Date(), to: eta).day ?? 0
                 HStack(spacing: 6) {
                     Text("Fin estimée")
-                        .font(.system(size: 11))
+                        .font(.system(size: AppLook.fs(11)))
                         .foregroundColor(.labelMuted)
                     Text(DataStore.formatDate(eta))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: AppLook.fs(11), weight: .semibold))
                     if days >= 0 {
                         Text("\(days) j")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: AppLook.fs(10), weight: .semibold))
                             .foregroundColor(.accentWarm)
                             .padding(.horizontal, 6).padding(.vertical, 1.5)
                             .background(
@@ -926,11 +926,11 @@ struct StatusBarView: View {
             Button { copyDailySummary() } label: {
                 HStack(spacing: 4) {
                     Image(systemName: copiedFeedback ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: AppLook.fs(10), weight: .medium))
                         .foregroundColor(copiedFeedback ? .accentGreen : .labelMuted)
                     if copiedFeedback {
                         Text("Copié !")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: AppLook.fs(10), weight: .semibold))
                             .foregroundColor(.accentGreen)
                     }
                 }
@@ -1050,7 +1050,7 @@ struct WeeklySummaryOverlay: View {
                                 .font(.system(size: 15, weight: .bold, design: AppLook.fontDesign))
                                 .foregroundColor(.primary)
                             Text(weekLabel)
-                                .font(.system(size: 11))
+                                .font(.system(size: AppLook.fs(11)))
                                 .foregroundColor(.labelMuted)
                         }
                         Spacer()
@@ -1058,7 +1058,7 @@ struct WeeklySummaryOverlay: View {
                             withAppAnimation { store.dismissWeeklySummary() }
                         } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.system(size: AppLook.fs(11), weight: .semibold))
                                 .foregroundColor(.labelMuted)
                                 .padding(6)
                                 .background(Color.cardBg)
@@ -1112,14 +1112,14 @@ struct WeeklySummaryOverlay: View {
                                     .foregroundColor(.primary)
                                 let prog = store.challengeProgress(prevChallenge)
                                 Text("\(prog) / \(prevChallenge.target) \(prevChallenge.kind.unit)")
-                                    .font(.system(size: 11))
+                                    .font(.system(size: AppLook.fs(11)))
                                     .foregroundColor(.labelMuted)
                             }
                             Spacer()
                         }
                         .padding(10)
                         .background(
-                            RoundedRectangle(cornerRadius: 10)
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .fill(prevChallenge.isCompleted
                                     ? Color.semGreen.opacity(0.08)
                                     : Color.fieldBg)
@@ -1154,13 +1154,13 @@ struct WeeklySummaryOverlay: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(label)
-                .font(.system(size: 10))
+                .font(.system(size: AppLook.fs(10)))
                 .foregroundColor(.labelMuted)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .background(Color.fieldBg)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
@@ -1191,7 +1191,7 @@ struct DailySummaryOverlay: View {
                                 .font(.system(size: 15, weight: .bold, design: AppLook.fontDesign))
                                 .foregroundColor(.primary)
                             Text(DataStore.formatLongDate(Date(), capitalize: true))
-                                .font(.system(size: 11))
+                                .font(.system(size: AppLook.fs(11)))
                                 .foregroundColor(.labelMuted)
                         }
                         Spacer()
@@ -1199,7 +1199,7 @@ struct DailySummaryOverlay: View {
                             withAppAnimation { store.dismissDailySummary() }
                         } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.system(size: AppLook.fs(11), weight: .semibold))
                                 .foregroundColor(.labelMuted)
                                 .padding(6)
                                 .background(Color.cardBg)
@@ -1268,13 +1268,13 @@ struct DailySummaryOverlay: View {
                 .foregroundColor(.primary)
                 .lineLimit(1)
             Text(label)
-                .font(.system(size: 10))
+                .font(.system(size: AppLook.fs(10)))
                 .foregroundColor(.labelMuted)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .background(Color.fieldBg)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
@@ -1414,7 +1414,7 @@ struct MilestoneToastView: View {
             Spacer()
             Button { onDismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: AppLook.fs(10), weight: .semibold))
                     .foregroundColor(.labelMuted)
                     .padding(5)
                     .background(Color.fieldBg)
@@ -1478,7 +1478,7 @@ struct PostSessionPromptView: View {
                 onLog()
             }
             .font(.system(size: 12, weight: .semibold))
-            .foregroundColor(.white)
+            .foregroundColor(AppLook.onAccent)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(Color.accent)
             .clipShape(Capsule())
@@ -1486,7 +1486,7 @@ struct PostSessionPromptView: View {
 
             Button { onDismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: AppLook.fs(10), weight: .semibold))
                     .foregroundColor(.labelMuted)
                     .padding(5)
                     .background(Color.fieldBg)
@@ -1523,14 +1523,14 @@ struct WeeklyReportPromptBanner: View {
                 .foregroundColor(Color.semBlue)
                 .frame(width: 36, height: 36)
                 .background(Color.semBlue.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Rapport hebdomadaire disponible")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.primary)
                 Text("Générez le PDF de la semaine écoulée")
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.labelMuted)
             }
 
@@ -1544,13 +1544,13 @@ struct WeeklyReportPromptBanner: View {
                     .foregroundColor(.white)
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Color.semBlue)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .buttonStyle(.pressable)
 
             Button { store.dismissWeeklyReportPrompt() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.labelMuted)
                     .padding(6)
                     .background(Color.cardBg)
@@ -1566,7 +1566,7 @@ struct WeeklyReportPromptBanner: View {
             FloatingSurface(radius: 16)   // 5.27 : verre en Tuiles
                 .shadow(color: .black.opacity(0.14), radius: 8, x: 0, y: 3)
         )
-        .overlay(RoundedRectangle(cornerRadius: 16)
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
             .stroke(Color.semBlue.opacity(0.22), lineWidth: 1))
         .sheet(isPresented: $showExport) {
             ExportView(store: store)

@@ -133,6 +133,8 @@ struct CompactDatePicker: View {
     @Binding var date: Date
     var maxDate: Date = Date()
     var minDate: Date? = nil
+    /// 5.41 — variante compacte (barre des menus, saisie rapide) : date courte « d MMM », libellé plus étroit.
+    var compact: Bool = false
 
     @State private var isOpen = false
     @State private var displayedMonth: Date
@@ -151,6 +153,11 @@ struct CompactDatePicker: View {
         let f = DateFormatter(); f.locale = Locale(identifier: "fr_FR")
         f.dateFormat = "d MMM yyyy"; return f
     }()
+    /// 5.41 — format court de la variante compacte.
+    private static let dayMonthFormatter: DateFormatter = {
+        let f = DateFormatter(); f.locale = Locale(identifier: "fr_FR")
+        f.dateFormat = "d MMM"; return f
+    }()
     private static let monthYearFormatter: DateFormatter = {
         let f = DateFormatter(); f.locale = Locale(identifier: "fr_FR")
         f.dateFormat = "MMMM yyyy"; return f
@@ -160,10 +167,11 @@ struct CompactDatePicker: View {
         return f
     }()
 
-    init(date: Binding<Date>, maxDate: Date = Date(), minDate: Date? = nil) {
+    init(date: Binding<Date>, maxDate: Date = Date(), minDate: Date? = nil, compact: Bool = false) {
         _date = date
         self.maxDate = maxDate
         self.minDate = minDate
+        self.compact = compact
         let monthStart = Self.cal.date(
             from: Self.cal.dateComponents([.year, .month], from: date.wrappedValue)
         ) ?? Date()
@@ -177,7 +185,7 @@ struct CompactDatePicker: View {
                 Image(systemName: "chevron.left")
                     .font(.system(size: AppLook.fs(10), weight: .semibold))
                     .foregroundColor(canGoPrev ? .labelMuted : .labelMuted.opacity(0.25))
-                    .frame(width: 28, height: 30)
+                    .frame(width: compact ? 24 : 28, height: 30)
             }
             .buttonStyle(.pressable)
             .disabled(!canGoPrev)
@@ -191,8 +199,9 @@ struct CompactDatePicker: View {
                 Text(formattedDate)
                     .font(.system(size: 12, weight: .medium))
                     .foregroundColor(.primary)
-                    .frame(minWidth: 116)
-                    .padding(.horizontal, 10)
+                    .lineLimit(1)
+                    .frame(minWidth: compact ? 84 : 116)
+                    .padding(.horizontal, compact ? 6 : 10)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
@@ -209,7 +218,7 @@ struct CompactDatePicker: View {
                 Image(systemName: "chevron.right")
                     .font(.system(size: AppLook.fs(10), weight: .semibold))
                     .foregroundColor(canGoNext ? .labelMuted : .labelMuted.opacity(0.25))
-                    .frame(width: 28, height: 30)
+                    .frame(width: compact ? 24 : 28, height: 30)
             }
             .buttonStyle(.pressable)
             .disabled(!canGoNext)
@@ -236,7 +245,7 @@ struct CompactDatePicker: View {
                 shortcutBtn("-30j", offset: -30)
             }
 
-            Divider().overlay(Color.white.opacity(0.07))
+            Divider().overlay(Color.glassBorder)
 
             // Navigation mois
             HStack(spacing: 0) {
@@ -297,7 +306,7 @@ struct CompactDatePicker: View {
                 }
             }
 
-            Divider().overlay(Color.white.opacity(0.07))
+            Divider().overlay(Color.glassBorder)
 
             // Saisie clavier
             HStack(spacing: 8) {
@@ -341,7 +350,7 @@ struct CompactDatePicker: View {
                 .font(.system(size: AppLook.fs(11), weight: isSelected || isToday ? .bold : .regular))
                 .foregroundColor(
                     disabled  ? .labelMuted.opacity(0.25)
-                    : isSelected ? .white
+                    : isSelected ? AppLook.onAccent
                     : isToday    ? .accent
                     : .primary
                 )
@@ -351,7 +360,7 @@ struct CompactDatePicker: View {
                     : isToday  ? Color.accent.opacity(0.12)
                     : Color.clear
                 )
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
         }
         .buttonStyle(.pressable)
         .disabled(disabled)
@@ -367,13 +376,11 @@ struct CompactDatePicker: View {
         return Button {
             if available { selectDate(target) }
         } label: {
+            // 5.41 — style commun des pastilles (PageChrome) ; grisée quand le jour est hors bornes.
             Text(label)
                 .font(.system(size: AppLook.fs(11), weight: isSelected ? .semibold : .regular))
-                .foregroundColor(isSelected ? .white : (available ? .labelMuted : .labelMuted.opacity(0.3)))
-                .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(isSelected ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+                .filterChip(selected: isSelected)
+                .opacity(available ? 1 : 0.4)
         }
         .buttonStyle(.pressable)
         .disabled(!available)
@@ -384,6 +391,8 @@ struct CompactDatePicker: View {
     private var formattedDate: String {
         if cal.isDateInToday(date)     { return "Aujourd'hui" }
         if cal.isDateInYesterday(date) { return "Hier" }
+        // 5.41 — variante compacte : « 3 déc. » (l'année n'est utile qu'ailleurs)
+        if compact { return Self.dayMonthFormatter.string(from: date) }
         return Self.dayMonthYearFormatter.string(from: date)
     }
 
@@ -540,7 +549,7 @@ struct CompactDropdownPicker: View {
                         }
                         .padding(.horizontal, 12).padding(.vertical, 9)
                         .background(item.id == selectedId ? iconColor.opacity(0.08) : Color.clear)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                     }
                     .buttonStyle(.pressable)
                 }

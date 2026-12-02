@@ -137,8 +137,8 @@ struct PomodoroIntentionField: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(Color.primary.opacity(0.05))
-            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.primary.opacity(0.08), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.primary.opacity(0.08), lineWidth: 1))
         }
     }
 }
@@ -202,7 +202,7 @@ struct FocusQualityCard: View {
                                     ForEach(FocusQualityLevel.allCases, id: \.rawValue) { level in
                                         let count = week.count(level)
                                         if count > 0 {
-                                            RoundedRectangle(cornerRadius: 3)
+                                            RoundedRectangle(cornerRadius: 3, style: .continuous)
                                                 .fill(level.color.opacity(0.85))
                                                 .frame(width: max(4, geo.size.width * CGFloat(count) / CGFloat(max(week.total, 1)) - 2))
                                                 .help("\(level.label) : \(count)")

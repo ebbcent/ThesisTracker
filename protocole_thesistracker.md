@@ -217,6 +217,7 @@ Les anciennes copies `[conflicted]` ne sont plus dans le projet. Le dossier du p
 - **5.38** — Améliorations visuelles : tuile Rythme et bande des 30 jours sur l'accueil, chapitres allégés, un seul rouge, barre du haut sans doublon, Échéances, Minuteur, widgets, titres de fenêtre
 - **5.39** — Accueil Tuiles : saisie pour une date passée (sélecteur de date dans la barre de saisie)
 - **5.40** — Audit : chiffres d'écriture justes (corrections, imports, rapport directeur, projections), saisies harmonisées, notes du chapitre et tuiles cliquables en Tuiles, synchronisation entre les deux Mac, code mort retiré
+- **5.41** — Améliorations visuelles (20 points + 7) : lisibilité en clair et en sombre, barre de saisie sans débordement, barre des menus et ⌃⌥N, tuiles de l'accueil, en-têtes, onglets, pastilles et feuilles communs, échelle de couleur relative à l'objectif
 
 Publication : chaque fusion dans `main` publie une version dans Releases. Si l'exécution échoue sans démarrer (aucune étape, aucun journal), la relancer depuis Actions → l'exécution → *Re-run all jobs*, ou via *Run workflow* avec « publier » coché.
 
@@ -456,3 +457,22 @@ Deux Mac
 Code mort retiré
 - Contrôle de conflit iCloud (`checkForConflict`, `resolveConflict`, bandeau) : jamais appelé, et dangereux (il aurait écrit une version entière sur les deux fichiers en contournant la fusion à trois voies). `OverlayCoordinator.swift`, `SpotlightIndexer.deleteAll`, `resetAllOnboardingTooltips`, `chaptersAwaitingReview`, `chaptersWithUnaddressedFeedback`, `archivedChapters(in:)`, `researchTotals14Days`, `isFocusModeEnabled` / `toggleFocusMode` / `menuBarTitle` / `menuBarIcon` du minuteur.
 Tests : `Audit540Tests`, `HeatmapWindowTests`, `FragmentEditTests`, `ShortcutConflictTests`.
+
+## 2026-12-02 — 5.41 : améliorations visuelles (20 points validés + 7 ajoutés par Clem : « tout + ça »)
+Lisibilité (contrastes calculés par script, tests `Visual541Tests`)
+- Texte discret `Color.labelFaint` (≥ 4,5:1) à la place de `labelMuted.opacity(0.45…0.8)` (117 textes). Accent personnalisé foncé en clair jusqu'à 4,5:1 sur blanc (`AppLook.darkened`) ; texte sur l'accent `AppLook.onAccent` dynamique (blanc ou encre selon l'accent), appliqué à ~90 endroits. « Enregistré » lisible en sombre (`TilesTheme.onGreen`). `accentGreen` plus foncé en clair. Statuts de chapitre en couleurs de sens pour le texte (`ChapterStatus.textColor`) ; points jaune et vert des étiquettes de projet plus soutenus en clair.
+- Fonds blancs à 5–15 % invisibles en clair → `glassFill`, `glassBorder`, `trackBg` (pastilles, cases vides d'Activité et du Calendrier, semaine de l'accueil Classique). Les modes à fond sombre fixe (Présentation, Écriture immersive, Sprint, Sanctuaire) ne changent pas.
+- Couleur d'attention `Color.caution` (ambre) au lieu du bleu d'accent pour baisses, « Pessimiste », « Correction » ; objectif et période précédente des graphiques en gris pointillé (`Color.chartSecondary`) ; plus de doublon dans la palette des projets. Échéances sur trois niveaux (rouge ≤ 2 j ou dépassé, ambre ≤ 14 j, gris) ; widget Échéances, trophée (`semYellow`), Minuteur (accent au lieu d'un bleu en dur) sur la palette de sens.
+- Coins à courbe continue partout (443 rectangles arrondis) ; tailles 10/11 en dur → `AppLook.fs` (MainView, widgets, Tuiles, barre des menus…).
+Saisie
+- Accueil Tuiles : la barre de saisie passe sur deux étages quand la fenêtre est étroite (`ViewThatFits`), champ de 160 pt au moins, « Annuler » en bouton rond ; saisie à une date passée signalée (liseré ambre, « Saisie du … », retour à aujourd'hui). Logique inchangée.
+- Barre des menus et ⌃⌥N : un seul sélecteur de date compact (`CompactDatePicker(compact:)`), « Aujourd'hui » seulement pour une date passée, cases « Import » et « Correction » courtes (explication au survol) ; panneau ⌃⌥N à la hauteur de son contenu.
+Accueil Tuiles
+- Tuiles cliquables : chevron, relief au survol, appui (`interactive`). Légendes sur 2 lignes au plus, texte complet au survol, grille 210 pt. Échelle des chiffres (`tileLabel`, `tileFigure`, `tileCaption`…), rayons et marges (`radiusLarge`, `padLarge`, `pad`). Soutenance sur aplat sombre dans les deux modes (`TilesTheme.inverse`), légende du Récap plus lisible. Titres de section plus marqués (« Chiffres du jour », « Projet · nom »), en-tête regroupé.
+Pages et feuilles (`PageChrome.swift`)
+- Composants communs : `PageHeaderButton`, `SidebarToggleButton`, `PageHeader`, `pageFrame()`, `CapsuleTabs`, `filterChip(selected:)`, `SheetHeader`, `SheetFooter`, `SheetTextEditor`. En-têtes d'Activité (« Activité »), Calendrier, Graphiques, Statistiques, Historique, Échéances, Widgets, Accomplissements ; onglets de Statistiques (Tuiles), Échéances, Minuteur ; la bascule d'Activité n'est plus doublée dans Statistiques.
+- Titres en casse normale en Tuiles (Graphiques, Échéances, Réglages), `MiniStatCard` à libellé gris et chiffre à l'encre, « signes » au lieu de « car. » / « caractères ». Réglages : « Écriture immersive ».
+- Feuilles Notes du chapitre, Modifier une tâche, Modifier un fragment : en-tête et pied communs, champs sur `fieldBg` (plus de rectangle blanc en sombre), date du fragment en toutes lettres.
+- Activité et Calendrier : paliers relatifs à l'objectif du jour (25 / 50 / 100 %, `HeatmapView.heatLevel`), légende chiffrée, case survolée entourée à l'accent. Vélocité glissante sur un vrai axe de dates.
+- Minuteur : statut affiché une fois, titre « Minuteur ». Widgets rangés par groupe. Confettis absents avec « Réduire les animations ». VoiceOver : coche de jalon, cases d'activité du minuteur.
+Tests : `Visual541Tests`, `HeatLevelTests`.

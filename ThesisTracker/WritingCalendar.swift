@@ -334,7 +334,7 @@ struct WritingCalendarSettingsRow: View {
                     Text("Créneaux depuis un calendrier")
                         .font(.system(size: 13, weight: .medium))
                     Text("Colle l'adresse d'un calendrier (.ics, webcal:// ou https://). L'app le relit toutes les heures et garde comme créneaux les événements dont le titre contient le mot-clé. Lecture seule ; l'adresse reste sur ce Mac.")
-                        .font(.system(size: 11)).foregroundColor(.labelMuted)
+                        .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -356,12 +356,12 @@ struct WritingCalendarSettingsRow: View {
             }
             if let error = service.lastError {
                 Text(error)
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.semRed)
                     .fixedSize(horizontal: false, vertical: true)
             } else if !address.isEmpty {
                 Text(statusLine)
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.labelMuted)
             }
             ForEach(service.upcoming.prefix(5)) { event in

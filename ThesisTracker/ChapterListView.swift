@@ -111,11 +111,8 @@ struct ProjectFormView: View {
                                     Image(systemName: "minus.circle").font(.system(size: AppLook.fs(11)))
                                     Text("Aucun").font(.system(size: AppLook.fs(11), weight: selectedType == nil ? .semibold : .regular))
                                 }
-                                .foregroundColor(selectedType == nil ? .white : .labelMuted)
-                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                .background(selectedType == nil ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(selectedType == nil ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+                                // 5.41 — style commun des pastilles (PageChrome)
+                                .filterChip(selected: selectedType == nil)
                             }
                             .buttonStyle(.pressable)
                             ForEach(ProjectType.allCases, id: \.self) { type in
@@ -127,11 +124,8 @@ struct ProjectFormView: View {
                                         Image(systemName: type.icon).font(.system(size: AppLook.fs(11)))
                                         Text(type.label).font(.system(size: AppLook.fs(11), weight: isSelected ? .semibold : .regular))
                                     }
-                                    .foregroundColor(isSelected ? .white : .labelMuted)
-                                    .padding(.horizontal, 12).padding(.vertical, 7)
-                                    .background(isSelected ? Color.accentWarm.opacity(0.85) : Color.white.opacity(0.06))
-                                    .clipShape(Capsule())
-                                    .overlay(Capsule().stroke(isSelected ? Color.accentWarm : Color.white.opacity(0.1), lineWidth: 1))
+                                    // 5.41 — style commun des pastilles (PageChrome)
+                                    .filterChip(selected: isSelected)
                                 }
                                 .buttonStyle(.pressable)
                             }
@@ -154,8 +148,8 @@ struct ProjectFormView: View {
                         .frame(height: 60)
                         .padding(8)
                         .background(Color.fieldBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                 }
 
                 if !isEditing {
@@ -174,10 +168,10 @@ struct ProjectFormView: View {
                                     VStack(spacing: 5) {
                                         Image(systemName: template.icon)
                                             .font(.system(size: 14))
-                                            .foregroundColor(isSelected ? .white : .labelMuted)
+                                            .foregroundColor(isSelected ? AppLook.onAccent : .labelMuted)   // 5.41
                                         Text(template.rawValue)
                                             .font(.system(size: AppLook.fs(10), weight: .medium))
-                                            .foregroundColor(isSelected ? .white : .secondary)
+                                            .foregroundColor(isSelected ? AppLook.onAccent : .secondary)   // 5.41
                                             .multilineTextAlignment(.center)
                                             .lineLimit(2)
                                             .fixedSize(horizontal: false, vertical: true)
@@ -185,8 +179,8 @@ struct ProjectFormView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
                                     .background(isSelected ? Color.accent : Color.cardBg)
-                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-                                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                                         .stroke(isSelected ? Color.accent : Color.cardBorder, lineWidth: 1))
                                 }
                                 .buttonStyle(.pressable)
@@ -243,10 +237,10 @@ struct ProjectFormView: View {
 
                     Button(isEditing ? "Enregistrer" : "Créer") { save() }
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)   // 5.41 — texte lisible sur l'accent
                         .padding(.horizontal, 22).padding(.vertical, 10)
                         .background(isValid ? Color.accent : Color.cardBorder)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
                         .buttonStyle(.pressable)
                         .disabled(!isValid)
                         .keyboardShortcut(.return)
@@ -366,8 +360,8 @@ struct ChapterFormView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
                         .background(Color.cardBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                 }
                 // V5 — Version de brouillon
                 HStack(spacing: 14) {
@@ -377,7 +371,7 @@ struct ChapterFormView: View {
                             .foregroundColor(.labelMuted)
                         Text("Numéro du draft en cours")
                             .font(.system(size: AppLook.fs(11)))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                     }
                     Spacer()
                     HStack(spacing: 10) {
@@ -498,10 +492,10 @@ struct ChapterFormView: View {
                     Button(isEditing ? "Enregistrer" : "Créer") { save() }
                         .font(.system(size: 13, weight: .semibold))
                         .lineLimit(1)
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)   // 5.41 — texte lisible sur l'accent
                         .padding(.horizontal, 22).padding(.vertical, 10)
                         .background(isValid ? Color.accent : Color.cardBorder)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
                         .buttonStyle(.pressable)
                         .disabled(!isValid)
                         .fixedSize()
@@ -609,8 +603,8 @@ struct DarkFormField: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .background(Color.cardBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                 .onSubmit { onSubmit?() }
         }
     }

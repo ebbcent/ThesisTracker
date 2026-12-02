@@ -62,11 +62,11 @@ struct ProgressBarView: View {
             if hasGoal {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 2)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(Color.cardBorder)
                             .frame(height: 3)
                         if animatedProgress > 0 {
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                 .fill(
                                     LinearGradient(
                                         colors: isComplete ? [Color.accentGreen] : [displayColor, displayColor.opacity(0.75)],

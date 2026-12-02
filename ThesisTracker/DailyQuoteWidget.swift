@@ -45,7 +45,7 @@ struct DailyQuoteWidget: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color(hex: "#0F766E").opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "quote.bubble.fill")
