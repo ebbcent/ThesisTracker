@@ -66,13 +66,13 @@ struct MenuBarEntryView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "books.vertical")
                         .font(.system(size: 32, weight: .light))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                     Text("Aucun projet")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.labelMuted)
                     Text("Crée ton premier projet dans la fenêtre principale pour commencer à suivre ton écriture.")
                         .font(.system(size: 10.5))
-                        .foregroundColor(.labelMuted.opacity(0.75))
+                        .foregroundColor(.labelFaint)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 24)
@@ -463,9 +463,9 @@ struct MenuBarEntryView: View {
                 .font(.system(size: 11, weight: isSelected ? .semibold : .regular))
                 .foregroundColor(isSelected ? .white : .labelMuted)
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(isSelected ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
+                .background(isSelected ? Color.accent.opacity(0.85) : Color.glassFill)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.glassBorder, lineWidth: 1))
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("Cible : \(label)")
@@ -488,14 +488,14 @@ struct MenuBarEntryView: View {
                 Spacer()
                 Text("Moy. \(store.formatCountShort(avg))/j")
                     .font(.system(size: 10))
-                    .foregroundColor(.labelMuted.opacity(0.75))
+                    .foregroundColor(.labelFaint)
             }
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(Array(totals.enumerated()), id: \.offset) { idx, value in
                     let h = max(2, CGFloat(value) / CGFloat(maxVal) * 22)
                     let isToday = idx == totals.count - 1
                     let isBest = idx == bestIdx && bestValue > 0
-                    RoundedRectangle(cornerRadius: 1.5)
+                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                         .fill(value == 0 ? Color.labelMuted.opacity(0.2)
                               : isToday ? Color.accent
                               : isBest ? Color.accentGreen
@@ -513,7 +513,7 @@ struct MenuBarEntryView: View {
                     Circle().fill(Color.accentGreen).frame(width: 5, height: 5)
                     Text("Meilleur jour : \(store.formatCountShort(bestValue))")
                         .font(.system(size: 10))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                 }
             }
         }
@@ -539,8 +539,8 @@ struct MenuBarEntryView: View {
         return VStack(alignment: .leading, spacing: 4) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 3).fill(color.opacity(0.15)).frame(height: 5)
-                    RoundedRectangle(cornerRadius: 3).fill(color)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous).fill(color.opacity(0.15)).frame(height: 5)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous).fill(color)
                         .frame(width: geo.size.width * ratio, height: 5)
                 }
             }

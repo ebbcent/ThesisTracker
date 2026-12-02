@@ -46,7 +46,7 @@ struct BreadcrumbProjectPicker: View {
             Spacer()
             Text("\(projects.count)")
                 .font(.system(size: AppLook.fs(10), weight: .medium))
-                .foregroundColor(.labelMuted.opacity(0.6))
+                .foregroundColor(.labelFaint)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
     }
@@ -131,7 +131,7 @@ struct BreadcrumbChapterPicker: View {
             Spacer()
             Text("\(chapters.count)")
                 .font(.system(size: AppLook.fs(10), weight: .medium))
-                .foregroundColor(.labelMuted.opacity(0.6))
+                .foregroundColor(.labelFaint)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
     }

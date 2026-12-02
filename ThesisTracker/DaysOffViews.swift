@@ -146,7 +146,7 @@ struct DaysOffManagerSheet: View {
         }
         .padding(8)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
     }
 }

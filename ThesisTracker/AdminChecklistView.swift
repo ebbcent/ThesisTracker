@@ -22,7 +22,7 @@ struct AdminChecklistWidget: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semSky.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "tray.full.fill")
@@ -53,7 +53,7 @@ struct AdminChecklistWidget: View {
                         if upcoming.count > 3 {
                             Text("+ \(upcoming.count - 3) autre\(upcoming.count - 3 > 1 ? "s" : "")")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                         }
                     }
                 }
@@ -189,7 +189,7 @@ struct AdminChecklistSheet: View {
         VStack(spacing: 10) {
             Image(systemName: "tray")
                 .font(.system(size: 32))
-                .foregroundColor(.labelMuted.opacity(0.5))
+                .foregroundColor(.labelFaint)
             Text(showCompleted ? "Aucune tâche terminée" : "Aucune tâche en cours")
                 .font(.system(size: 13))
                 .foregroundColor(.labelMuted)
@@ -216,7 +216,7 @@ struct AdminChecklistSheet: View {
             Button { store.toggleAdminTask(task.id) } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 16))
-                    .foregroundColor(task.isCompleted ? .accentGreen : .labelMuted.opacity(0.5))
+                    .foregroundColor(task.isCompleted ? .accentGreen : .labelFaint)
             }
             .buttonStyle(.pressable)
             .help(task.isCompleted ? "Marquer comme non fait" : "Marquer comme fait")
@@ -239,7 +239,7 @@ struct AdminChecklistSheet: View {
                     HStack(spacing: 4) {
                         Image(systemName: "calendar")
                             .font(.system(size: AppLook.fs(10)))
-                            .foregroundColor(.labelMuted.opacity(0.7))
+                            .foregroundColor(.labelFaint)
                         Text(due)
                             .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(.labelMuted)
@@ -259,7 +259,7 @@ struct AdminChecklistSheet: View {
             Button { editingTask = task } label: {
                 Image(systemName: "pencil")
                     .font(.system(size: AppLook.fs(11)))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
             }
             .buttonStyle(.pressable)
             .help("Modifier la tâche")
@@ -267,7 +267,7 @@ struct AdminChecklistSheet: View {
             Button { store.deleteAdminTask(task.id) } label: {
                 Image(systemName: "trash")
                     .font(.system(size: AppLook.fs(11)))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
             }
             .buttonStyle(.pressable)
             .help("Supprimer la tâche")
@@ -318,7 +318,7 @@ private struct AddAdminTaskSheet: View {
                     .font(.system(size: 12))
                     .padding(8)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             Toggle(isOn: $hasDueDate) {
                 Text("Échéance").font(.system(size: 12))
@@ -337,7 +337,7 @@ private struct AddAdminTaskSheet: View {
                     .frame(minHeight: 60)
                     .padding(6)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             HStack {
                 Button("Annuler") { dismiss() }
@@ -416,7 +416,7 @@ private struct EditAdminTaskSheet: View {
                     .font(.system(size: 12))
                     .padding(8)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             Toggle(isOn: $hasDueDate) {
                 Text("Échéance").font(.system(size: 12))
@@ -435,7 +435,7 @@ private struct EditAdminTaskSheet: View {
                     .frame(minHeight: 60)
                     .padding(6)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             HStack {
                 Button("Annuler") { dismiss() }

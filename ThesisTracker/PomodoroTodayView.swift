@@ -411,7 +411,7 @@ struct PomodoroTodayView: View {
 
     private func compactMetric(title: String, value: String, color: Color) -> some View {
         HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: 4)
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
                 .fill(color.opacity(0.18))
                 .frame(width: 4, height: 32)
             VStack(alignment: .leading, spacing: 1) {

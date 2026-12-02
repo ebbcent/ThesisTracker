@@ -72,9 +72,9 @@ struct DeadlineBoardView: View {
                     .foregroundColor(showSidebar ? .accent : .labelMuted)
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                        RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                             .fill(showSidebar ? Color.accent.opacity(0.10) : Color.glassFill)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(
                                 showSidebar ? Color.accent.opacity(0.30) : Color.cardBorder, lineWidth: 1))
                     )
             }
@@ -156,8 +156,8 @@ struct DeadlineBoardView: View {
             tabButton("Critique",  icon: "exclamationmark.triangle.fill", tab: .critique)
         }
         .background(FloatingSurface(radius: 10))   // 5.27 : verre en Tuiles
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(AppLook.hairline, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(AppLook.hairline, lineWidth: 1))
     }
 
     private func tabButton(_ label: String, icon: String, tab: Tab) -> some View {
@@ -174,8 +174,8 @@ struct DeadlineBoardView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
             .background(selectedTab == tab ? Color.accent.opacity(0.10) : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(9, 13)))
-            .contentShape(RoundedRectangle(cornerRadius: AppLook.r(9, 13)))
+            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(9, 13), style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: AppLook.r(9, 13), style: .continuous))
         }
         .buttonStyle(.pressable)
     }
@@ -297,7 +297,7 @@ struct DeadlineBoardView: View {
                                     .foregroundColor(statusColor(for: deadline))
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(statusColor(for: deadline).opacity(0.1))
-                                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                             }
                         if item.chapter.isCompleted {   // 5.36 : sinon le badge du dessus dit déjà la même chose
                         Text(statusText(for: deadline, completed: item.chapter.isCompleted))
@@ -625,7 +625,7 @@ struct DeadlineBoardView: View {
                             .foregroundColor(u.color)
                             .padding(.horizontal, 7).padding(.vertical, 3)
                             .background(u.color.opacity(0.10))
-                            .clipShape(RoundedRectangle(cornerRadius: 5))
+                            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
 
                     HStack(spacing: 4) {
@@ -707,7 +707,7 @@ struct DeadlineBoardView: View {
                     .foregroundColor(.labelMuted)
                 Text("Utilisez le bouton + pour ajouter des étapes clés à vos projets.")
                     .font(.system(size: 12))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
@@ -972,8 +972,8 @@ extension DeadlineBoardView {
                     ganttBody
                 }
                 .background(Color.cardBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
             }
         }
     }
@@ -1091,7 +1091,7 @@ extension DeadlineBoardView {
                 Spacer(minLength: 0)
                 Image(systemName: row.isMilestone ? "flag.fill" : "doc.text")
                     .font(.system(size: AppLook.fs(10)))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
                     .padding(.trailing, 4)
             }
             .frame(width: labelColW, height: rowH, alignment: .leading)
@@ -1136,11 +1136,11 @@ extension DeadlineBoardView {
                 let barW  = x1 - x0
 
                 // Barre principale
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(row.accentColor.opacity(row.isCompleted ? 0.45 : 0.70))
                     .frame(width: barW, height: 14)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 4)
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .stroke(row.accentColor, lineWidth: 1)
                     )
                     .offset(x: x0, y: (rowH - 14) / 2)
@@ -1413,8 +1413,8 @@ struct MilestoneFormView: View {
                     .padding(14)
                 }
                 .background(Color.cardBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
 
                 // Boutons
                 HStack(spacing: 12) {
@@ -1435,7 +1435,7 @@ struct MilestoneFormView: View {
                         .foregroundColor(.white)
                         .padding(.horizontal, 22).padding(.vertical, 10)
                         .background(title.trimmingCharacters(in: .whitespaces).isEmpty ? Color.accent.opacity(0.4) : Color.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
                         .buttonStyle(.pressable)
                         .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                         .keyboardShortcut(.return)

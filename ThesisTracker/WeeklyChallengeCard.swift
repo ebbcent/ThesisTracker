@@ -58,10 +58,10 @@ struct WeeklyChallengeCard: View {
                         }
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 3)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
                                     .fill(challengeColor.opacity(0.15))
                                     .frame(height: 6)
-                                RoundedRectangle(cornerRadius: 3)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
                                     .fill(
                                         LinearGradient(
                                             colors: [challengeColor.opacity(0.8), challengeColor],
@@ -78,14 +78,14 @@ struct WeeklyChallengeCard: View {
                     // Week range
                     Text(weekRangeLabel)
                         .font(.system(size: AppLook.fs(10)))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                 } else {
                     Text("Aucun défi cette semaine")
                         .font(.system(size: 12))
                         .foregroundColor(.labelMuted)
                     Text("Lance une session d'écriture pour générer ton défi.")
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                 }
             }
         }

@@ -240,11 +240,11 @@ private struct KanbanColumn: View {
         }
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: AppLook.r(12, 18))
+            RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous)
                 .fill(isDropTarget ? status.color.opacity(0.08) : Color.cardBg.opacity(0.5))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(12, 18))
+            RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous)
                 .stroke(isDropTarget ? status.color.opacity(0.35) : Color.cardBorder, lineWidth: isDropTarget ? 1.5 : 1)
         )
         .appAnimation(.easeInOut(duration: 0.15), value: isDropTarget)
@@ -293,8 +293,8 @@ private struct KanbanCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 2).fill(statusColor.opacity(0.12)).frame(height: 3)
-                            RoundedRectangle(cornerRadius: 2).fill(statusColor)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(statusColor.opacity(0.12)).frame(height: 3)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(statusColor)
                                 .frame(width: geo.size.width * ratio, height: 3)
                         }
                     }
@@ -321,9 +321,9 @@ private struct KanbanCard: View {
         }
         .padding(10)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+            RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                 .stroke(chapter.isCompleted ? Color.accentGreen.opacity(0.25) : Color.cardBorder, lineWidth: 1)
         )
     }

@@ -389,9 +389,9 @@ struct ChartView: View {
                     .foregroundColor(showSidebar ? .accent : .labelMuted)
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                        RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                             .fill(showSidebar ? Color.accent.opacity(0.15) : Color.glassFill)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(
                                 showSidebar ? Color.accent.opacity(0.4) : Color.glassBorder, lineWidth: 1))
                     )
             }
@@ -425,7 +425,7 @@ struct ChartView: View {
                 .clipShape(AppLook.buttonShape(10))
                 .overlay(AppLook.buttonShape(10).stroke(
                     pngExportSuccess ? Color.accentGreen.opacity(0.4) : Color.glassBorder, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                .contentShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
             }
             .buttonStyle(.pressable)
             .appAnimation(.easeInOut(duration: 0.2), value: pngExportSuccess)
@@ -487,14 +487,14 @@ struct ChartView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 7)
                                 .background(period == p ? Color.accent : Color.clear)
-                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                         }
                         .buttonStyle(.pressable)
                     }
                 }
                 .padding(3)
                 .background(Color.black.opacity(0.2))
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
 
                 // Custom date pickers
                 if period == .custom {
@@ -764,7 +764,7 @@ struct ChartView: View {
                     HStack(spacing: 6) {
                         HStack(spacing: 2) {
                             ForEach(0..<3) { _ in
-                                RoundedRectangle(cornerRadius: 1)
+                                RoundedRectangle(cornerRadius: 1, style: .continuous)
                                     .fill(Color.accentWarm.opacity(0.50))
                                     .frame(width: 5, height: 2)
                                 Color.clear.frame(width: 3, height: 2)
@@ -1062,11 +1062,11 @@ struct ChartView: View {
             if hasGoal {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 2)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(item.color.opacity(0.12))
                             .frame(height: 3)
                         if ratio > 0 {
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                 .fill(isComplete ? Color.accentGreen : item.color)
                                 .frame(width: max(3, geo.size.width * ratio), height: 3)
                         }
@@ -1089,7 +1089,7 @@ struct ChartView: View {
                         .kerning(1.0)
                     Text("Moyenne des jours actifs sur les 7 jours précédents")
                         .font(.system(size: 11))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                 }
 
                 let points = velocityDataPoints
@@ -1168,7 +1168,7 @@ struct ChartView: View {
                             HStack(spacing: 5) {
                                 HStack(spacing: 2) {
                                     ForEach(0..<3, id: \.self) { _ in
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.accent.opacity(0.55))
+                                        RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Color.accent.opacity(0.55))
                                             .frame(width: 4, height: 2)
                                         Color.clear.frame(width: 2, height: 2)
                                     }
@@ -1214,7 +1214,7 @@ struct ChartView: View {
                         .foregroundColor(.labelMuted)
                         .kerning(1.0)
                     Text(showProjection ? "Réel · Projection (vitesse 14j) · Trajectoire idéale" : "Total écrit depuis le début")
-                        .font(.system(size: 11)).foregroundColor(.labelMuted.opacity(0.7))
+                        .font(.system(size: 11)).foregroundColor(.labelFaint)
                 }
 
                 let cPoints = cumulativePoints
@@ -1318,7 +1318,7 @@ struct ChartView: View {
                             HStack(spacing: 5) {
                                 HStack(spacing: 2) {
                                     ForEach(0..<3, id: \.self) { _ in
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.accentGreen.opacity(0.7))
+                                        RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Color.accentGreen.opacity(0.7))
                                             .frame(width: 4, height: 2)
                                         Color.clear.frame(width: 2, height: 2)
                                     }
@@ -1328,7 +1328,7 @@ struct ChartView: View {
                             HStack(spacing: 5) {
                                 HStack(spacing: 2) {
                                     ForEach(0..<3, id: \.self) { _ in
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.primary.opacity(0.25))
+                                        RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Color.primary.opacity(0.25))
                                             .frame(width: 4, height: 2)
                                         Color.clear.frame(width: 2, height: 2)
                                     }
@@ -1340,7 +1340,7 @@ struct ChartView: View {
                             HStack(spacing: 5) {
                                 HStack(spacing: 2) {
                                     ForEach(0..<3, id: \.self) { _ in
-                                        RoundedRectangle(cornerRadius: 1).fill(Color.accentWarm.opacity(0.5))
+                                        RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Color.accentWarm.opacity(0.5))
                                             .frame(width: 4, height: 2)
                                         Color.clear.frame(width: 2, height: 2)
                                     }
@@ -1396,7 +1396,7 @@ struct ChartView: View {
             VStack(spacing: 14) {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .font(.system(size: 40))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
                 VStack(spacing: 4) {
                     Text("Aucune donnée pour cette période")
                         .font(.system(size: 14, weight: .semibold))
@@ -1492,10 +1492,10 @@ struct ChartSnapshotView: View {
                 ForEach(dataPoints) { pt in
                     let ratio = Double(pt.count) / Double(maxVal)
                     let h = max(3.0, 120.0 * ratio)
-                    RoundedRectangle(cornerRadius: 3)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
                         .fill(pt.count > 0
                               ? Self.accent.opacity(0.35 + 0.65 * ratio)
-                              : Color.white.opacity(0.05))
+                              : Color.trackBg)
                         .frame(maxWidth: .infinity, minHeight: 3, maxHeight: CGFloat(h))
                 }
             }

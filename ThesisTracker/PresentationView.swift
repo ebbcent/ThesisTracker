@@ -219,10 +219,10 @@ struct PresentationView: View {
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 6)
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
                                 .fill(Color.white.opacity(0.07))
                                 .frame(height: 12)
-                            RoundedRectangle(cornerRadius: 6)
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
                                 .fill(LinearGradient(
                                     colors: globalRatio >= 1
                                         ? [Self.green, Self.green.opacity(0.6)]
@@ -242,7 +242,7 @@ struct PresentationView: View {
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(bars, id: \.date) { item in
                     let ratio = Double(item.value) / Double(maxVal)
-                    RoundedRectangle(cornerRadius: 2)
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
                         .fill(item.value > 0 ? Self.accent.opacity(0.3 + 0.7 * ratio) : Color.white.opacity(0.05))
                         .frame(maxWidth: .infinity, minHeight: 3, maxHeight: max(3, 60 * ratio))
                 }
@@ -301,8 +301,8 @@ struct PresentationView: View {
             if ch.goal > 0 {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 3).fill(Color.white.opacity(0.06)).frame(height: 6)
-                        RoundedRectangle(cornerRadius: 3)
+                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Color.white.opacity(0.06)).frame(height: 6)
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
                             .fill(isComplete ? Self.green : color)
                             .frame(width: geo.size.width * CGFloat(ratio), height: 6)
                     }
@@ -312,8 +312,8 @@ struct PresentationView: View {
         }
         .padding(.horizontal, 18).padding(.vertical, 14)
         .background(Color.white.opacity(0.04))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.07), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.07), lineWidth: 1))
     }
 
     // MARK: - Slide 2: Jalons
@@ -381,8 +381,8 @@ struct PresentationView: View {
         }
         .padding(.horizontal, 18).padding(.vertical, 14)
         .background(Color.white.opacity(0.03))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(urgency.opacity(0.2), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(urgency.opacity(0.2), lineWidth: 1))
     }
 
     // MARK: - Bottom nav
@@ -455,7 +455,7 @@ struct PresentationView: View {
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.white.opacity(0.05))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(color.opacity(0.2), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(color.opacity(0.2), lineWidth: 1))
     }
 }

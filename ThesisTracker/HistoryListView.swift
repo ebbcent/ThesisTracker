@@ -88,9 +88,9 @@ struct HistoryListView: View {
                     .foregroundColor(showSidebar ? .accent : .labelMuted)
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                        RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                             .fill(showSidebar ? Color.accent.opacity(0.10) : Color.glassFill)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(
                                 showSidebar ? Color.accent.opacity(0.30) : Color.cardBorder, lineWidth: 1))
                     )
             }

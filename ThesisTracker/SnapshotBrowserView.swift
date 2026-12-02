@@ -51,13 +51,13 @@ struct SnapshotBrowserView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "externaldrive.badge.timemachine")
                         .font(.system(size: 40))
-                        .foregroundColor(.labelMuted.opacity(0.5))
+                        .foregroundColor(.labelFaint)
                     Text("Aucun snapshot disponible")
                         .font(.system(size: 14))
                         .foregroundColor(.labelMuted)
                     Text("Les snapshots sont créés automatiquement à chaque sauvegarde significative.")
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -158,7 +158,7 @@ struct SnapshotBrowserView: View {
         HStack(spacing: 12) {
             // Icon
             ZStack {
-                RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                     .fill(index == 0 ? Color.accent.opacity(0.15) : Color.fieldBg)
                     .frame(width: 36, height: 36)
                 Image(systemName: "clock.arrow.circlepath")

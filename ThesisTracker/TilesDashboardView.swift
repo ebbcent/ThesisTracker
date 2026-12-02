@@ -28,12 +28,30 @@ enum TilesTheme {
     static var muted: Color { .labelMuted }
     static var line: Color { .trackBg }
     static var blue: Color { .accentWarm }
-    static let onBlue = Color.white
+    /// 5.41 — texte sur l'accent : blanc, ou encre si l'accent choisi est clair.
+    static var onBlue: Color { AppLook.onAccent }
     static let red    = dynamic(0xB3261E, 0xFF8A7A)
     static let green  = dynamic(0x1F6B45, 0x7FD3A5)
     static let gold   = dynamic(0x8A5A00, 0xF0C36A)
+    /// 5.41 — texte sur `green` (« Enregistré ») : blanc en clair, vert très foncé en sombre (le blanc y tombait à 1,8:1).
+    static let onGreen = dynamic(0xFFFFFF, 0x0E2A1C)
+    /// 5.41 — aplat sombre de la tuile Soutenance, dans les deux modes (en sombre, l'encre donnait un pavé crème).
+    static let inverse = dynamic(0x1B1A17, 0x34322D)
+    static let onInverse = dynamic(0xF0EDE6, 0xF0EDE6)
 
     static let radius: CGFloat = 22
+    /// 5.41 — grandes cartes (chapitre, état vide, liste des chapitres).
+    static let radiusLarge: CGFloat = 26
+    static let padLarge = EdgeInsets(top: 20, leading: 24, bottom: 20, trailing: 24)
+    static let pad = EdgeInsets(top: 14, leading: 18, bottom: 14, trailing: 18)
+
+    // 5.41 — échelle des tuiles : un rôle, une taille
+    static let tileLabel = Font.system(size: 13, weight: .semibold)
+    static let tileFigure = Font.system(size: 26, weight: .heavy).monospacedDigit()
+    static let tileFigureText = Font.system(size: 20, weight: .heavy)
+    static let tileCaption = Font.system(size: 12)
+    static let factValue = Font.system(size: 17, weight: .bold).monospacedDigit()
+    static let sectionTitle = Font.system(size: 15, weight: .semibold)
 
     /// Remplace l'espace fine des milliers par une espace insécable normale (lisible en grand corps).
     static func spaced(_ text: String) -> String {

@@ -200,10 +200,10 @@ struct PresentationModeView: View {
                             // Progress bar
                             GeometryReader { geo in
                                 ZStack(alignment: .leading) {
-                                    RoundedRectangle(cornerRadius: 4)
+                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
                                         .fill(Color.white.opacity(0.08))
                                         .frame(height: 6)
-                                    RoundedRectangle(cornerRadius: 4)
+                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
                                         .fill(done ? Color.accentGreen : Color.accent)
                                         .frame(width: geo.size.width * CGFloat(pct), height: 6)
                                         .appAnimation(.easeOut(duration: 0.8), value: pct)

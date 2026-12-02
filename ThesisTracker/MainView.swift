@@ -1119,7 +1119,7 @@ struct WeeklySummaryOverlay: View {
                         }
                         .padding(10)
                         .background(
-                            RoundedRectangle(cornerRadius: 10)
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .fill(prevChallenge.isCompleted
                                     ? Color.semGreen.opacity(0.08)
                                     : Color.fieldBg)
@@ -1160,7 +1160,7 @@ struct WeeklySummaryOverlay: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .background(Color.fieldBg)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
@@ -1274,7 +1274,7 @@ struct DailySummaryOverlay: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .background(Color.fieldBg)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
@@ -1523,7 +1523,7 @@ struct WeeklyReportPromptBanner: View {
                 .foregroundColor(Color.semBlue)
                 .frame(width: 36, height: 36)
                 .background(Color.semBlue.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Rapport hebdomadaire disponible")
@@ -1544,7 +1544,7 @@ struct WeeklyReportPromptBanner: View {
                     .foregroundColor(.white)
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Color.semBlue)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .buttonStyle(.pressable)
 
@@ -1566,7 +1566,7 @@ struct WeeklyReportPromptBanner: View {
             FloatingSurface(radius: 16)   // 5.27 : verre en Tuiles
                 .shadow(color: .black.opacity(0.14), radius: 8, x: 0, y: 3)
         )
-        .overlay(RoundedRectangle(cornerRadius: 16)
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
             .stroke(Color.semBlue.opacity(0.22), lineWidth: 1))
         .sheet(isPresented: $showExport) {
             ExportView(store: store)

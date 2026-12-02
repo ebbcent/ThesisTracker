@@ -15,7 +15,7 @@ struct ChapterHeatmapWidget: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semSky.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "square.grid.3x3.fill")
@@ -40,7 +40,7 @@ struct ChapterHeatmapWidget: View {
                     HStack(spacing: 6) {
                         Text("8 sem.")
                             .font(.system(size: 10))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                         Spacer()
                         legendCell(0); legendCell(1); legendCell(2); legendCell(3); legendCell(4)
                     }
@@ -65,13 +65,13 @@ struct ChapterHeatmapWidget: View {
             if project.chapters.count > 6 {
                 Text("+ \(project.chapters.count - 6) chapitre\(project.chapters.count - 6 > 1 ? "s" : "")")
                     .font(.system(size: 10))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
             }
         }
     }
 
     private func legendCell(_ level: Int) -> some View {
-        RoundedRectangle(cornerRadius: 1.5)
+        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
             .fill(heatColor(level: level))
             .frame(width: 8, height: 8)
     }
@@ -93,7 +93,7 @@ struct ChapterHeatmapWidget: View {
                     let date = cal.date(byAdding: .day, value: -(days - 1 - offset), to: today) ?? today
                     let dateStr = DataStore.dateString(from: date)
                     let value = totals[dateStr] ?? 0
-                    RoundedRectangle(cornerRadius: 1.5)
+                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                         .fill(heatColor(level: bucket(for: value, goal: chapter.goal)))
                         .frame(width: compact ? 4 : 9, height: compact ? 8 : 14)
                         .help("\(dateStr) · \(value.formatted()) signes")
@@ -204,7 +204,7 @@ struct ChapterHeatmapSheet: View {
                     let date = cal.date(byAdding: .day, value: -(rangeDays - 1 - offset), to: today) ?? today
                     let dateStr = DataStore.dateString(from: date)
                     let value = totals[dateStr] ?? 0
-                    RoundedRectangle(cornerRadius: 2)
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
                         .fill(heatColor(value: value, goal: chapter.goal))
                         .frame(width: rangeDays > 120 ? 4 : 7, height: 14)
                         .help("\(dateStr) · \(value.formatted()) signes")

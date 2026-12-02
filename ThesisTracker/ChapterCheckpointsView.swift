@@ -120,13 +120,13 @@ struct ChapterCheckpointsSheet: View {
         VStack(spacing: 12) {
             Image(systemName: "bookmark.slash")
                 .font(.system(size: 36))
-                .foregroundColor(.labelMuted.opacity(0.5))
+                .foregroundColor(.labelFaint)
             Text("Aucun point de sauvegarde")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundColor(.labelMuted)
             Text("Crée un point avant une grosse refonte ou un envoi en relecture pour pouvoir revenir à l'état actuel.")
                 .font(.system(size: AppLook.fs(11)))
-                .foregroundColor(.labelMuted.opacity(0.7))
+                .foregroundColor(.labelFaint)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 360)
         }
@@ -294,12 +294,12 @@ private struct SaveCheckpointSheet: View {
                     .font(.system(size: 12))
                     .padding(8)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
             }
             Text("Le plan, les idées, les blockers, la prochaine action et le compteur courant seront figés.")
                 .font(.system(size: AppLook.fs(10)))
-                .foregroundColor(.labelMuted.opacity(0.7))
+                .foregroundColor(.labelFaint)
             HStack {
                 Button("Annuler") { dismiss() }
                     .buttonStyle(.pressable)
@@ -340,7 +340,7 @@ struct CheckpointsWidget: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.accent.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "bookmark.fill")
@@ -371,7 +371,7 @@ struct CheckpointsWidget: View {
                     HStack(spacing: 6) {
                         Image(systemName: "clock")
                             .font(.system(size: AppLook.fs(10)))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                         Text("Dernier : \(latest.label) (v\(latest.draftVersion))")
                             .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)

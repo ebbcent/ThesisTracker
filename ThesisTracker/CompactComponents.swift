@@ -236,7 +236,7 @@ struct CompactDatePicker: View {
                 shortcutBtn("-30j", offset: -30)
             }
 
-            Divider().overlay(Color.white.opacity(0.07))
+            Divider().overlay(Color.glassBorder)
 
             // Navigation mois
             HStack(spacing: 0) {
@@ -297,7 +297,7 @@ struct CompactDatePicker: View {
                 }
             }
 
-            Divider().overlay(Color.white.opacity(0.07))
+            Divider().overlay(Color.glassBorder)
 
             // Saisie clavier
             HStack(spacing: 8) {
@@ -351,7 +351,7 @@ struct CompactDatePicker: View {
                     : isToday  ? Color.accent.opacity(0.12)
                     : Color.clear
                 )
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
         }
         .buttonStyle(.pressable)
         .disabled(disabled)
@@ -371,9 +371,9 @@ struct CompactDatePicker: View {
                 .font(.system(size: AppLook.fs(11), weight: isSelected ? .semibold : .regular))
                 .foregroundColor(isSelected ? .white : (available ? .labelMuted : .labelMuted.opacity(0.3)))
                 .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(isSelected ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
+                .background(isSelected ? Color.accent.opacity(0.85) : Color.glassFill)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.glassBorder, lineWidth: 1))
         }
         .buttonStyle(.pressable)
         .disabled(!available)
@@ -540,7 +540,7 @@ struct CompactDropdownPicker: View {
                         }
                         .padding(.horizontal, 12).padding(.vertical, 9)
                         .background(item.id == selectedId ? iconColor.opacity(0.08) : Color.clear)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                     }
                     .buttonStyle(.pressable)
                 }

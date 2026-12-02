@@ -185,7 +185,7 @@ struct CommandPaletteView: View {
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 8)
                                         .background(
-                                            RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                                            RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                                                 .fill(i == selectedIndex ? Color.accent.opacity(0.10) : Color.clear)
                                         )
                                         .contentShape(Rectangle())
@@ -244,7 +244,7 @@ struct CommandPaletteView: View {
                 .foregroundColor(.labelMuted)
                 .padding(.horizontal, 5).padding(.vertical, 2)
                 .background(Color.fieldBg)
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             Text(label)
                 .font(.system(size: AppLook.fs(10)))
                 .foregroundColor(.labelMuted)

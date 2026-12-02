@@ -299,8 +299,8 @@ struct SettingsView: View {
                                                 .frame(width: 80)
                                                 .padding(.horizontal, 8).padding(.vertical, 5)
                                                 .background(Color.fieldBg)
-                                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
-                                                .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10))
+                                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
+                                                .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
                                                     .stroke(Color.cardBorder, lineWidth: 1))
                                                 Text(useWordCount ? "mots" : "signes")
                                                     .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
@@ -308,7 +308,7 @@ struct SettingsView: View {
                                                 if wdGoalTexts[wd]?.isEmpty ?? true {
                                                     Text("= global")
                                                         .font(.system(size: AppLook.fs(10)))
-                                                        .foregroundColor(.labelMuted.opacity(0.6))
+                                                        .foregroundColor(.labelFaint)
                                                 }
                                             }
                                             .padding(.horizontal, 14).padding(.vertical, 7)
@@ -415,7 +415,7 @@ struct SettingsView: View {
                                             .foregroundColor(.blue)
                                             .padding(.horizontal, 10).padding(.vertical, 5)
                                             .background(Color.blue.opacity(0.1))
-                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                                             .buttonStyle(.pressable)
                                     }
                                 }
@@ -447,7 +447,7 @@ struct SettingsView: View {
                                         .foregroundColor(.semOrange)
                                         .padding(.horizontal, 10).padding(.vertical, 5)
                                         .background(Color.orange.opacity(0.1))
-                                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                                         .buttonStyle(.pressable)
                                 }
                                 .padding(14)
@@ -691,8 +691,8 @@ struct SettingsView: View {
                                             .frame(width: 48)
                                             .padding(.horizontal, 8).padding(.vertical, 6)
                                             .background(Color.fieldBg)
-                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                                         Text("/ sem.")
                                             .font(.system(size: 12)).foregroundColor(.labelMuted)
                                     }
@@ -978,8 +978,8 @@ struct SettingsView: View {
                                                             .foregroundColor(isOn ? .white : .labelMuted)
                                                             .frame(width: 34, height: 24)
                                                             .background(isOn ? Color.accent : Color.fieldBg)
-                                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
-                                                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10))
+                                                            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
+                                                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous)
                                                                 .stroke(isOn ? Color.accent : Color.cardBorder, lineWidth: 1))
                                                     }
                                                     .buttonStyle(.pressable)
@@ -1131,8 +1131,8 @@ struct SettingsView: View {
                 .kerning(1.2)
             content()
                 .background(Color.cardBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
         }
     }
 
@@ -1236,8 +1236,8 @@ struct SettingsView: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 6).padding(.vertical, 4)
                         .background(Color.fieldBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10)).stroke(Color.cardBorder, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                         .onChange(of: keyBinding.wrappedValue) { old, new in
                             // Garder seulement 1 caractère minuscule
                             let clean: (String) -> String = { raw in
@@ -1309,8 +1309,8 @@ struct GoalRow: View {
                     .frame(width: 76)
                     .padding(.horizontal, 10).padding(.vertical, 7)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                 Text(useWordCount ? "mots" : "signes")
                     .font(.system(size: 12)).foregroundColor(.labelMuted)
                     .fixedSize().frame(minWidth: 44, alignment: .leading)   // 5.37 : « signes » se coupait en deux lignes

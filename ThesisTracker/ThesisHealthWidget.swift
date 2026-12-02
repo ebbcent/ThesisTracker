@@ -15,7 +15,7 @@ struct ThesisHealthWidget: View {
                 HStack {
                     HStack(spacing: 8) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                            RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                                 .fill(statusColor.opacity(0.12))
                                 .frame(width: 28, height: 28)
                             Image(systemName: statusIcon)
@@ -112,10 +112,10 @@ struct ThesisHealthWidget: View {
     private var scoreBar: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 3)
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .fill(Color.cardBorder)
                     .frame(height: 6)
-                RoundedRectangle(cornerRadius: 3)
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .fill(LinearGradient(
                         colors: [statusColor.opacity(0.7), statusColor],
                         startPoint: .leading,

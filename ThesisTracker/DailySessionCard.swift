@@ -173,11 +173,11 @@ struct DailySessionCard: View {
     private var progressBar: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(statusColor.opacity(0.12))
                     .frame(height: 7)
 
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: [statusColor.opacity(0.75), statusColor],
@@ -218,7 +218,7 @@ struct DailySessionCard: View {
             HStack(spacing: 6) {
                 Image(systemName: done ? "timer.badge.checkmark" : "timer")
                     .font(.system(size: AppLook.fs(10)))
-                    .foregroundColor(done ? .accentGreen : .labelMuted.opacity(0.7))
+                    .foregroundColor(done ? .accentGreen : .labelFaint)
                 Text("Sessions cette semaine")
                     .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.labelMuted)
@@ -229,10 +229,10 @@ struct DailySessionCard: View {
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 3)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
                         .fill(done ? Color.accentGreen.opacity(0.12) : Color.primary.opacity(0.07))
                         .frame(height: 4)
-                    RoundedRectangle(cornerRadius: 3)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
                         .fill(done ? Color.accentGreen : Color.accent.opacity(0.7))
                         .frame(width: geo.size.width * ratio, height: 4)
                         .appAnimation(Motion.progress, value: ratio)

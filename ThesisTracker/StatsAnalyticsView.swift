@@ -359,13 +359,13 @@ struct StatsAnalyticsView: View {
                     // Légende
                     HStack {
                         HStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 2).fill(Color.accent)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.accent)
                                 .frame(width: 12, height: 4)
                             Text("Cette semaine").font(.system(size: 10)).foregroundColor(.labelMuted)
                         }
                         Spacer()
                         HStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 2).fill(Color.labelMuted.opacity(0.35))
+                            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.labelMuted.opacity(0.35))
                                 .frame(width: 12, height: 4)
                             Text("Semaine préc.").font(.system(size: 10)).foregroundColor(.labelMuted)
                         }
@@ -384,14 +384,14 @@ struct StatsAnalyticsView: View {
                                         // Barre préc.
                                         VStack {
                                             Spacer(minLength: 0)
-                                            RoundedRectangle(cornerRadius: 2)
+                                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                                 .fill(Color.labelMuted.opacity(0.25))
                                                 .frame(height: max(2, h * rPrev))
                                         }
                                         // Barre courante
                                         VStack {
                                             Spacer(minLength: 0)
-                                            RoundedRectangle(cornerRadius: 2)
+                                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                                 .fill(day.isToday ? Color.accentGreen : (day.isPast ? Color.accent : Color.accent.opacity(0.25)))
                                                 .frame(height: max(day.current > 0 ? 2 : 0, h * rCurr))
                                         }
@@ -432,7 +432,7 @@ struct StatsAnalyticsView: View {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(store.formatCount(prevTotal))
                                 .font(.system(size: 13, weight: .bold))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                             Text("Semaine préc.")
                                 .font(.system(size: 10))
                                 .foregroundColor(.labelMuted)
@@ -507,7 +507,7 @@ struct StatsAnalyticsView: View {
                                 let ratio = CGFloat(val) / CGFloat(maxVal)
                                 let isPeak = (h >= bestWindow.start && h < bestWindow.start + 3)
                                 VStack(spacing: 2) {
-                                    RoundedRectangle(cornerRadius: 1.5)
+                                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                                         .fill(isPeak ? Color.accentWarm : Color.accent.opacity(0.4))
                                         .frame(height: max(2, 44 * ratio))
                                     if h % 3 == 0 {
@@ -591,7 +591,7 @@ struct StatsAnalyticsView: View {
                             Text("Basé sur \(store.formatCount(remaining)) restants · rythme sur 14 j")
                                 .font(.system(size: 10))
                         }
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 2)
                     }
@@ -659,10 +659,10 @@ struct StatsAnalyticsView: View {
                                 }
                                 GeometryReader { geo in
                                     ZStack(alignment: .leading) {
-                                        RoundedRectangle(cornerRadius: 2)
+                                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                                             .fill(Color.cardBorder)
                                             .frame(height: 5)
-                                        RoundedRectangle(cornerRadius: 2)
+                                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                                             .fill(color)
                                             .frame(width: geo.size.width * CGFloat(ratio), height: 5)
                                             .appAnimation(Motion.progress, value: ratio)
@@ -737,8 +737,8 @@ struct StatsAnalyticsView: View {
                             let elapsed = max(0, dayOfMonth - (store.dailyTotals()[DataStore.today] ?? 0 > 0 ? 0 : 1))
                             let writtenRatio = elapsed > 0 ? CGFloat(written) / CGFloat(max(elapsed, 1)) : 0
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 3).fill(Color.cardBorder).frame(height: 6)
-                                RoundedRectangle(cornerRadius: 3)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Color.cardBorder).frame(height: 6)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
                                     .fill(LinearGradient(
                                         colors: written > 0 ? [.accentGreen, .accent] : [.cardBorder],
                                         startPoint: .leading, endPoint: .trailing))
@@ -763,7 +763,7 @@ struct StatsAnalyticsView: View {
                         .foregroundColor(Color.semRed)
                         .padding(8)
                         .background(Color.semRed.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                     }
                 }
             }
@@ -796,7 +796,7 @@ struct StatsAnalyticsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: AppLook.r(8, 12)).fill(Color.accent.opacity(0.12)).frame(width: 28, height: 28)
+                            RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).fill(Color.accent.opacity(0.12)).frame(width: 28, height: 28)
                             Image(systemName: "calendar.badge.clock").font(.system(size: 12, weight: .semibold)).foregroundColor(.accent)
                         }
                         VStack(alignment: .leading, spacing: 1) {
@@ -824,8 +824,8 @@ struct StatsAnalyticsView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             GeometryReader { geo in
                                 ZStack(alignment: .leading) {
-                                    RoundedRectangle(cornerRadius: 3).fill(Color.cardBorder).frame(height: 5)
-                                    RoundedRectangle(cornerRadius: 3)
+                                    RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Color.cardBorder).frame(height: 5)
+                                    RoundedRectangle(cornerRadius: 3, style: .continuous)
                                         .fill(LinearGradient(colors: [.accent, .accentGreen], startPoint: .leading, endPoint: .trailing))
                                         .frame(width: geo.size.width * ratio, height: 5)
                                 }
@@ -949,7 +949,7 @@ struct StatsAnalyticsView: View {
                             ForEach(Array(vals.enumerated()), id: \.offset) { i, v in
                                 let h = maxVal > 0 ? v / maxVal : 0
                                 let dayLabel = "J-\(14 - i)"
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
                                     .fill(v > 0 ? trendColor.opacity(0.7 + 0.3 * h) : Color.cardBorder)
                                     .frame(maxWidth: .infinity)
                                     .frame(height: max(3, CGFloat(h) * 48))
@@ -1184,7 +1184,7 @@ struct StatsAnalyticsView: View {
                                 ForEach(entries) { e in
                                     let ratio = maxChars > 0 ? CGFloat(e.totalChars) / CGFloat(maxChars) : 0
                                     VStack(spacing: 2) {
-                                        RoundedRectangle(cornerRadius: 3)
+                                        RoundedRectangle(cornerRadius: 3, style: .continuous)
                                             .fill(heatColor(ratio: ratio))
                                             .frame(width: cellW, height: max(4, ratio * 60))
                                         if e.hour % 6 == 0 {

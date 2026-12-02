@@ -317,8 +317,8 @@ struct ProfessorView: View {
                     .frame(minHeight: 44, idealHeight: 44, maxHeight: 140)
                     .fixedSize(horizontal: false, vertical: true)   // 5.36 : hauteur du texte, plus toute la place disponible
                     .padding(6)
-                    .background(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).fill(Color.fieldBg))
-                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).fill(Color.fieldBg))
+                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                     .accessibilityLabel("Message au professeur")
 
                 if session.isSending {

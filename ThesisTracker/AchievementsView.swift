@@ -126,8 +126,8 @@ struct AchievementsView: View {
                                 }
                                 GeometryReader { geo in
                                     ZStack(alignment: .leading) {
-                                        RoundedRectangle(cornerRadius: 3).fill(next.color.opacity(0.12)).frame(height: 6)
-                                        RoundedRectangle(cornerRadius: 3).fill(next.color)
+                                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(next.color.opacity(0.12)).frame(height: 6)
+                                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(next.color)
                                             .frame(width: geo.size.width * progress, height: 6)
                                             .appAnimation(Motion.progress, value: progress)
                                     }
@@ -386,8 +386,8 @@ struct AchievementsView: View {
                 }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 3).fill(badge.color.opacity(0.12)).frame(height: 6)
-                        RoundedRectangle(cornerRadius: 3).fill(badge.color)
+                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(badge.color.opacity(0.12)).frame(height: 6)
+                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(badge.color)
                             .frame(width: geo.size.width * progress, height: 6)
                             .appAnimation(Motion.progress, value: progress)
                     }
@@ -480,9 +480,9 @@ private struct VolumeBadgeCard: View {
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(12, 18)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(12, 18))
+            RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous)
                 .stroke(isUnlocked ? badge.color.opacity(0.25) : Color.cardBorder, lineWidth: 1)
         )
         .opacity(isUnlocked ? 1 : 0.55)
@@ -528,9 +528,9 @@ private struct BadgeCard: View {
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(12, 18)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(12, 18))
+            RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous)
                 .stroke(isUnlocked ? badge.color.opacity(0.25) : Color.cardBorder, lineWidth: 1)
         )
         .opacity(isUnlocked ? 1 : 0.55)
@@ -555,7 +555,7 @@ private struct GeneralAchievementCard: View {
     var body: some View {
         HStack(spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                     .fill(achievement.isUnlocked ? achievement.color.opacity(0.15) : Color.primary.opacity(0.05))
                     .frame(width: 40, height: 40)
                 Image(systemName: achievement.isUnlocked ? achievement.icon : "lock.fill")
@@ -578,9 +578,9 @@ private struct GeneralAchievementCard: View {
         }
         .padding(12)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+            RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                 .stroke(achievement.isUnlocked ? achievement.color.opacity(0.2) : Color.cardBorder, lineWidth: 1)
         )
         .opacity(achievement.isUnlocked ? 1 : 0.55)
@@ -597,7 +597,7 @@ private struct CompletedChallengeCard: View {
     var body: some View {
         HStack(spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                     .fill(kindColor.opacity(0.15))
                     .frame(width: 40, height: 40)
                 Image(systemName: challenge.kind.icon)
@@ -614,7 +614,7 @@ private struct CompletedChallengeCard: View {
                     .lineLimit(1)
                 Text(weekLabel)
                     .font(.system(size: AppLook.fs(10)))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -624,9 +624,9 @@ private struct CompletedChallengeCard: View {
         }
         .padding(12)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+            RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                 .stroke(Color.accentGreen.opacity(0.25), lineWidth: 1)
         )
     }
@@ -698,8 +698,8 @@ private struct AchievementStatCard: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
     }
 }
 

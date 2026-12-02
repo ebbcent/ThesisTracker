@@ -14,7 +14,7 @@ struct FragmentsWidget: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semAmber.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "scribble.variable")
@@ -38,7 +38,7 @@ struct FragmentsWidget: View {
                         .font(.system(size: 12))
                         .padding(7)
                         .background(Color.fieldBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                     Button(action: addFragment) {
                         Image(systemName: "plus.circle.fill")
                             .font(.system(size: 18))
@@ -67,7 +67,7 @@ struct FragmentsWidget: View {
                         if active.count > 3 {
                             Text("+ \(active.count - 3) autres")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                         }
                     }
                 }
@@ -180,7 +180,7 @@ struct FragmentsSheet: View {
         VStack(spacing: 12) {
             Image(systemName: "scribble.variable")
                 .font(.system(size: 36, weight: .light))
-                .foregroundColor(.labelMuted.opacity(0.55))
+                .foregroundColor(.labelFaint)
             Text(showArchived ? "Aucun fragment archivé" : "Aucun fragment")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(.labelMuted)
@@ -188,7 +188,7 @@ struct FragmentsSheet: View {
                  ? "Les fragments que tu marqueras comme « utilisé » apparaîtront ici."
                  : "Capture une idée, une citation, une phrase à recycler — sans casser ton flux d'écriture.")
                 .font(.system(size: AppLook.fs(11)))
-                .foregroundColor(.labelMuted.opacity(0.75))
+                .foregroundColor(.labelFaint)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 40)
@@ -216,12 +216,12 @@ struct FragmentsSheet: View {
             HStack(spacing: 6) {
                 Text(fragment.createdAt)
                     .font(.system(size: AppLook.fs(10), weight: .medium))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
                 Spacer()
                 Button { editingFragment = fragment } label: {
                     Image(systemName: "pencil")
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(.labelMuted.opacity(0.6))
+                        .foregroundColor(.labelFaint)
                 }
                 .buttonStyle(.pressable)
                 .help("Modifier le texte et les tags")
@@ -246,7 +246,7 @@ struct FragmentsSheet: View {
                     Button { store.archiveFragment(fragment.id) } label: {
                         Image(systemName: "archivebox")
                             .font(.system(size: AppLook.fs(11)))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                     }
                     .buttonStyle(.pressable)
                     .help("Archiver")
@@ -255,7 +255,7 @@ struct FragmentsSheet: View {
                     Button { store.unarchiveFragment(fragment.id) } label: {
                         Image(systemName: "tray.and.arrow.up")
                             .font(.system(size: AppLook.fs(11)))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                     }
                     .buttonStyle(.pressable)
                     .help("Restaurer")
@@ -264,7 +264,7 @@ struct FragmentsSheet: View {
                 Button { store.deleteFragment(fragment.id) } label: {
                     Image(systemName: "trash")
                         .font(.system(size: AppLook.fs(11)))
-                        .foregroundColor(.labelMuted.opacity(0.6))
+                        .foregroundColor(.labelFaint)
                 }
                 .buttonStyle(.pressable)
                 .help("Supprimer")
@@ -343,7 +343,7 @@ struct EditFragmentSheet: View {
                 Spacer()
                 Text(fragment.createdAt)
                     .font(.system(size: AppLook.fs(10), weight: .medium))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("Texte").font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.labelMuted)
@@ -352,7 +352,7 @@ struct EditFragmentSheet: View {
                     .frame(minHeight: 120)
                     .padding(6)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("Tags (séparés par des virgules)")
@@ -363,7 +363,7 @@ struct EditFragmentSheet: View {
                     .font(.system(size: 12))
                     .padding(8)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             HStack {
                 Button("Annuler") { dismiss() }

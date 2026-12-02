@@ -39,14 +39,70 @@ enum AppLook {
 
     /// 5.27 — forme des boutons : pastille en Tuiles (comme ceux de l'accueil), rectangle arrondi d'origine sinon.
     static func buttonShape(_ classic: CGFloat) -> AnyShape {
-        tiles ? AnyShape(Capsule()) : AnyShape(RoundedRectangle(cornerRadius: classic))
+        tiles ? AnyShape(Capsule()) : AnyShape(RoundedRectangle(cornerRadius: classic, style: .continuous))
     }
 
     /// Liseré des cartes et des champs : absent en Tuiles.
     static var hairline: Color { tiles ? .clear : .cardBorder }
 
-    /// Texte posé sur la couleur d'accent.
-    static var onAccent: Color { .white }
+    /// Texte posé sur la couleur d'accent. 5.41 : blanc, ou encre foncée quand l'accent est
+    /// trop clair pour du texte blanc (ambre, lime, teal… surtout en mode sombre).
+    static let onAccent = Color(nsColor: NSColor(name: nil, dynamicProvider: { trait in
+        let dark = trait.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        return onColor(for: resolvedAccent(dark: dark))
+    }))
+
+    /// 5.41 — couleur d'accent effective pour un mode (clair ou sombre).
+    static func resolvedAccent(dark: Bool) -> NSColor {
+        if tiles { return dark ? tilesAccent.dark : tilesAccent.light }
+        let hex = UserDefaults.standard.string(forKey: "accentColorHex") ?? "#F59E0B"
+        return color(fromHex: hex) ?? ns(dark ? 0xF59E0B : 0xD97706)
+    }
+
+    /// 5.41 — texte lisible sur un fond : blanc ou encre, celui qui contraste le plus.
+    static func onColor(for background: NSColor) -> NSColor {
+        let ink = ns(0x1B1A17)
+        let white = NSColor.white
+        return contrast(white, background) >= 4.5 || contrast(white, background) >= contrast(ink, background) ? white : ink
+    }
+
+    /// 5.41 — luminance relative WCAG d'une couleur sRGB.
+    static func luminance(_ color: NSColor) -> Double {
+        guard let c = color.usingColorSpace(.sRGB) else { return 0.5 }
+        func f(_ v: CGFloat) -> Double {
+            let x = Double(v)
+            return x <= 0.03928 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * f(c.redComponent) + 0.7152 * f(c.greenComponent) + 0.0722 * f(c.blueComponent)
+    }
+
+    /// 5.41 — rapport de contraste WCAG entre deux couleurs (1 à 21).
+    static func contrast(_ a: NSColor, _ b: NSColor) -> Double {
+        let la = luminance(a), lb = luminance(b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
+    /// 5.41 — assombrit une couleur jusqu'à un contraste de `target` sur blanc (accent utilisé comme texte en clair).
+    static func darkened(_ color: NSColor, toContrast target: Double = 4.5) -> NSColor {
+        guard var c = color.usingColorSpace(.sRGB) else { return color }
+        var steps = 0
+        while contrast(c, .white) < target && steps < 40 {
+            c = NSColor(srgbRed: c.redComponent * 0.94, green: c.greenComponent * 0.94, blue: c.blueComponent * 0.94, alpha: 1)
+            steps += 1
+        }
+        return c
+    }
+
+    private static func color(fromHex hex: String) -> NSColor? {
+        let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
+        guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return nil }
+        return ns(value)
+    }
+
+    /// 5.41 — coins à courbe continue partout (comme les cartes et les tuiles).
+    static func rect(_ classic: CGFloat, _ tilesRadius: CGFloat) -> RoundedRectangle {
+        RoundedRectangle(cornerRadius: r(classic, tilesRadius), style: .continuous)
+    }
 
     /// Panneau flottant arrondi en Tuiles (5.25), rectangle plein sinon.
     static func panelShape(_ radius: CGFloat) -> AnyShape {
@@ -80,7 +136,9 @@ enum AppLook {
         if hex == defaultAccentHex { return (ns(0x1F3FD1), ns(0x5F7BFF)) }
         let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
         guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return (ns(0x1F3FD1), ns(0x5F7BFF)) }
-        return (ns(value), ns(value))
+        // 5.41 — en clair, l'accent sert aussi de texte : on le fonce jusqu'à 4,5:1 sur blanc
+        // (ambre, lime, teal… tombaient vers 2:1). En sombre, la teinte choisie reste telle quelle.
+        return (darkened(ns(value)), ns(value))
     }
 
     /// 5.26 — clair forcé, sombre forcé ou apparence du système, pour toutes les fenêtres de l'app.
@@ -146,6 +204,16 @@ extension Color {
     static let labelMuted = adaptive(light: 0x6B6660, dark: 0xA09890, hcLight: 0x3F3B37, hcDark: 0xD6CFC8,
                                      tilesLight: 0x615C53, tilesDark: 0xA9A398)   // 5.15 : contraste renforcé
 
+    /// 5.41 — texte discret (dates, compléments) : plus pâle que `labelMuted` mais lisible (≥ 4,5:1 sur carte),
+    /// à la place de `labelMuted.opacity(0.5…0.75)` qui tombait entre 1,8 et 3,2:1.
+    static let labelFaint = adaptive(light: 0x746E64, dark: 0x948E84, hcLight: 0x4F4A44, hcDark: 0xBDB6AD)
+
+    /// 5.41 — couleur « attention » (baisse, pessimiste, correction), distincte de l'accent en Tuiles.
+    static var caution: Color { semAmber }
+
+    /// 5.41 — série secondaire des graphiques (objectif, période précédente) : gris, à tracer en pointillé.
+    static var chartSecondary: Color { AppLook.tiles ? .labelMuted : .accentWarm }
+
     static let glassFill = Color(nsColor: NSColor(name: nil, dynamicProvider: { trait in
         trait.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(white: 1, alpha: 0.05) : NSColor(white: 0, alpha: 0.04)
     }))
@@ -190,7 +258,7 @@ extension Color {
         }
     }))
     static let accentGold  = adaptive(light: 0xEA580C, dark: 0xEA580C, hcLight: 0xC2410C, hcDark: 0xFB923C)  // orange profond
-    static let accentGreen = adaptive(light: 0x16A34A, dark: 0x22C55E, hcLight: 0x15803D, hcDark: 0x4ADE80)  // succès
+    static let accentGreen = adaptive(light: 0x15803D, dark: 0x22C55E, hcLight: 0x15803D, hcDark: 0x4ADE80)  // succès (5.41 : plus foncé en clair, lisible comme texte)
     static let accentRose  = adaptive(light: 0xE11D48, dark: 0xF43F5E, hcLight: 0xBE123C, hcDark: 0xFB7185)  // alertes
 
     /// Couleur dynamique : clair, sombre, et variantes « Augmenter le contraste ».
@@ -317,6 +385,22 @@ struct SectionHeader: View {
             Rectangle()
                 .fill(AppLook.hairline)
                 .frame(height: 1)
+        }
+    }
+}
+
+// MARK: - 5.41 Couleur de texte des statuts de chapitre
+//
+// La teinte vive du statut (`color`) reste pour les pastilles et les points ; le texte passe par
+// les couleurs de sens, lisibles dans les deux modes (« Rédaction » #FF9500 tombait à 1,9:1).
+
+extension ChapterStatus {
+    var textColor: Color {
+        switch self {
+        case .plan:      return .labelMuted
+        case .redaction: return .semOrange
+        case .revision:  return .semBlue
+        case .termine:   return .semGreen
         }
     }
 }

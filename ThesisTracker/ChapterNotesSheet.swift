@@ -56,7 +56,7 @@ struct ChapterNotesSheet: View {
                 TextEditor(text: binding(for: tab))
                     .font(.system(size: 13))
                     .frame(minHeight: 220)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.12), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.primary.opacity(0.12), lineWidth: 1))
             } else {
                 Text("Choisis un chapitre dans la barre latérale pour écrire ses notes.")
                     .font(.system(size: 13))

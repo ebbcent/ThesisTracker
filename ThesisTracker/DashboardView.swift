@@ -435,7 +435,7 @@ struct DashboardView: View {
             }
         }
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(12, 18))
+            RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous)
                 .stroke(
                     isDropTarget ? Color.accent : (isCustomizing ? Color.accent.opacity(0.25) : Color.clear),
                     lineWidth: isDropTarget ? 2 : 1.5
@@ -536,8 +536,8 @@ struct DashboardView: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
         .shadow(color: .black.opacity(0.18), radius: 8, x: 0, y: 3)
     }
 
@@ -586,7 +586,7 @@ struct DashboardView: View {
 
         ZStack {
             if isDragging {
-                RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                     .strokeBorder(
                         isActive ? Color.accent : Color.labelMuted.opacity(0.18),
                         style: StrokeStyle(lineWidth: isActive ? 2 : 1, dash: isActive ? [] : [4, 3])
@@ -600,7 +600,7 @@ struct DashboardView: View {
                 } else if isLast {
                     Text("Déposer ici")
                         .font(.system(size: AppLook.fs(10), weight: .medium))
-                        .foregroundColor(.labelMuted.opacity(0.6))
+                        .foregroundColor(.labelFaint)
                 }
             }
         }
@@ -683,7 +683,7 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 28)
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(12, 18))
+            RoundedRectangle(cornerRadius: AppLook.r(12, 18), style: .continuous)
                 .stroke(style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
                 .foregroundColor(.labelMuted.opacity(0.18))
         )
@@ -784,14 +784,14 @@ struct DashboardView: View {
                                     .lineLimit(1)
                                 Image(systemName: "chevron.down")
                                     .font(.system(size: 7, weight: .semibold))
-                                    .foregroundColor(.labelMuted.opacity(0.5))
+                                    .foregroundColor(.labelFaint)
                             }
                             .padding(.horizontal, 5).padding(.vertical, 2)
                             .background(
-                                RoundedRectangle(cornerRadius: 5)
+                                RoundedRectangle(cornerRadius: 5, style: .continuous)
                                     .fill(showProjectPicker ? Color.labelMuted.opacity(0.10) : .clear)
                             )
-                            .contentShape(RoundedRectangle(cornerRadius: 5))
+                            .contentShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                         }
                         .buttonStyle(.pressable)
                         .help("Changer de projet")
@@ -816,14 +816,14 @@ struct DashboardView: View {
                                         .help(chapter.name)
                                     Image(systemName: "chevron.down")
                                         .font(.system(size: 7, weight: .semibold))
-                                        .foregroundColor(.labelMuted.opacity(0.5))
+                                        .foregroundColor(.labelFaint)
                                 }
                                 .padding(.horizontal, 5).padding(.vertical, 2)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 5)
+                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
                                         .fill(showChapterPicker ? Color.labelMuted.opacity(0.10) : .clear)
                                 )
-                                .contentShape(RoundedRectangle(cornerRadius: 5))
+                                .contentShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                             }
                             .buttonStyle(.pressable)
                             .help("Changer de chapitre")
@@ -852,9 +852,9 @@ struct DashboardView: View {
                 .foregroundColor(.primary.opacity(0.85))   // 5.18 : plus de bleu isolé ; même style que les autres boutons d'en-tête
                 .padding(.horizontal, 9).padding(.vertical, 5)
                 .background(
-                    RoundedRectangle(cornerRadius: AppLook.r(7, 10))
+                    RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
                         .fill(Color.glassFill)
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10)).stroke(Color.cardBorder, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                 )
             }
             .buttonStyle(.pressable)
@@ -1017,8 +1017,8 @@ struct DashboardView: View {
                                     .foregroundColor(showChapterNotes ? .accentWarm : .labelMuted)
                                     .frame(width: 28, height: 28)
                                     .background(showChapterNotes ? Color.accentWarm.opacity(0.10) : Color.glassFill)
-                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
-                                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10)).stroke(
+                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous).stroke(
                                         showChapterNotes ? Color.accentWarm.opacity(0.25) : Color.cardBorder, lineWidth: 1))
                             }
                             .buttonStyle(.pressable)
@@ -1051,7 +1051,7 @@ struct DashboardView: View {
                                 } label: {
                                     Text(nextStepText.isEmpty ? "Ajouter la prochaine étape…" : nextStepText)
                                         .font(.system(size: 12, weight: nextStepText.isEmpty ? .regular : .medium))
-                                        .foregroundColor(nextStepText.isEmpty ? .labelMuted.opacity(0.5) : .primary)
+                                        .foregroundColor(nextStepText.isEmpty ? .labelFaint : .primary)
                                         .lineLimit(2)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
@@ -1157,8 +1157,8 @@ struct DashboardView: View {
                                     .frame(minHeight: 72, maxHeight: 160)
                                     .padding(8)
                                     .background(Color.fieldBg)
-                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                                     .onChange(of: notesPlanText)    { _, v in scheduleNotesSave(chapter: chapter, project: project) }
                                     .onChange(of: notesIdeasText)   { _, v in scheduleNotesSave(chapter: chapter, project: project) }
                                     .onChange(of: notesBlockersText) { _, v in scheduleNotesSave(chapter: chapter, project: project) }
@@ -1251,8 +1251,8 @@ struct DashboardView: View {
                                 .foregroundColor(Color(red: 1, green: 0.35, blue: 0.35))
                                 .frame(width: 28, height: 28)
                                 .background(Color.red.opacity(0.08))
-                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
-                                .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10)).stroke(Color.red.opacity(0.18), lineWidth: 1))
+                                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous).stroke(Color.red.opacity(0.18), lineWidth: 1))
                         }
                         .buttonStyle(.pressable)
                         .transition(.scale(scale: 0.95).combined(with: .opacity))
@@ -1369,8 +1369,8 @@ struct DashboardView: View {
                         }
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 2).fill(Color.cardBorder).frame(height: 3)
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.cardBorder).frame(height: 3)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
                                     .fill(LinearGradient(
                                         colors: goalBarFlash ? [.accentGreen, .accentGreen]
                                               : ratio >= 1.0 ? [.accentGreen] : [.accent, .accentWarm],
@@ -1522,7 +1522,7 @@ struct DashboardView: View {
             return true
         }
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(16, 22))
+            RoundedRectangle(cornerRadius: AppLook.r(16, 22), style: .continuous)
                 .stroke(Color.accent, lineWidth: 2)
                 .opacity(isFileDropTarget ? 1 : 0)
                 .appAnimation(.easeInOut(duration: 0.15), value: isFileDropTarget)
@@ -1604,8 +1604,8 @@ struct DashboardView: View {
                         }
                         .padding(.horizontal, 8).padding(.vertical, 5)
                         .background(Color.semRed.opacity(0.07))
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10)).stroke(Color.semRed.opacity(0.15), lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous).stroke(Color.semRed.opacity(0.15), lineWidth: 1))
                         .padding(.top, 4)
                     } else if store.adaptedDailyGoalDiffers {
                         HStack(spacing: 5) {
@@ -1958,7 +1958,7 @@ struct DashboardView: View {
                 .background(
                     (vel > 0 && req > 0 && vel >= req ? Color.accentGreen : Color.accentWarm).opacity(0.07)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
             }
         }
     }
@@ -2050,10 +2050,10 @@ struct DashboardView: View {
         let hasWriting = day.written > 0
 
         let circleColor: Color
-        if day.isFuture        { circleColor = Color.white.opacity(0.05) }
+        if day.isFuture        { circleColor = Color.trackBg }
         else if reached        { circleColor = Color.accentGreen }
         else if hasWriting     { circleColor = Color.accent.opacity(max(0.30, ratio * 0.9)) }
-        else                   { circleColor = Color.white.opacity(0.07) }
+        else                   { circleColor = Color.trackBg }
 
         return VStack(spacing: 5) {
             // Lettre du jour
@@ -2082,10 +2082,10 @@ struct DashboardView: View {
             if goal > 0 && !day.isFuture {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 1)
-                            .fill(Color.white.opacity(0.08)).frame(height: 2)
+                        RoundedRectangle(cornerRadius: 1, style: .continuous)
+                            .fill(Color.glassFill).frame(height: 2)
                         if ratio > 0 {
-                            RoundedRectangle(cornerRadius: 1)
+                            RoundedRectangle(cornerRadius: 1, style: .continuous)
                                 .fill(reached ? Color.accentGreen : Color.accent)
                                 .frame(width: geo.size.width * ratio, height: 2)
                         }
@@ -2099,9 +2099,9 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8).padding(.horizontal, 4)
         .background(day.isToday ? Color.accent.opacity(0.08) : Color.clear)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
         .overlay(day.isToday
-            ? RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.accent.opacity(0.25), lineWidth: 1)
+            ? RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.accent.opacity(0.25), lineWidth: 1)
             : nil)
     }
 
@@ -2550,9 +2550,9 @@ private struct WritingEntryInputCluster: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: AppLook.r(9, 13))
+            RoundedRectangle(cornerRadius: AppLook.r(9, 13), style: .continuous)
                 .fill(isDictating ? Color.accent.opacity(0.08) : Color.fieldBg)
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(9, 13))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(9, 13), style: .continuous)
                     .stroke(isDictating ? Color.accent : Color.cardBorder, lineWidth: isDictating ? 1.5 : 1))
         )
         .appAnimation(.easeInOut(duration: 0.2), value: isDictating)
@@ -2576,7 +2576,7 @@ private struct WritingEntryInputCluster: View {
             .padding(.horizontal, 14).padding(.vertical, 10)
             .background(
                 // 5.18 : désactivé = gris neutre (plus d'ambre « boueux » à demi-opacité)
-                RoundedRectangle(cornerRadius: AppLook.r(9, 13))
+                RoundedRectangle(cornerRadius: AppLook.r(9, 13), style: .continuous)
                     .fill(hasValue || savedConfirmation ? AnyShapeStyle(savedConfirmation ? Self.savedGradient : Self.saveGradient)
                                                         : AnyShapeStyle(Color.fieldBg))
                     .shadow(color: hasValue ? Color.accent.opacity(0.3) : .clear, radius: 6, x: 0, y: 2)
@@ -2768,7 +2768,7 @@ private struct MiniBarChartView: View {
 
                         VStack(spacing: 0) {
                             Spacer()
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                 .fill(
                                     reachedGoal ? Color.accentGreen :
                                     isToday ? color :
@@ -2805,7 +2805,7 @@ private struct StatMiniCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: AppLook.r(7, 10))
+                    RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous)
                         .fill(iconBg)
                         .frame(width: 26, height: 26)
                     Image(systemName: icon)
@@ -2819,7 +2819,7 @@ private struct StatMiniCard: View {
                         .foregroundColor(badgeColor)
                         .padding(.horizontal, 5).padding(.vertical, 2)
                         .background(badgeColor.opacity(0.12))
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -2835,8 +2835,8 @@ private struct StatMiniCard: View {
         }
         .padding(12)
         .background(Color.fieldBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(9, 13)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(9, 13)).stroke(Color.cardBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(9, 13), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(9, 13), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
     }
 }
 
@@ -2997,7 +2997,7 @@ struct DashboardCustomizeSheet: View {
             Spacer()
             Text("\(count)")
                 .font(.system(size: AppLook.fs(10), weight: .semibold))
-                .foregroundColor(.labelMuted.opacity(0.7))
+                .foregroundColor(.labelFaint)
                 .padding(.horizontal, 6).padding(.vertical, 1)
                 .background(Color.labelMuted.opacity(0.10))
                 .clipShape(Capsule())
@@ -3012,8 +3012,8 @@ struct DashboardCustomizeSheet: View {
                 if widget != items.last { Divider() }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
     }
 
     private func activeWidgetRow(_ widget: DashboardView.DashboardWidget) -> some View {
@@ -3075,7 +3075,7 @@ struct DashboardCustomizeSheet: View {
                 HStack(spacing: 12) {
                     Image(systemName: widget.icon)
                         .font(.system(size: 12))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                         .frame(width: 20)
                     Text(widget.label)
                         .font(.system(size: 13))
@@ -3103,8 +3103,8 @@ struct DashboardCustomizeSheet: View {
                 if widget != availableItems.last { Divider() }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder.opacity(0.5), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder.opacity(0.5), lineWidth: 1))
     }
 
     private var availableItems: [DashboardView.DashboardWidget] {

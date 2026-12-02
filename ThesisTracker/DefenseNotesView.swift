@@ -25,7 +25,7 @@ struct DefenseNotesWidget: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semPurple.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "graduationcap.fill")
@@ -217,7 +217,7 @@ struct DefenseNotesSheet: View {
                         .frame(minHeight: 60)
                         .padding(6)
                         .background(Color.fieldBg)
-                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
                     HStack(spacing: 6) {
                         Button("Annuler") { editingNoteId = nil }
                             .buttonStyle(.pressable).font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
@@ -251,7 +251,7 @@ struct DefenseNotesSheet: View {
             } label: {
                 Image(systemName: "trash")
                     .font(.system(size: AppLook.fs(10)))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
             }
             .buttonStyle(.pressable)
             .help("Supprimer")
@@ -283,7 +283,7 @@ struct DefenseNotesSheet: View {
                     .font(.system(size: 12))
                     .padding(8)
                     .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
                 Button(action: addNote) {
                     Text("Ajouter")
                         .font(.system(size: AppLook.fs(11), weight: .semibold))

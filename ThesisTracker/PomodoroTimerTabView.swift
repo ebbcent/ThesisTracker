@@ -38,8 +38,8 @@ struct PomodoroTimerTabView: View {
                 }
                 .padding(4)
                 .background(FloatingSurface(radius: 10))   // 5.27 : verre en Tuiles
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(AppLook.tiles ? Color.clear : Color.glassBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(AppLook.tiles ? Color.clear : Color.glassBorder, lineWidth: 1))
 
                 Spacer()
 
@@ -96,7 +96,7 @@ struct PomodoroTimerTabView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(isSelected ? Color.accent : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10)))
+            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
         }
         .buttonStyle(.pressable)
     }

@@ -94,10 +94,10 @@ struct HeatmapView: View {
                     .foregroundColor(showSidebar ? .accent : .labelMuted)
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                        RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                             .fill(showSidebar ? Color.accent.opacity(0.15) : Color.glassFill)
                             .overlay(
-                                RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                                RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                                     .stroke(showSidebar ? Color.accent.opacity(0.4) : Color.glassBorder, lineWidth: 1)
                             )
                     )
@@ -133,7 +133,7 @@ struct HeatmapView: View {
                 .clipShape(AppLook.buttonShape(10))
                 .overlay(AppLook.buttonShape(10).stroke(
                     pngExportSuccess ? Color.accentGreen.opacity(0.4) : Color.glassBorder, lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+                .contentShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
             }
             .buttonStyle(.pressable)
             .appAnimation(.easeInOut(duration: 0.2), value: pngExportSuccess)
@@ -192,9 +192,9 @@ struct HeatmapView: View {
                 .foregroundColor(isSelected ? .white : .labelMuted)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(isSelected ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
+                .background(isSelected ? Color.accent.opacity(0.85) : Color.glassFill)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.glassBorder, lineWidth: 1))
                 .contentShape(Capsule())
         }
         .buttonStyle(.pressable)
@@ -282,7 +282,7 @@ struct HeatmapView: View {
 
         return HStack(spacing: 10) {
             Circle()
-                .fill(count > 0 ? Color.accent : Color.white.opacity(0.15))
+                .fill(count > 0 ? Color.accent : Color.trackBg)
                 .frame(width: 7, height: 7)
 
             Text(displayDate)
@@ -304,9 +304,9 @@ struct HeatmapView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+            RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                 .stroke(Color.cardBorder, lineWidth: 1)
         )
     }
@@ -320,7 +320,7 @@ struct HeatmapView: View {
                 .foregroundColor(.labelMuted)
 
             ForEach(0..<5) { level in
-                RoundedRectangle(cornerRadius: 3)
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .fill(cellColor(level))
                     .frame(width: cellSize, height: cellSize)
             }
@@ -394,7 +394,7 @@ struct HeatmapView: View {
 
     private func cellColor(_ level: Int) -> Color {
         switch level {
-        case 0: return Color.white.opacity(0.07)
+        case 0: return Color.trackBg
         case 1: return Color.accent.opacity(0.28)
         case 2: return Color.accent.opacity(0.55)
         case 3: return Color.accent.opacity(0.78)
@@ -418,11 +418,11 @@ private struct HeatmapCell: View {
     let onTap: () -> Void
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 3)
+        RoundedRectangle(cornerRadius: 3, style: .continuous)
             .fill(isHovered ? Color.white.opacity(0.9) : cellColor(level))
             .frame(width: cellSize, height: cellSize)
             .overlay(
-                RoundedRectangle(cornerRadius: 3)
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
                     .stroke(isHovered ? Color.accent : Color.clear, lineWidth: 1)
             )
             .contentShape(Rectangle())
@@ -432,7 +432,7 @@ private struct HeatmapCell: View {
 
     private func cellColor(_ level: Int) -> Color {
         switch level {
-        case 0: return Color.white.opacity(0.07)
+        case 0: return Color.trackBg
         case 1: return Color.accent.opacity(0.28)
         case 2: return Color.accent.opacity(0.55)
         case 3: return Color.accent.opacity(0.78)
@@ -494,7 +494,7 @@ struct HeatmapSnapshotView: View {
     private func cellColor(for date: Date) -> Color {
         let str = DataStore.dateString(from: date)
         let val = totals[str] ?? 0
-        if val == 0 { return Color.white.opacity(0.06) }
+        if val == 0 { return Color.trackBg }
         let ratio = intensity(for: date)
         return Color.semBlue.opacity(0.2 + 0.8 * ratio)
     }
@@ -521,7 +521,7 @@ struct HeatmapSnapshotView: View {
                     VStack(spacing: cellGap) {
                         ForEach(0..<7, id: \.self) { dayIdx in
                             if dayIdx < week.count, let date = week[dayIdx] {
-                                RoundedRectangle(cornerRadius: 2)
+                                RoundedRectangle(cornerRadius: 2, style: .continuous)
                                     .fill(cellColor(for: date))
                                     .frame(width: cellSize, height: cellSize)
                             } else {

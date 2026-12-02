@@ -39,7 +39,7 @@ struct ConfettiOverlay: View {
     var body: some View {
         GeometryReader { geo in
             ForEach(particles) { p in
-                RoundedRectangle(cornerRadius: 2)
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
                     .fill(p.color)
                     .frame(width: p.size, height: p.size * 1.6)
                     .rotationEffect(.degrees(animating

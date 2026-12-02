@@ -96,7 +96,7 @@ struct DefenseDateWidget: View {
     private var header: some View {
         HStack(spacing: 8) {
             ZStack {
-                RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                     .fill(Color.semPurple.opacity(0.12))
                     .frame(width: 28, height: 28)
                 Image(systemName: "graduationcap.circle.fill")
@@ -117,7 +117,7 @@ struct DefenseDateWidget: View {
                     .foregroundColor(color)
                 Text(subtitle)
                     .font(.system(size: AppLook.fs(10)))
-                    .foregroundColor(.labelMuted.opacity(0.8))
+                    .foregroundColor(.labelFaint)
             }
             .frame(width: 140, alignment: .leading)
             Spacer()
@@ -133,16 +133,16 @@ struct DefenseDateWidget: View {
                 } else {
                     Text("—")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.labelMuted.opacity(0.5))
+                        .foregroundColor(.labelFaint)
                     Text("vitesse insuffisante")
                         .font(.system(size: AppLook.fs(10)))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                 }
             }
         }
         .padding(8)
         .background(color.opacity(0.06))
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
     }
 
     private func targetBanner(_ target: Date) -> some View {
@@ -172,6 +172,6 @@ struct DefenseDateWidget: View {
         }
         .padding(10)
         .background((onTrack ? Color.accentGreen : Color.semRed).opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
     }
 }

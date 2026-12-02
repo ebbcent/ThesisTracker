@@ -75,7 +75,7 @@ struct CalendarView: View {
     private func cellColor(_ level: Int, reached: Bool) -> Color {
         if reached { return Color.accentGreen }
         switch level {
-        case 0: return Color.white.opacity(0.05)
+        case 0: return Color.trackBg
         case 1: return Color.accent.opacity(0.25)
         case 2: return Color.accent.opacity(0.50)
         case 3: return Color.accent.opacity(0.75)
@@ -154,9 +154,9 @@ struct CalendarView: View {
                     .font(.system(size: 15, weight: .medium))
                     .foregroundColor(showSidebar ? .accent : .labelMuted)
                     .frame(width: 36, height: 36)
-                    .background(RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                    .background(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                         .fill(showSidebar ? Color.accent.opacity(0.15) : Color.glassFill)
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                             .stroke(showSidebar ? Color.accent.opacity(0.4) : Color.glassBorder, lineWidth: 1)))
             }
             .buttonStyle(.pressable)
@@ -227,9 +227,9 @@ struct CalendarView: View {
                 .font(.system(size: 12, weight: sel ? .semibold : .regular))
                 .foregroundColor(sel ? .white : .labelMuted)
                 .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(sel ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
+                .background(sel ? Color.accent.opacity(0.85) : Color.glassFill)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(sel ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+                .overlay(Capsule().stroke(sel ? Color.accent : Color.glassBorder, lineWidth: 1))
         }
         .buttonStyle(.pressable)
     }
@@ -309,7 +309,7 @@ struct CalendarView: View {
 
                 // Pastille + total
                 ZStack {
-                    RoundedRectangle(cornerRadius: AppLook.r(6, 10))
+                    RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous)
                         .fill(isFuture ? Color.clear : cellColor(level, reached: reached))
                         .frame(height: 28)
                     if chars > 0 && !isFuture {
@@ -330,10 +330,10 @@ struct CalendarView: View {
             .background(
                 isSelected
                     ? Color.accent.opacity(0.12)
-                    : (hoveredDateStr == ds ? Color.white.opacity(0.05) : Color.clear)
+                    : (hoveredDateStr == ds ? Color.glassFill : Color.clear)
             )
-            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                 .stroke(isSelected ? Color.accent.opacity(0.35) : (isToday ? Color.accent.opacity(0.20) : Color.clear), lineWidth: 1))
             .overlay(alignment: .topTrailing) {
                 if isPinned {
@@ -343,7 +343,7 @@ struct CalendarView: View {
                         .padding(.top, 3).padding(.trailing, 3)
                 }
             }
-            .contentShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
+            .contentShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
         }
         .buttonStyle(.pressable)
         .onHover { hovering in
@@ -473,7 +473,7 @@ struct CalendarView: View {
 
                     if chars > 0 && goal > 0 {
                         ZStack {
-                            Circle().stroke(Color.white.opacity(0.08), lineWidth: 3).frame(width: 36, height: 36)
+                            Circle().stroke(Color.glassBorder, lineWidth: 3).frame(width: 36, height: 36)
                             Circle()
                                 .trim(from: 0, to: ratio)
                                 .stroke(ratio >= 1 ? Color.accentGreen : Color.accent,

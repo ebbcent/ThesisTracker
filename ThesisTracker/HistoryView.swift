@@ -52,13 +52,13 @@ struct HistoryView: View {
                     VStack(spacing: 12) {
                         Image(systemName: "tray")
                             .font(.system(size: 40, weight: .light))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                         Text("Aucune entrée pour ce chapitre")
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.labelMuted)
                         Text("Les saisies quotidiennes apparaîtront ici dès que tu en enregistreras une.")
                             .font(.system(size: AppLook.fs(11)))
-                            .foregroundColor(.labelMuted.opacity(0.75))
+                            .foregroundColor(.labelFaint)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, 40)
@@ -197,7 +197,7 @@ struct HistoryRow: View {
                     HStack(spacing: 4) {
                         Image(systemName: "note.text")
                             .font(.system(size: AppLook.fs(10)))
-                            .foregroundColor(.labelMuted.opacity(0.6))
+                            .foregroundColor(.labelFaint)
                         Text(note)
                             .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
@@ -216,7 +216,7 @@ struct HistoryRow: View {
                     .foregroundColor(Color.semRed)
                     .padding(8)
                     .background(Color.semRed.opacity(0.10))
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             .buttonStyle(.pressable)
             .help("Supprimer")
@@ -224,8 +224,8 @@ struct HistoryRow: View {
         }
         .padding(14)
         .background(Color.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14)))
-        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(Color.cardBorder, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
     }
 
     private func formatNumber(_ n: Int) -> String {

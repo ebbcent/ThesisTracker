@@ -14,7 +14,7 @@ struct UpcomingDeadlinesWidget: View {
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color(hex: "#DC2626").opacity(0.10))
                             .frame(width: 28, height: 28)
                         Image(systemName: "flag.checkered")
@@ -57,7 +57,7 @@ struct UpcomingDeadlinesWidget: View {
     private func milestoneRow(_ item: DataStore.UpcomingMilestoneItem) -> some View {
         let (color, label) = countdownStyle(item.daysUntil)
         return HStack(spacing: 10) {
-            RoundedRectangle(cornerRadius: 3)
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(color)
                 .frame(width: 3, height: 32)
 

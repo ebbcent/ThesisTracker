@@ -335,8 +335,8 @@ struct UpdatesSettingsSection: View {
                             .textFieldStyle(.plain)
                             .font(.system(size: 12, design: .monospaced))
                             .padding(.horizontal, 10).padding(.vertical, 7)
-                            .background(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).fill(Color.fieldBg))
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                            .background(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).fill(Color.fieldBg))
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                             .accessibilityLabel("Clé GitHub")
                         Button("Enregistrer") {
                             updater.saveToken(tokenInput)
@@ -354,8 +354,8 @@ struct UpdatesSettingsSection: View {
             }
             .padding(16)
             .background(Color.cardBg)
-            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20)))
-            .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20)).stroke(Color.cardBorder, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: AppLook.r(14, 20), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
         }
     }
 

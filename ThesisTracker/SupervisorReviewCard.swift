@@ -46,7 +46,7 @@ struct SupervisorReviewCard: View {
     private var header: some View {
         HStack(spacing: 8) {
             ZStack {
-                RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                     .fill(stateColor.opacity(0.12))
                     .frame(width: 28, height: 28)
                 Image(systemName: chapter?.reviewState.icon ?? "tray")
@@ -117,7 +117,7 @@ struct SupervisorReviewCard: View {
                 if !chapter.supervisorReviews.isEmpty {
                     Text("Cycle précédent : v\(chapter.supervisorReviews.last?.draftVersion ?? 1)")
                         .font(.system(size: AppLook.fs(10)))
-                        .foregroundColor(.labelMuted.opacity(0.7))
+                        .foregroundColor(.labelFaint)
                 }
             }
         }
@@ -172,7 +172,7 @@ struct SupervisorReviewCard: View {
                     .lineLimit(3)
                     .padding(8)
                     .background(stateColor.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))
             } else {
                 Button { showNotesSheet = true } label: {
                     Label("Ajouter notes du feedback", systemImage: "text.bubble")
@@ -234,7 +234,7 @@ struct SupervisorReviewCard: View {
         HStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.system(size: AppLook.fs(10)))
-                .foregroundColor(.labelMuted.opacity(0.6))
+                .foregroundColor(.labelFaint)
                 .frame(width: 12)
             Text(text)
                 .font(.system(size: AppLook.fs(11)))
@@ -333,8 +333,8 @@ private struct ReceiveReviewSheet: View {
                 .frame(minHeight: 120)
                 .padding(8)
                 .background(Color.fieldBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
             HStack {
                 Button("Annuler") { dismiss() }
                     .buttonStyle(.pressable)
@@ -382,8 +382,8 @@ private struct ReviewNotesSheet: View {
                 .frame(minHeight: 200)
                 .padding(8)
                 .background(Color.fieldBg)
-                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
-                .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12)).stroke(Color.cardBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
             HStack {
                 Button("Annuler") { dismiss() }
                     .buttonStyle(.pressable)

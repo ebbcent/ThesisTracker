@@ -23,7 +23,7 @@ struct WellbeingWidget: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                        RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                             .fill(Color.semAmber.opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: "leaf.fill")
@@ -114,14 +114,14 @@ struct WellbeingWidget: View {
         }
         .padding(10)
         .background(Color.labelMuted.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
     }
 
     private var miniHistory: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("14 DERNIERS JOURS")
                 .font(.system(size: AppLook.fs(10), weight: .bold))
-                .foregroundColor(.labelMuted.opacity(0.7))
+                .foregroundColor(.labelFaint)
                 .kerning(0.6)
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(0..<14, id: \.self) { offset in
@@ -142,7 +142,7 @@ struct WellbeingWidget: View {
         }()
         return VStack(spacing: 1) {
             Spacer(minLength: 0)
-            RoundedRectangle(cornerRadius: 2)
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
                 .fill(barColor(energy: energy, isRest: isRest))
                 .frame(maxWidth: .infinity)
                 .frame(height: max(4, height))

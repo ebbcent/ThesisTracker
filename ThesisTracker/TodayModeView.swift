@@ -58,7 +58,7 @@ struct TodayModeView: View {
             Button { onDismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 22))
-                    .foregroundColor(.labelMuted.opacity(0.6))
+                    .foregroundColor(.labelFaint)
             }
             .buttonStyle(.pressable)
             .help("Fermer (Esc)")
@@ -102,7 +102,7 @@ struct TodayModeView: View {
                     .foregroundColor(.labelMuted)
                 Text("Ouvre le dashboard pour en sélectionner un.")
                     .font(.system(size: 13))
-                    .foregroundColor(.labelMuted.opacity(0.7))
+                    .foregroundColor(.labelFaint)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -217,10 +217,10 @@ struct TodayModeView: View {
         HStack(spacing: 4) {
             Image(systemName: "keyboard")
                 .font(.system(size: AppLook.fs(10)))
-                .foregroundColor(.labelMuted.opacity(0.5))
+                .foregroundColor(.labelFaint)
             Text("Esc pour fermer · ⏎ pour démarrer")
                 .font(.system(size: AppLook.fs(10)))
-                .foregroundColor(.labelMuted.opacity(0.5))
+                .foregroundColor(.labelFaint)
         }
     }
 

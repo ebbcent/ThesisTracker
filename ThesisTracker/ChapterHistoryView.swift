@@ -89,7 +89,7 @@ struct ChapterHistoryView: View {
                             .foregroundColor(.labelMuted.opacity(0.3))
                         Text("Aucune entrée dans l'historique")
                             .font(.system(size: 13))
-                            .foregroundColor(.labelMuted.opacity(0.5))
+                            .foregroundColor(.labelFaint)
                         Text("Les mises à jour de compteur, changements de statut\net tes notes apparaîtront ici.")
                             .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted.opacity(0.4))
@@ -142,7 +142,7 @@ struct ChapterHistoryView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(formattedTimestamp(entry.timestamp))
                     .font(.system(size: AppLook.fs(11)))
-                    .foregroundColor(.labelMuted.opacity(0.6))
+                    .foregroundColor(.labelFaint)
             }
 
             Spacer()

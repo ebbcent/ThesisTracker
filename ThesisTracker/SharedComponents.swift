@@ -87,10 +87,10 @@ struct FilterChipButton: View {
             }
             .foregroundColor(isSelected ? .white : .labelMuted)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(isSelected ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
+            .background(isSelected ? Color.accent.opacity(0.85) : Color.glassFill)
             .clipShape(Capsule())
             .overlay(
-                Capsule().stroke(isSelected ? Color.accent : Color.white.opacity(0.10), lineWidth: 1)
+                Capsule().stroke(isSelected ? Color.accent : Color.glassBorder, lineWidth: 1)
             )
         }
         .buttonStyle(.pressable)

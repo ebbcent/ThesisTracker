@@ -226,9 +226,9 @@ struct SearchView: View {
                     .foregroundColor(showSidebar ? .accent : .labelMuted)
                     .frame(width: 36, height: 36)
                     .background(
-                        RoundedRectangle(cornerRadius: AppLook.r(10, 14))
+                        RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
                             .fill(showSidebar ? Color.accent.opacity(0.10) : Color.glassFill)
-                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14)).stroke(
+                            .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous).stroke(
                                 showSidebar ? Color.accent.opacity(0.30) : Color.cardBorder, lineWidth: 1))
                     )
             }
@@ -309,10 +309,10 @@ struct SearchView: View {
                                     .lineLimit(1)
                                     .foregroundColor(sortOrder == order ? .white : .labelMuted)
                                     .padding(.horizontal, 10).padding(.vertical, 5)
-                                    .background(sortOrder == order ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
+                                    .background(sortOrder == order ? Color.accent.opacity(0.85) : Color.glassFill)
                                     .clipShape(Capsule())
                                     .overlay(Capsule().stroke(
-                                        sortOrder == order ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+                                        sortOrder == order ? Color.accent : Color.glassBorder, lineWidth: 1))
                                     .contentShape(Capsule())
                             }
                             .buttonStyle(.pressable)
@@ -334,9 +334,9 @@ struct SearchView: View {
             }
             .foregroundColor(sel ? .white : .labelMuted)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(sel ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
+            .background(sel ? Color.accent.opacity(0.85) : Color.glassFill)
             .clipShape(Capsule())
-            .overlay(Capsule().stroke(sel ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+            .overlay(Capsule().stroke(sel ? Color.accent : Color.glassBorder, lineWidth: 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.pressable)
@@ -351,7 +351,7 @@ struct SearchView: View {
                     HStack(alignment: .top, spacing: 12) {
                         // Source indicator badge
                         ZStack {
-                            RoundedRectangle(cornerRadius: AppLook.r(8, 12))
+                            RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous)
                                 .fill(result.source.color.opacity(0.12))
                                 .frame(width: 32, height: 32)
                             Image(systemName: result.source.icon)
@@ -451,7 +451,7 @@ struct SearchView: View {
             VStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 28))
-                    .foregroundColor(.labelMuted.opacity(0.5))
+                    .foregroundColor(.labelFaint)
                 Text("Recherche plein texte dans les noms de chapitres, plan, idées, blocages, prochaine étape et notes quotidiennes.")
                     .foregroundColor(.labelMuted)
                     .multilineTextAlignment(.center)

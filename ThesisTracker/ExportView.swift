@@ -122,9 +122,9 @@ struct ExportView: View {
                         .foregroundColor(.primary)
                         .padding(.horizontal, 12).padding(.vertical, 7)
                         .background(Color.cardBg)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.cardBorder, lineWidth: 1))
-                        .contentShape(RoundedRectangle(cornerRadius: 9))
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
+                        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     }
                     .buttonStyle(.pressable)
 
@@ -158,10 +158,10 @@ struct ExportView: View {
                                     .foregroundColor(format == f ? .white : .labelMuted)
                                     .padding(.horizontal, 14).padding(.vertical, 9)
                                     .background(format == f ? Color.accent : Color.cardBg)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    .overlay(RoundedRectangle(cornerRadius: 10)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                                         .stroke(format == f ? Color.accent : Color.cardBorder, lineWidth: 1))
-                                    .contentShape(RoundedRectangle(cornerRadius: 10))
+                                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 }
                                 .buttonStyle(.pressable)
                             }
@@ -215,8 +215,8 @@ struct ExportView: View {
                     Button("Annuler") { dismiss() }
                         .font(.system(size: 13, weight: .medium)).foregroundColor(.labelMuted)
                         .padding(.horizontal, 18).padding(.vertical, 10).background(Color.cardBg)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.cardBorder, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.cardBorder, lineWidth: 1))
                         .buttonStyle(.pressable).keyboardShortcut(.escape)
 
                     // Bouton email directeur
@@ -230,9 +230,9 @@ struct ExportView: View {
                         .foregroundColor(.accent)
                         .padding(.horizontal, 14).padding(.vertical, 10)
                         .background(Color.accent.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.accent.opacity(0.25), lineWidth: 1))
-                        .contentShape(RoundedRectangle(cornerRadius: 10))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.accent.opacity(0.25), lineWidth: 1))
+                        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.pressable)
 
@@ -251,8 +251,8 @@ struct ExportView: View {
                         .foregroundColor(.white)
                         .padding(.horizontal, 24).padding(.vertical, 10)
                         .background(isExporting ? Color.accent.opacity(0.5) : Color.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .contentShape(RoundedRectangle(cornerRadius: 10))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.pressable).disabled(isExporting)
                     .keyboardShortcut(.return)
@@ -277,9 +277,9 @@ struct ExportView: View {
             }
             .foregroundColor(isSelected ? .white : .labelMuted)
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(isSelected ? Color.accent.opacity(0.85) : Color.white.opacity(0.06))
+            .background(isSelected ? Color.accent.opacity(0.85) : Color.glassFill)
             .clipShape(Capsule())
-            .overlay(Capsule().stroke(isSelected ? Color.accent : Color.white.opacity(0.1), lineWidth: 1))
+            .overlay(Capsule().stroke(isSelected ? Color.accent : Color.glassBorder, lineWidth: 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.pressable)
@@ -292,7 +292,7 @@ struct ExportView: View {
         }
         .padding(12)
         .background(color.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     // MARK: - Totaux
@@ -855,8 +855,8 @@ struct PDFReportContent: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Self.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Self.borderColor, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Self.borderColor, lineWidth: 1))
     }
 
     // MARK: - Progression globale
@@ -881,11 +881,11 @@ struct PDFReportContent: View {
 
                 // Barre principale
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 4)
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
                         .fill(Color.black.opacity(0.06))
                         .frame(height: 10)
                     GeometryReader { geo in
-                        RoundedRectangle(cornerRadius: 4)
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(LinearGradient(
                                 colors: globalGoalRatio >= 1
                                     ? [Self.accentGreen, Self.accentGreen.opacity(0.7)]
@@ -898,8 +898,8 @@ struct PDFReportContent: View {
             }
             .padding(16)
             .background(Self.cardBg)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Self.borderColor, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Self.borderColor, lineWidth: 1))
         }
     }
 
@@ -919,7 +919,7 @@ struct PDFReportContent: View {
                         let ratio = maxVal > 0 ? Double(val) / Double(maxVal) : 0
                         let barH = max(4.0, 36.0 * ratio)
                         VStack(spacing: 2) {
-                            RoundedRectangle(cornerRadius: 2)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous)
                                 .fill(val > 0
                                       ? Self.accentGold.opacity(0.4 + 0.6 * ratio)
                                       : Color.black.opacity(0.06))
@@ -933,8 +933,8 @@ struct PDFReportContent: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .background(Self.cardBg)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Self.borderColor, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Self.borderColor, lineWidth: 1))
         }
     }
 
@@ -988,8 +988,8 @@ struct PDFReportContent: View {
             }
         }
         .background(Self.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Self.borderColor, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Self.borderColor, lineWidth: 1))
     }
 
     private func pdfChapterRow(_ chapter: ChapterSummary, colorIdx: Int) -> some View {
@@ -1049,11 +1049,11 @@ struct PDFReportContent: View {
                     HStack(spacing: 8) {
                         // Barre de progression
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 3)
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
                                 .fill(Color.black.opacity(0.06))
                                 .frame(height: 5)
                             GeometryReader { geo in
-                                RoundedRectangle(cornerRadius: 3)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
                                     .fill(isComplete ? Self.accentGreen : Color.chapterColor(at: colorIdx))
                                     .frame(width: geo.size.width * CGFloat(ratio), height: 5)
                             }
@@ -1259,8 +1259,8 @@ struct PDFTableContent: View {
                     .background(idx % 2 == 0 ? Color.white : Color(red: 0.97, green: 0.96, blue: 0.94))
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.black.opacity(0.1), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.black.opacity(0.1), lineWidth: 1))
             .padding(40)
 
             // Footer
@@ -1422,7 +1422,7 @@ struct PDFWeeklyReportContent: View {
                                 Text(DataStore.formatNumber(item.value))
                                     .font(.system(size: 10)).foregroundColor(.secondary)
                                     .opacity(item.value > 0 ? 1 : 0)
-                                RoundedRectangle(cornerRadius: 4)
+                                RoundedRectangle(cornerRadius: 4, style: .continuous)
                                     .fill(item.value > 0 ? Self.accent.opacity(0.4 + 0.6 * ratio) : Color.black.opacity(0.06))
                                     .frame(height: max(6, 60 * ratio))
                                 Text(dayLabel(item.dateStr))
@@ -1433,8 +1433,8 @@ struct PDFWeeklyReportContent: View {
                     }
                     .padding(.horizontal, 16).padding(.vertical, 14)
                     .background(Self.cardBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Self.borderColor, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Self.borderColor, lineWidth: 1))
                 }
 
                 // Chapitres travaillés
@@ -1466,8 +1466,8 @@ struct PDFWeeklyReportContent: View {
                             }
                         }
                         .background(Self.cardBg)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Self.borderColor, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Self.borderColor, lineWidth: 1))
                     }
                 }
             }
@@ -1492,7 +1492,7 @@ struct PDFWeeklyReportContent: View {
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(Self.cardBg)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Self.borderColor, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Self.borderColor, lineWidth: 1))
     }
 }

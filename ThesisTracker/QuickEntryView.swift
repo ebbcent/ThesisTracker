@@ -287,7 +287,7 @@ struct QuickEntryView: View {
                         if currentTotal > 0 {
                             Text("actuel : \(store.formatCountShort(currentTotal))")
                                 .font(.system(size: AppLook.fs(10)))
-                                .foregroundColor(.labelMuted.opacity(0.7))
+                                .foregroundColor(.labelFaint)
                         }
                         if let delta = pendingDelta {
                             Text(deltaLabel(delta))
@@ -331,8 +331,8 @@ struct QuickEntryView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 3).fill(color.opacity(0.15)).frame(height: 4)
-                                RoundedRectangle(cornerRadius: 3).fill(color)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(color.opacity(0.15)).frame(height: 4)
+                                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(color)
                                     .frame(width: geo.size.width * ratio, height: 4)
                                     .appAnimation(Motion.progress, value: ratio)
                             }
@@ -340,7 +340,7 @@ struct QuickEntryView: View {
                         .frame(height: 4)
                         Text(goalContextLabel(total: total, goal: store.effectiveDailyGoal))
                             .font(.system(size: AppLook.fs(10)))
-                            .foregroundColor(.labelMuted.opacity(0.75))
+                            .foregroundColor(.labelFaint)
                     }
                 }
 
@@ -351,7 +351,7 @@ struct QuickEntryView: View {
                     Text("Moy. 7j : \(store.formatCountShort(store.sevenDayAverage)) / jour")
                         .font(.system(size: AppLook.fs(10)))
                 }
-                .foregroundColor(.labelMuted.opacity(0.7))
+                .foregroundColor(.labelFaint)
             }
             .padding(18)
         }
@@ -400,9 +400,9 @@ struct QuickEntryView: View {
                 .font(.system(size: AppLook.fs(10), weight: selected ? .semibold : .regular))
                 .foregroundColor(selected ? .white : .labelMuted)
                 .padding(.horizontal, 9).padding(.vertical, 4)
-                .background(selected ? Color.accent.opacity(0.85) : Color.white.opacity(0.05))
+                .background(selected ? Color.accent.opacity(0.85) : Color.glassFill)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(selected ? Color.accent : Color.white.opacity(0.08), lineWidth: 1))
+                .overlay(Capsule().stroke(selected ? Color.accent : Color.glassBorder, lineWidth: 1))
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("Cible : \(label)")
