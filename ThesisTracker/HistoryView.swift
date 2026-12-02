@@ -185,10 +185,10 @@ struct HistoryRow: View {
                                 Text("Correction")
                                     .font(.system(size: AppLook.fs(10), weight: .semibold))
                                     .padding(.horizontal, 6).padding(.vertical, 1)
-                                    .background(Capsule().fill(Color.accentWarm.opacity(0.15)))
+                                    .background(Capsule().fill(Color.caution.opacity(0.15)))
                             }
                         }
-                        .foregroundColor(Color.accentWarm)
+                        .foregroundColor(Color.caution)   // 5.41 — baisse en couleur « attention » (plus l'accent bleu des Tuiles)
                     }
                 }
 

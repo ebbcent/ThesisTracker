@@ -30,30 +30,18 @@ struct StatsHubView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("Statistiques", selection: Binding(
-                get: { NavItem.statsGroup.contains(selectedNav) ? selectedNav : .analytics },
-                set: { new in withoutAnimation { selectedNav = new } }
-            )) {
-                ForEach(NavItem.statsGroup) { item in
-                    Text(item.statsTabTitle).tag(item)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .frame(maxWidth: 560)
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 4)
-            .accessibilityLabel("Onglets des statistiques")
+            tabBar
+                .padding(.top, 12)
+                .padding(.bottom, 4)
 
             Group {
                 switch selectedNav {
                 case .charts:
                     ChartView(store: store, showSidebar: $showSidebar)
                 case .activity:
-                    UnifiedActivityView(store: store, showSidebar: $showSidebar, initialMode: .heatmap)
+                    UnifiedActivityView(store: store, showSidebar: $showSidebar, initialMode: .heatmap, showsModeToggle: false)
                 case .calendar:
-                    UnifiedActivityView(store: store, showSidebar: $showSidebar, initialMode: .calendar)
+                    UnifiedActivityView(store: store, showSidebar: $showSidebar, initialMode: .calendar, showsModeToggle: false)
                         .id("calendar")   // mode initial différent : vue recréée
                 case .history:
                     HistoryListView(store: store, showSidebar: $showSidebar)
@@ -62,6 +50,40 @@ struct StatsHubView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// Onglet sélectionné (repli sur « Vue d'ensemble »).
+    private var tabSelection: Binding<NavItem> {
+        Binding<NavItem>(
+            get: { NavItem.statsGroup.contains(selectedNav) ? selectedNav : .analytics },
+            set: { new in withoutAnimation { selectedNav = new } }
+        )
+    }
+
+    /// 5.41 — onglets en pastilles en Tuiles (les mêmes qu'Échéances et Minuteur) ;
+    /// le contrôle segmenté reste dans l'apparence d'origine.
+    @ViewBuilder
+    private var tabBar: some View {
+        if AppLook.tiles {
+            HStack(spacing: 0) {
+                CapsuleTabs(tabs: NavItem.statsGroup, selection: tabSelection,
+                            title: { (item: NavItem) -> String in item.statsTabTitle })
+                    .accessibilityLabel("Onglets des statistiques")
+                Spacer(minLength: 0)
+            }
+            .pageFrame()
+        } else {
+            Picker("Statistiques", selection: tabSelection) {
+                ForEach(NavItem.statsGroup) { item in
+                    Text(item.statsTabTitle).tag(item)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 24)
+            .accessibilityLabel("Onglets des statistiques")
         }
     }
 }

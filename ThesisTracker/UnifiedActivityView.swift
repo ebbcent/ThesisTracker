@@ -9,11 +9,15 @@ struct UnifiedActivityView: View {
 
     enum ViewMode { case heatmap, calendar }
     @State private var mode: ViewMode
+    /// 5.41 — dans Statistiques, les onglets Activité / Calendrier font déjà la bascule :
+    /// la paire d'icônes flottante y est masquée (elle doublait les onglets).
+    private let showsModeToggle: Bool
 
-    init(store: DataStore, showSidebar: Binding<Bool>, initialMode: ViewMode = .heatmap) {
+    init(store: DataStore, showSidebar: Binding<Bool>, initialMode: ViewMode = .heatmap, showsModeToggle: Bool = true) {
         self.store = store
         self._showSidebar = showSidebar
         self._mode = State(initialValue: initialMode)
+        self.showsModeToggle = showsModeToggle
     }
 
     var body: some View {
@@ -29,7 +33,9 @@ struct UnifiedActivityView: View {
         .transition(.opacity)
         .appAnimation(.easeInOut(duration: 0.18), value: mode)
         .safeAreaInset(edge: .top, spacing: 0) {
-            toggleBar
+            if showsModeToggle {
+                toggleBar
+            }
         }
     }
 
@@ -62,7 +68,7 @@ struct UnifiedActivityView: View {
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundColor(selected ? .white : .labelMuted)
+                .foregroundColor(selected ? AppLook.onAccent : .labelMuted)   // 5.41 — texte sur accent
                 .frame(width: 30, height: 26)
                 .background(selected ? Color.accent : Color.clear)
                 .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10), style: .continuous))

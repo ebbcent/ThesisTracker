@@ -64,12 +64,11 @@ struct CalendarView: View {
 
     private func dateStr(_ d: Date) -> String { DataStore.dateString(from: d) }
 
-    private func intensity(chars: Int) -> Int {
-        if chars == 0  { return 0 }
-        if chars < 400 { return 1 }
-        if chars < 1200 { return 2 }
-        if chars < 2500 { return 3 }
-        return 4
+    /// 5.41 — niveau relatif à l'objectif du jour (25 %, 50 %, 100 %), comme la carte d'Activité ;
+    /// les jours de repos se mesurent à l'objectif habituel.
+    private func intensity(chars: Int, dateString: String) -> Int {
+        guard chars > 0 else { return 0 }
+        return HeatmapView.heatLevel(count: chars, goal: HeatmapView.scaleGoal(store: store, dateString: dateString))
     }
 
     private func cellColor(_ level: Int, reached: Bool) -> Color {
@@ -132,7 +131,8 @@ struct CalendarView: View {
                 calendarCard
                 if let date = selectedDate { dayDetailCard(for: date) }
             }
-            .padding(20)
+            .padding(.vertical, 20)
+            .pageFrame()   // 5.41 — marges de page communes
         }
         .onAppear { goToCurrentMonth() }
         .onChange(of: selectedDate) { _, newDate in
@@ -145,64 +145,30 @@ struct CalendarView: View {
 
     // MARK: - Header
 
+    // 5.41 — en-tête de page commun (bouton rond de barre latérale, titre `TypeScale.pageTitle`).
     private var headerView: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Button {
-                withAppAnimation(.easeOut(duration: 0.15)) { showSidebar.toggle() }
-            } label: {
-                Image(systemName: "sidebar.left")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(showSidebar ? .accent : .labelMuted)
-                    .frame(width: 36, height: 36)
-                    .background(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
-                        .fill(showSidebar ? Color.accent.opacity(0.15) : Color.glassFill)
-                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
-                            .stroke(showSidebar ? Color.accent.opacity(0.4) : Color.glassBorder, lineWidth: 1)))
+        PageHeader(title: "Calendrier", subtitle: monthTitle,
+                   leading: { SidebarToggleButton(isShown: $showSidebar) },
+                   trailing: { monthNavigation })
+    }
+
+    private var monthNavigation: some View {
+        HStack(spacing: 6) {
+            PageHeaderButton(systemImage: "chevron.left", help: "Mois précédent") {
+                changeMonth(by: -1)
             }
+
+            Button("Aujourd'hui") {
+                withAppAnimation { goToCurrentMonth() }
+            }
+            .font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.accent)
             .buttonStyle(.pressable)
-            .help("Afficher ou masquer la barre latérale")
-            .accessibilityLabel("Afficher ou masquer la barre latérale")
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Calendrier")
-                    .font(.system(size: 20, weight: .bold, design: AppLook.fontDesign)).foregroundColor(.primary)
-                Text(monthTitle)
-                    .font(.system(size: 12)).foregroundColor(.labelMuted)
+            PageHeaderButton(systemImage: "chevron.right", help: "Mois suivant") {
+                changeMonth(by: 1)
             }
-
-            Spacer()
-
-            // Navigation mois
-            HStack(spacing: 4) {
-                Button { changeMonth(by: -1) } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 12, weight: .semibold)).foregroundColor(.labelMuted)
-                        .frame(width: 30, height: 30)
-                        .background(Color.glassFill).clipShape(AppLook.buttonShape(8))
-                        .overlay(AppLook.buttonShape(8).stroke(Color.glassBorder, lineWidth: 1))
-                }
-                .buttonStyle(.pressable)
-                .help("Mois précédent")
-                .accessibilityLabel("Mois précédent")
-
-                Button("Aujourd'hui") {
-                    withAppAnimation { goToCurrentMonth() }
-                }
-                .font(.system(size: 11, weight: .medium)).foregroundColor(.accent)
-                .buttonStyle(.pressable)
-
-                Button { changeMonth(by: 1) } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold)).foregroundColor(.labelMuted)
-                        .frame(width: 30, height: 30)
-                        .background(Color.glassFill).clipShape(AppLook.buttonShape(8))
-                        .overlay(AppLook.buttonShape(8).stroke(Color.glassBorder, lineWidth: 1))
-                }
-                .buttonStyle(.pressable)
-                .disabled(!canGoForward)
-                .help("Mois suivant")
-                .accessibilityLabel("Mois suivant")
-            }
+            .disabled(!canGoForward)
+            .opacity(canGoForward ? 1 : 0.4)
         }
     }
 
@@ -225,11 +191,8 @@ struct CalendarView: View {
         return Button { selectedProjectId = id } label: {
             Text(name)
                 .font(.system(size: 12, weight: sel ? .semibold : .regular))
-                .foregroundColor(sel ? .white : .labelMuted)
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(sel ? Color.accent.opacity(0.85) : Color.glassFill)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(sel ? Color.accent : Color.glassBorder, lineWidth: 1))
+                .lineLimit(1)
+                .filterChip(selected: sel)   // 5.41 — pastille de filtre commune
         }
         .buttonStyle(.pressable)
     }
@@ -238,11 +201,11 @@ struct CalendarView: View {
 
     private var statsRow: some View {
         HStack(spacing: 12) {
-            MiniStatCard(label: "Total mois",   value: fmt(monthTotalChars), unit: "car.", color: .accent)
+            MiniStatCard(label: "Total mois",   value: fmt(monthTotalChars), unit: "signes", color: .accent)
             MiniStatCard(label: "Jours actifs", value: "\(monthActiveDays)", unit: "j",    color: .accentWarm)
             MiniStatCard(label: "Moy./jour actif",
                          value: monthActiveDays > 0 ? fmt(monthTotalChars / monthActiveDays) : "—",
-                         unit: "car.", color: .accentGreen)
+                         unit: "signes", color: .accentGreen)
             if store.data.dailyGoal > 0 {
                 MiniStatCard(label: "Obj. atteint",
                              value: "\(monthGoalDaysReached)",
@@ -261,7 +224,7 @@ struct CalendarView: View {
                 HStack(spacing: 0) {
                     ForEach(["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], id: \.self) { d in
                         Text(d)
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: AppLook.fs(10), weight: .semibold))
                             .foregroundColor(.labelMuted)
                             .frame(maxWidth: .infinity)
                     }
@@ -290,7 +253,7 @@ struct CalendarView: View {
         let chars   = charsByDate[ds] ?? 0
         let goal    = store.dailyGoal(for: date)   // 5.40
         let reached = goal > 0 && chars >= goal
-        let level   = intensity(chars: chars)
+        let level   = intensity(chars: chars, dateString: ds)
         let isToday = ds == DataStore.today
         let isFuture = date > Date()
         let isSelected = selectedDate.map { cal.isDate($0, inSameDayAs: date) } ?? false
@@ -314,8 +277,8 @@ struct CalendarView: View {
                         .frame(height: 28)
                     if chars > 0 && !isFuture {
                         Text(fmtShort(chars))
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                            .foregroundColor(level >= 2 ? .white : .primary)
+                            .font(.system(size: AppLook.fs(10), weight: .semibold, design: .monospaced))
+                            .foregroundColor(reached ? Color.white : (level >= 2 ? AppLook.onAccent : Color.primary))   // 5.41
                             .lineLimit(1)
                     }
                 }
@@ -327,14 +290,11 @@ struct CalendarView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(4)
-            .background(
-                isSelected
-                    ? Color.accent.opacity(0.12)
-                    : (hoveredDateStr == ds ? Color.glassFill : Color.clear)
-            )
+            .background(isSelected ? Color.accent.opacity(0.12) : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
+            // 5.41 — case survolée : contour à l'accent plutôt qu'un fond clair
             .overlay(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous)
-                .stroke(isSelected ? Color.accent.opacity(0.35) : (isToday ? Color.accent.opacity(0.20) : Color.clear), lineWidth: 1))
+                .stroke(dayCellStroke(isSelected: isSelected, isHovered: hoveredDateStr == ds, isToday: isToday), lineWidth: 1))
             .overlay(alignment: .topTrailing) {
                 if isPinned {
                     Image(systemName: "pin.fill")
@@ -357,6 +317,13 @@ struct CalendarView: View {
         }
     }
 
+    private func dayCellStroke(isSelected: Bool, isHovered: Bool, isToday: Bool) -> Color {
+        if isSelected { return Color.accent.opacity(0.35) }
+        if isHovered { return Color.accent.opacity(0.7) }
+        if isToday { return Color.accent.opacity(0.20) }
+        return Color.clear
+    }
+
     private func dayHoverPopover(ds: String, chars: Int, date: Date) -> some View {
         let entries: [(chapter: String, chars: Int, note: String?)] = store.data.projects.flatMap { project in
             project.chapters.compactMap { chapter -> (String, Int, String?)? in
@@ -376,11 +343,11 @@ struct CalendarView: View {
 
             HStack(spacing: 10) {
                 Label(fmt(chars) + " signes", systemImage: "text.cursor")
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.accent)
                 if goal > 0 {
                     Label("\(pct)%", systemImage: "target")
-                        .font(.system(size: 11))
+                        .font(.system(size: AppLook.fs(11)))
                         .foregroundColor(pct >= 100 ? .accentGreen : .labelMuted)
                 }
             }
@@ -392,16 +359,16 @@ struct CalendarView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(e.chapter)
-                                .font(.system(size: 11, weight: .medium))
+                                .font(.system(size: AppLook.fs(11), weight: .medium))
                                 .foregroundColor(.primary)
                             Spacer()
                             Text(fmt(e.chars) + " signes")
-                                .font(.system(size: 10, weight: .semibold))
+                                .font(.system(size: AppLook.fs(10), weight: .semibold))
                                 .foregroundColor(.labelMuted)
                         }
                         if let note = e.note, !note.isEmpty {
                             Text(note)
-                                .font(.system(size: 10))
+                                .font(.system(size: AppLook.fs(10)))
                                 .foregroundColor(.labelMuted)
                                 .lineLimit(2)
                         }
@@ -459,9 +426,9 @@ struct CalendarView: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: isPinned ? "pin.slash.fill" : "pin.fill")
-                                .font(.system(size: 11))
+                                .font(.system(size: AppLook.fs(11)))
                             Text(isPinned ? "Désépingler" : "Épingler")
-                                .font(.system(size: 11, weight: .medium))
+                                .font(.system(size: AppLook.fs(11), weight: .medium))
                         }
                         .foregroundColor(isPinned ? .labelMuted : .accent)
                         .padding(.horizontal, 10).padding(.vertical, 5)
@@ -481,7 +448,7 @@ struct CalendarView: View {
                                 .frame(width: 36, height: 36)
                                 .rotationEffect(.degrees(-90))
                             Text("\(Int(ratio * 100))%")
-                                .font(.system(size: 10, weight: .bold)).foregroundColor(.accent)
+                                .font(.system(size: AppLook.fs(10), weight: .bold)).foregroundColor(.accent)
                         }
                     }
                 }
@@ -490,7 +457,7 @@ struct CalendarView: View {
                 if isPinned {
                     HStack(spacing: 8) {
                         Image(systemName: "pin.fill")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.accent)
                         TextField("Ajouter une note…", text: $pinnedLabelEdit)
                             .textFieldStyle(.plain)
@@ -522,12 +489,12 @@ struct CalendarView: View {
                                     Text(e.project == e.chapter ? e.chapter : "\(e.project) · \(e.chapter)")
                                         .font(.system(size: 12, weight: .medium)).foregroundColor(.primary)
                                     if let note = e.note, !note.isEmpty {
-                                        Text(note).font(.system(size: 11)).foregroundColor(.labelMuted)
+                                        Text(note).font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
                                     }
                                 }
                                 Spacer()
                                 Text(fmt(e.chars) + " signes")
-                                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                    .font(.system(size: AppLook.fs(11), weight: .semibold, design: .monospaced))
                                     .foregroundColor(.accent)
                             }
                         }
