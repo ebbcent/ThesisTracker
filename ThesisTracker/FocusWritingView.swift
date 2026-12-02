@@ -161,8 +161,8 @@ struct FocusWritingView: View {
                         }
 
                         // Barre objectif journalier
-                        if store.data.dailyGoal > 0 {
-                            let ratio = min(1.0, Double(todayDelta) / Double(store.data.dailyGoal))
+                        if store.dailyGoal(for: Date()) > 0 {
+                            let ratio = min(1.0, Double(todayDelta) / Double(store.dailyGoal(for: Date())))
                             VStack(spacing: 4) {
                                 GeometryReader { geo in
                                     ZStack(alignment: .leading) {
@@ -179,7 +179,7 @@ struct FocusWritingView: View {
                                 Text("Objectif journalier : \(Int(ratio * 100))%")
                                     .font(.system(size: AppLook.fs(10)))
                                     .foregroundColor(.white.opacity(0.3))
-                                    .help("\(store.formatCount(todayDelta)) / \(store.formatCount(store.data.dailyGoal)) \(store.data.useWordCount ? "mots" : "signes") · \(Int(ratio * 100))% de l'objectif journalier")
+                                    .help("\(store.formatCount(todayDelta)) / \(store.formatCount(store.dailyGoal(for: Date()))) \(store.data.useWordCount ? "mots" : "signes") · \(Int(ratio * 100))% de l'objectif journalier")
                             }
                         }
                     }
@@ -361,7 +361,7 @@ struct FocusWritingView: View {
                     HStack(spacing: 20) {
                         shortcutHint("↵", "Sauvegarder")
                         shortcutHint("⎋", "Fermer")
-                        if store.data.dailyGoal > 0 {
+                        if store.dailyGoal(for: Date()) > 0 {
                             let vel = store.velocity14Days
                             if vel > 0 {
                                 shortcutHint("⚡", "Vitesse : \(store.formatCount(vel))/j")

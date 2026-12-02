@@ -103,12 +103,13 @@ struct CalendarView: View {
     }
 
     private var monthGoalDaysReached: Int {
-        let goal = store.data.dailyGoal
-        guard goal > 0 else { return 0 }
+        guard store.data.dailyGoal > 0 else { return 0 }
         let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: displayedMonth))!
         return charsByDate.filter { dateStr, val in
-            guard val >= goal else { return false }
             guard let d = AppFormatters.isoDay.date(from: dateStr) else { return false }
+            // 5.40 — objectif de ce jour-là (jour de semaine, jours sans écriture)
+            let goal = store.dailyGoal(for: d)
+            guard goal > 0, val >= goal else { return false }
             return cal.isDate(d, equalTo: monthStart, toGranularity: .month)
         }.count
     }
@@ -287,7 +288,7 @@ struct CalendarView: View {
     private func calendarDayCell(date: Date) -> some View {
         let ds      = dateStr(date)
         let chars   = charsByDate[ds] ?? 0
-        let goal    = store.data.dailyGoal
+        let goal    = store.dailyGoal(for: date)   // 5.40
         let reached = goal > 0 && chars >= goal
         let level   = intensity(chars: chars)
         let isToday = ds == DataStore.today
@@ -365,7 +366,7 @@ struct CalendarView: View {
                 return (chapter.name, inc, note)
             }
         }
-        let goal = store.data.dailyGoal
+        let goal = store.dailyGoal(for: date)   // 5.40
         let pct = goal > 0 ? min(100, Int(Double(chars) / Double(goal) * 100)) : 0
 
         return VStack(alignment: .leading, spacing: 8) {
@@ -419,7 +420,7 @@ struct CalendarView: View {
     private func dayDetailCard(for date: Date) -> some View {
         let ds     = dateStr(date)
         let chars  = charsByDate[ds] ?? 0
-        let goal   = store.data.dailyGoal
+        let goal   = store.dailyGoal(for: date)   // 5.40
         let ratio  = goal > 0 ? min(1.0, Double(chars) / Double(goal)) : 0
 
         // Entrées par projet/chapitre pour ce jour

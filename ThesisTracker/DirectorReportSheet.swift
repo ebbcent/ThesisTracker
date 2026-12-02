@@ -145,6 +145,11 @@ struct DirectorReportSheet: View {
 
     // MARK: - Report generation
 
+    /// Signes ajoutés par jour, restreints à la période du rapport.
+    private func writtenInPeriod(_ totals: [String: Int]) -> [String: Int] {
+        totals.filter { $0.key >= startStr && $0.key <= endStr }
+    }
+
     private func generateReport() -> String {
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "fr_FR")
@@ -158,12 +163,10 @@ struct DirectorReportSheet: View {
         lines.append("")
 
         // Stats globales sur la période
-        let allEntries = store.data.projects
-            .flatMap(\.chapters)
-            .flatMap(\.entries)
-            .filter { $0.date >= startStr && $0.date <= endStr }
-        let totalChars = allEntries.reduce(0) { $0 + $1.totalCount }
-        let activeDays = Set(allEntries.map(\.date)).count
+        // 5.40 — signes ajoutés chaque jour (imports exclus), et non plus la somme des totaux cumulés
+        let periodTotals = writtenInPeriod(store.writtenTotals())
+        let totalChars = periodTotals.values.reduce(0, +)
+        let activeDays = periodTotals.values.filter { $0 > 0 }.count
         let totalWords = totalChars / 5
 
         lines.append("RÉSUMÉ DE LA PÉRIODE")
@@ -194,7 +197,7 @@ struct DirectorReportSheet: View {
                 .filter { $0.date >= startStr && $0.date <= endStr }
             guard !projectEntries.isEmpty else { continue }
 
-            let projChars = projectEntries.reduce(0) { $0 + $1.totalCount }
+            let projChars = writtenInPeriod(store.writtenTotals(projectId: project.id)).values.reduce(0, +)
             let projWords = projChars / 5
             lines.append("PROJET : \(project.name.uppercased())")
             lines.append(String(repeating: "─", count: 40))
@@ -207,7 +210,7 @@ struct DirectorReportSheet: View {
             for chapter in project.chapters {
                 let chEntries = chapter.entries.filter { $0.date >= startStr && $0.date <= endStr }
                 guard !chEntries.isEmpty else { continue }
-                let chChars = chEntries.reduce(0) { $0 + $1.totalCount }
+                let chChars = writtenInPeriod(store.writtenTotals(projectId: project.id, chapterId: chapter.id)).values.reduce(0, +)
                 let chWords = chChars / 5
                 let latest  = store.latestTotal(for: chapter.id, in: project.id)
                 let pct     = chapter.goal > 0 ? Int(Double(latest) / Double(chapter.goal) * 100) : 0

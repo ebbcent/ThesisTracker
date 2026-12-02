@@ -9,7 +9,7 @@ struct DailySnapshotWidget: View {
     private var dayBefore:     Int { store.dayBeforeYesterdayTotal }
     private var delta:         Int { yesterday - dayBefore }
     private var todayTotal:    Int { store.dailyTotals()[DataStore.today] ?? 0 }
-    private var dailyGoal:     Int { store.data.dailyGoal }
+    private var dailyGoal:     Int { store.dailyGoal(for: Date()) }   // 5.40
     private var useWords:      Bool { store.data.useWordCount }
 
     private var deltaColor: Color {

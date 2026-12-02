@@ -11,11 +11,8 @@ extension DataStore {
 
     var thesisRemainingChars: Int {
         if let c = _thesisRemainingCharsCache, c.version == dataVersion { return c.value }
-        let value = data.projects.flatMap { $0.chapters }.reduce(0) { sum, ch in
-            guard !ch.isCompleted, ch.goal > 0, ch.countsInThesisTotal else { return sum }
-            let latest = ch.entries.max(by: { $0.date < $1.date })?.totalCount ?? 0
-            return sum + max(0, ch.goal - latest)
-        }
+        // 5.40 — même reste à écrire partout (projets archivés exclus, comme la barre du haut)
+        let value = thesisRemaining
         _thesisRemainingCharsCache = (dataVersion, value)
         return value
     }
@@ -73,12 +70,13 @@ extension DataStore {
         return value
     }
 
+    /// 5.40 — jours jusqu'à la date de fin de référence (`thesisEndDate`), la même sur tous les écrans.
+    /// `velocity14Days` reste un simple indicateur de vitesse.
     var thesisProjectedDays: Int? {
-        let remaining = thesisRemainingChars
-        let vel = velocity14Days
-        guard vel > 0 else { return nil }
-        if remaining <= 0 { return 0 }
-        return Int(ceil(Double(remaining) / Double(vel)))
+        if thesisRemainingChars <= 0 { return 0 }
+        guard let end = thesisEndDate else { return nil }
+        let cal = DataStore.gregorianCal
+        return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: cal.startOfDay(for: end)).day ?? 0)
     }
 
     var allMonthlyStats: [(label: String, chars: Int)] {
@@ -190,7 +188,7 @@ extension DataStore {
     func rollingVelocityData(windowDays: Int = 7, daysBack: Int = 90, projectId: UUID? = nil) -> [(date: Date, velocity: Int)] {
         let cal    = DataStore.gregorianCal
         let today  = cal.startOfDay(for: Date())
-        let totals = dailyTotals(projectId: projectId)
+        let totals = writtenTotals(projectId: projectId)   // 5.40 : sans les imports
 
         return (0..<daysBack).reversed().compactMap { offset -> (Date, Int)? in
             guard let day = cal.date(byAdding: .day, value: -offset, to: today) else { return nil }

@@ -187,12 +187,4 @@ extension View {
     ) -> some View {
         modifier(OnboardingTooltipModifier(key: key, message: message, icon: icon, alignment: alignment))
     }
-
-    /// Resets all onboarding tooltips (for testing / settings).
-    static func resetAllOnboardingTooltips() {
-        let prefix = "onboarding_dismissed_"
-        UserDefaults.standard.dictionaryRepresentation().keys
-            .filter { $0.hasPrefix(prefix) }
-            .forEach { UserDefaults.standard.removeObject(forKey: $0) }
-    }
 }

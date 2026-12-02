@@ -642,6 +642,7 @@ struct WeeklyChallenge: Codable, Identifiable {
     var kind: ChallengeKind
     var target: Int
     var completedAt: String? = nil  // date string when completed
+    var targetAdjusted: Bool? = nil // 5.40 — cible déjà ramenée à l'atteignable (marque partagée entre les deux Mac)
 
     enum ChallengeKind: String, Codable {
         case words              // write N words/chars this week

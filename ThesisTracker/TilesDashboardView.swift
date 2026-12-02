@@ -120,7 +120,12 @@ struct TilesDashboardView: View {
     /// 5.35 — la saisie en cours est un import (texte déjà écrit ailleurs) : elle ne comptera pas comme écriture du jour.
     @State private var markImport = false
     @State private var pastEntryDate: Date? = nil   // 5.39 — nil = aujourd'hui ; une date passée pour rattraper un oubli
+    /// 5.40 — jour de relecture : le total baisse sans casser la série.
+    @State private var markCorrection = false
+    /// 5.40 — « Annuler » n'apparaît que si l'enregistrement a vraiment changé un total.
+    @State private var lastSaveUndoable = false
     @State private var showRecap = false
+    @State private var showDefensePicker = false   // 5.40 — date de soutenance réglable depuis la tuile
     @FocusState private var inputFocused: Bool
 
     private var project: Project? { store.activeProject }
@@ -136,9 +141,21 @@ struct TilesDashboardView: View {
                             : chapter.previousTotal(before: entryDateStr)
     }
 
+    /// 5.40 — total tapé, converti en signes en mode mots.
+    private var typedChars: Int? { inputInt.map { store.charsFromInput($0) } }
+
+    /// Saisie déjà enregistrée pour ce chapitre à la date choisie.
+    private var dayEntry: DailyEntry? { chapter?.entryForDate(entryDateStr) }
+
+    /// 5.40 — les cases reprennent l'état de la saisie du jour choisi (une journée « import » reste visible et décochable).
+    private func syncDayFlags() {
+        markImport = dayEntry?.isImport ?? false
+        markCorrection = dayEntry?.isCorrection ?? false
+    }
+
     /// Date passée : une saisie suivante plus basse que le total tapé comptera en baisse ce jour-là.
     private var laterLowerEntry: DailyEntry? {
-        guard !entryIsToday, let typed = inputInt, let chapter else { return nil }
+        guard !entryIsToday, let typed = typedChars, let chapter else { return nil }
         return chapter.entries.filter { $0.date > entryDateStr }.min(by: { $0.date < $1.date })
             .flatMap { $0.totalCount < typed ? $0 : nil }
     }
@@ -208,7 +225,9 @@ struct TilesDashboardView: View {
         .onAppear {
             presentRecapIfDue()
             inputFocused = true   // 5.32 : prêt à saisir dès l'ouverture
+            syncDayFlags()
         }
+        .onChange(of: store.activeChapter?.id) { _, _ in syncDayFlags() }   // 5.40
         .onReceive(NotificationCenter.default.publisher(for: .dashboardSave)) { _ in save() }
         .onReceive(NotificationCenter.default.publisher(for: .dashboardFocusInput)) { _ in inputFocused = true }
     }
@@ -240,6 +259,9 @@ struct TilesDashboardView: View {
             // 5.26 — raccourci Pomodoro : lance un bloc sur le chapitre actif (clic droit : durée, arrêt)
             PomodoroQuickControl(store: store)
             // 5.36 — raccourcis vers les modes Sprint et Sanctuaire (demande de Clem)
+            headerButton(systemImage: "note.text", help: "Notes du chapitre : plan, idées, blocages, prochaine étape") {
+                NotificationCenter.default.post(name: .showChapterNotes, object: nil)   // 5.40
+            }
             headerButton(systemImage: "bolt.fill", help: "Sprint d'écriture (⇧⌘T)") {
                 NotificationCenter.default.post(name: .showWritingSprint, object: nil)
             }
@@ -510,6 +532,36 @@ struct TilesDashboardView: View {
             guard let d = item.chapter.deadline.flatMap(DataStore.parseDate) else { return false }
             return Calendar.current.startOfDay(for: d) >= today
         }
+        // 5.40 — les échéances dépassées ne disparaissent plus de la tuile
+        let overdue = store.chaptersWithDeadlines.filter { item in
+            guard let d = item.chapter.deadline.flatMap(DataStore.parseDate) else { return false }
+            return Calendar.current.startOfDay(for: d) < today
+        }
+        return Button {
+            NotificationCenter.default.post(name: .navigateToDeadlines, object: nil)
+        } label: { deadlineTileContent(next: next, overdue: overdue) }
+        .buttonStyle(.plain)
+        .help("Ouvrir la page Échéances")
+        .contextMenu {
+            if let first = overdue.first {
+                Button("Reporter « \(first.chapter.shortLabel) » d'une semaine") { postpone(first, days: 7) }
+                Button("Reporter « \(first.chapter.shortLabel) » d'un mois") { postpone(first, days: 30) }
+            }
+        }
+    }
+
+    /// 5.40 — même report que sur la page Échéances : nouvelle date à compter d'aujourd'hui.
+    private func postpone(_ item: (project: Project, chapter: Chapter), days: Int) {
+        guard let p = store.data.projects.firstIndex(where: { $0.id == item.project.id }),
+              let c = store.data.projects[p].chapters.firstIndex(where: { $0.id == item.chapter.id }),
+              let target = Calendar.current.date(byAdding: .day, value: days, to: Date()) else { return }
+        store.data.projects[p].chapters[c].deadline = DataStore.dateString(from: target)
+        store.save()
+    }
+
+    private func deadlineTileContent(next: (project: Project, chapter: Chapter)?,
+                                     overdue: [(project: Project, chapter: Chapter)]) -> some View {
+        let overdueNote = overdue.isEmpty ? "" : " · \(overdue.count) dépassée\(overdue.count > 1 ? "s" : "")"
         return tile {
             VStack(alignment: .leading, spacing: 8) {
                 if let next, let info = deadlineInfo(next.chapter.deadline) {
@@ -521,7 +573,22 @@ struct TilesDashboardView: View {
                         .font(.system(size: 30, weight: .heavy))
                         .tracking(-0.3)
                         .foregroundColor(TilesTheme.ink)
-                    Text(deadlineCaption(for: next.chapter, in: next.project))
+                    Text(deadlineCaption(for: next.chapter, in: next.project) + overdueNote)
+                        .font(.system(size: 13))
+                        .foregroundColor(TilesTheme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let first = overdue.first {
+                    Text("Échéance · \(first.chapter.shortLabel)")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(TilesTheme.red)
+                        .lineLimit(1)
+                    Text("Dépassée")
+                        .font(.system(size: 30, weight: .heavy))
+                        .tracking(-0.3)
+                        .foregroundColor(TilesTheme.ink)
+                    Text(overdue.count > 1
+                         ? "\(overdue.count) échéances dépassées · clic droit pour reporter"
+                         : "Clic droit pour reporter d'une semaine ou d'un mois")
                         .font(.system(size: 13))
                         .foregroundColor(TilesTheme.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -549,6 +616,32 @@ struct TilesDashboardView: View {
     }
 
     private var defenseTile: some View {
+        Button { showDefensePicker = true } label: { defenseTileContent }
+            .buttonStyle(.plain)
+            .help("Régler la date de soutenance")
+            // 5.40 — la date se règle ici, sans passer par l'affichage Classique
+            .popover(isPresented: $showDefensePicker, arrowEdge: .bottom) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Date de soutenance visée")
+                        .font(.system(size: 13, weight: .semibold))
+                    DatePicker("", selection: Binding(
+                        get: { store.targetDefenseDate ?? Calendar.current.date(byAdding: .month, value: 12, to: Date()) ?? Date() },
+                        set: { store.targetDefenseDate = $0 }
+                    ), in: Date()..., displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                        .labelsHidden()
+                    if store.targetDefenseDate != nil {
+                        Button("Retirer la date") {
+                            store.targetDefenseDate = nil
+                            showDefensePicker = false
+                        }
+                    }
+                }
+                .padding(14)
+            }
+    }
+
+    private var defenseTileContent: some View {
         tile(background: TilesTheme.ink) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Soutenance")
@@ -570,7 +663,7 @@ struct TilesDashboardView: View {
                         .font(.system(size: 30, weight: .heavy))
                         .tracking(-0.3)
                         .foregroundColor(TilesTheme.bg)
-                    Text("La date se règle dans le tableau de bord complet.")
+                    Text("Clique pour choisir la date.")
                         .font(.system(size: 13))
                         .foregroundColor(TilesTheme.bg.opacity(0.8))
                 }
@@ -675,9 +768,12 @@ struct TilesDashboardView: View {
                     .fixedSize()
                     .help("Date de la saisie : choisir un jour passé pour rattraper un oubli")
                     .onChange(of: pastEntryDate) { _, _ in
-                        markImport = false
-                        inputText = entryIsToday ? "" : (chapter?.entryForDate(entryDateStr).map { "\($0.totalCount)" } ?? "")
+                        syncDayFlags()
+                        inputText = entryIsToday ? "" : (dayEntry.map { "\(store.inputFromChars($0.totalCount))" } ?? "")
                     }
+                // 5.40 — journée d'archives, de séminaire ou de repos (série préservée, quota à 0)
+                DayOffMenuButton(store: store, date: entryDateStr)
+                    .fixedSize()
                 TextField(entryPlaceholder, text: $inputText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 17, weight: .semibold).monospacedDigit())
@@ -690,13 +786,14 @@ struct TilesDashboardView: View {
                     .background(Capsule().fill(TilesTheme.bg))
                     .accessibilityLabel("Total du chapitre")
                 if let delta = typedDelta {
-                    Text((delta < 0 ? "−" : "+") + DataStore.formatNumber(abs(delta)))
+                    Text((delta < 0 ? "−" : "+") + num(abs(delta)))
                         .font(.system(size: 14, weight: .semibold).monospacedDigit())
                         .foregroundColor(TilesTheme.blue)
                         .fixedSize()
-                    if delta > 0 { importToggle }
+                    if delta > 0 || markImport { importToggle }
+                    if delta < 0 { correctionToggle }
                 }
-                if savedFlash {
+                if savedFlash && lastSaveUndoable {
                     // 5.32 — revenir en arrière tout de suite après une saisie
                     Button {
                         store.undo()
@@ -762,6 +859,28 @@ struct TilesDashboardView: View {
         .accessibilityAddTraits(markImport ? .isSelected : [])
     }
 
+    /// 5.40 — case « Correction » quand le total baisse (texte retiré en relisant) : le jour compte pour la série.
+    private var correctionToggle: some View {
+        Button { markCorrection.toggle() } label: {
+            HStack(spacing: 5) {
+                Image(systemName: markCorrection ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 13))
+                Text("Correction")
+                    .font(.system(size: 13, weight: .medium))
+            }
+            .foregroundColor(markCorrection ? TilesTheme.ink : TilesTheme.muted)
+            .padding(.horizontal, 12)
+            .frame(height: 40)
+            .overlay(Capsule().stroke(TilesTheme.line, lineWidth: 1))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.pressable)
+        .help("Cocher si le total baisse parce que tu as retiré du texte en relisant : le jour compte pour la série")
+        .accessibilityLabel("Marquer cette journée comme une correction")
+        .accessibilityAddTraits(markCorrection ? .isSelected : [])
+    }
+
     private var entryPlaceholder: String {
         guard let reference = referenceTotal else { return "Total du chapitre" }
         return entryIsToday ? "Total du chapitre (actuel : \(num(reference)))"
@@ -769,19 +888,23 @@ struct TilesDashboardView: View {
     }
 
     private var typedDelta: Int? {
-        guard let typed = inputInt, let reference = referenceTotal else { return nil }
+        guard let typed = typedChars, let reference = referenceTotal else { return nil }
         return typed - reference
     }
 
     private func save() {
-        guard let count = inputInt, let project, let chapter else { return }
+        guard let count = typedChars, let project, let chapter else { return }
+        let previousValue = dayEntry?.totalCount ?? 0
+        let isCorrection = markCorrection && (typedDelta ?? 0) < 0
         withAppAnimation(Motion.progress) {
-            store.setTotalForDate(count, for: chapter.id, in: project.id, date: entryDateStr)
+            store.setTotalForDate(count, for: chapter.id, in: project.id, date: entryDateStr, isCorrection: isCorrection)
         }
-        if markImport { store.setEntryImport(true, chapterId: chapter.id, date: entryDateStr) }   // 5.35
-        markImport = false
+        // 5.40 — la case enregistre son état réel (une journée cochée « import » par erreur se décoche ici)
+        store.setEntryImport(markImport, chapterId: chapter.id, date: entryDateStr)
+        lastSaveUndoable = count != previousValue
         inputText = ""
         pastEntryDate = nil   // 5.39 — après un rattrapage, la saisie revient sur aujourd'hui
+        syncDayFlags()
         AchievementCatalog.announceNew(store: store, sessions: pomodoroController.data.sessions)   // 5.30
         withAppAnimation(Motion.quick) { savedFlash = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) {

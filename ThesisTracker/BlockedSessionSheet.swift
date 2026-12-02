@@ -94,6 +94,13 @@ struct BlockedSessionSheet: View {
                 action: { dismiss(); onSwitchChapter() }
             )
             option(
+                icon: "note.text",
+                color: Color.semViolet,
+                title: "Relire mes notes",
+                subtitle: "Plan, idées, blocages et prochaine étape du chapitre : repars de ce que tu avais prévu.",
+                action: { dismiss(); onShowChapterNotes() }   // 5.40 — branché (le paramètre n'était jamais appelé)
+            )
+            option(
                 icon: "cup.and.saucer.fill",
                 color: Color.semAmber,
                 title: "Pause forcée 15 min",

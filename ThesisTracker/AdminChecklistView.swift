@@ -122,6 +122,7 @@ struct AdminChecklistSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showAddSheet = false
     @State private var showCompleted = false
+    @State private var editingTask: AdminTask? = nil
 
     private var tasks: [AdminTask] {
         let base = showCompleted
@@ -143,6 +144,9 @@ struct AdminChecklistSheet: View {
         .sheetFrame(width: 580, height: 580)
         .sheet(isPresented: $showAddSheet) {
             AddAdminTaskSheet(store: store)
+        }
+        .sheet(item: $editingTask) { task in
+            EditAdminTaskSheet(store: store, task: task)
         }
     }
 
@@ -248,7 +252,18 @@ struct AdminChecklistSheet: View {
                         .lineLimit(2)
                 }
             }
+            .contentShape(Rectangle())
+            .onTapGesture { editingTask = task }
+            .help("Cliquer pour modifier la tâche")
             Spacer()
+            Button { editingTask = task } label: {
+                Image(systemName: "pencil")
+                    .font(.system(size: AppLook.fs(11)))
+                    .foregroundColor(.labelMuted.opacity(0.5))
+            }
+            .buttonStyle(.pressable)
+            .help("Modifier la tâche")
+            .accessibilityLabel("Modifier la tâche")
             Button { store.deleteAdminTask(task.id) } label: {
                 Image(systemName: "trash")
                     .font(.system(size: AppLook.fs(11)))
@@ -259,6 +274,14 @@ struct AdminChecklistSheet: View {
             .accessibilityLabel("Supprimer la tâche")
         }
         .padding(.horizontal, 18).padding(.vertical, 10)
+        .contextMenu {
+            Button("Modifier…") { editingTask = task }
+            Button(task.isCompleted ? "Marquer comme non fait" : "Marquer comme fait") {
+                store.toggleAdminTask(task.id)
+            }
+            Divider()
+            Button("Supprimer", role: .destructive) { store.deleteAdminTask(task.id) }
+        }
     }
 }
 
@@ -343,5 +366,111 @@ private struct AddAdminTaskSheet: View {
         }
         .padding(20)
         .frame(width: 460)
+    }
+}
+
+// MARK: - Modification d'une tâche (même formulaire que l'ajout)
+
+private struct EditAdminTaskSheet: View {
+    @ObservedObject var store: DataStore
+    let task: AdminTask
+    @Environment(\.dismiss) private var dismiss
+    @State private var title: String
+    @State private var kind: AdminTask.Kind
+    @State private var hasDueDate: Bool
+    @State private var dueDate: Date
+    @State private var notes: String
+
+    init(store: DataStore, task: AdminTask) {
+        self.store = store
+        self.task = task
+        let parsedDue = task.dueDate.flatMap { DataStore.parseDate($0) }
+        _title = State(initialValue: task.title)
+        _kind = State(initialValue: task.kind)
+        _hasDueDate = State(initialValue: parsedDue != nil)
+        _dueDate = State(initialValue: parsedDue ?? Date().addingTimeInterval(60*60*24*14))
+        _notes = State(initialValue: task.notes ?? "")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Modifier la tâche administrative")
+                    .font(.system(size: 15, weight: .semibold))
+                Spacer()
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Type").font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.labelMuted)
+                Picker("", selection: $kind) {
+                    ForEach(AdminTask.Kind.allCases, id: \.self) { k in
+                        Label(k.label, systemImage: k.icon).tag(k)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Titre").font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.labelMuted)
+                TextField("ex. rendre le rapport d'avancement…", text: $title)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12))
+                    .padding(8)
+                    .background(Color.fieldBg)
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+            }
+            Toggle(isOn: $hasDueDate) {
+                Text("Échéance").font(.system(size: 12))
+            }
+            if hasDueDate {
+                DatePicker("", selection: $dueDate, displayedComponents: .date)
+                    .datePickerStyle(.field)
+                    .labelsHidden()
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Notes (optionnel)")
+                    .font(.system(size: AppLook.fs(11), weight: .medium))
+                    .foregroundColor(.labelMuted)
+                TextEditor(text: $notes)
+                    .font(.system(size: 12))
+                    .frame(minHeight: 60)
+                    .padding(6)
+                    .background(Color.fieldBg)
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+            }
+            HStack {
+                Button("Annuler") { dismiss() }
+                    .buttonStyle(.pressable)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                Spacer()
+                Button {
+                    save()
+                    dismiss()
+                } label: {
+                    Text("Enregistrer")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 14).padding(.vertical, 7)
+                        .background(Color.accent)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.pressable)
+                .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding(20)
+        .frame(width: 460)
+    }
+
+    private func save() {
+        // `updateAdminTask` prend des `String??` : `.some(nil)` efface l'échéance ou les notes,
+        // `nil` les laisserait inchangées.
+        let newDue: String? = hasDueDate ? DataStore.dateString(from: dueDate) : nil
+        let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let newNotes: String? = trimmedNotes.isEmpty ? nil : notes
+        store.updateAdminTask(task.id,
+                              title: title,
+                              kind: kind,
+                              dueDate: .some(newDue),
+                              notes: .some(newNotes))
     }
 }

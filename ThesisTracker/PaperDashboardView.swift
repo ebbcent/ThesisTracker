@@ -222,8 +222,8 @@ struct PaperDashboardView: View {
             }
 
             // Progression du jour
-            if store.data.dailyGoal > 0 {
-                let ratio = min(1.0, Double(store.dailyProgress) / Double(store.data.dailyGoal))
+            if store.dailyGoal(for: Date()) > 0 {
+                let ratio = min(1.0, Double(store.dailyProgress) / Double(store.dailyGoal(for: Date())))
                 let pct = Int(ratio * 100)
                 HStack(spacing: 8) {
                     Text("\(pct)% de l'objectif journalier")
@@ -340,7 +340,7 @@ struct PaperDashboardView: View {
                 paperProgressRow(
                     label: "Aujourd'hui",
                     value: store.dailyProgress,
-                    goal: store.data.dailyGoal,
+                    goal: store.dailyGoal(for: Date()),
                     color: .accent
                 )
                 paperProgressRow(
@@ -420,10 +420,11 @@ struct PaperDashboardView: View {
     }
 
     private func paperWeekCell(day: WeekDayData) -> some View {
-        let ratio: Double = store.data.dailyGoal > 0
-            ? min(1.0, Double(day.written) / Double(store.data.dailyGoal))
+        let dayGoal = store.dailyGoal(forDateString: day.dateStr)   // 5.40
+        let ratio: Double = dayGoal > 0
+            ? min(1.0, Double(day.written) / Double(dayGoal))
             : (day.written > 0 ? 1.0 : 0.0)
-        let reached = store.data.dailyGoal > 0 && day.written >= store.data.dailyGoal
+        let reached = dayGoal > 0 && day.written >= dayGoal
 
         return VStack(spacing: 4) {
             Text(day.letter)
@@ -586,7 +587,8 @@ struct PaperDashboardView: View {
         let totals = store.dailyTotals()
         return (0..<30).filter { offset -> Bool in
             guard let date = cal.date(byAdding: .day, value: -offset, to: Date()) else { return false }
-            return (totals[DataStore.dateString(from: date)] ?? 0) >= store.data.dailyGoal
+            let goal = store.dailyGoal(for: date)   // 5.40
+            return goal > 0 && (totals[DataStore.dateString(from: date)] ?? 0) >= goal
         }.count
     }
 

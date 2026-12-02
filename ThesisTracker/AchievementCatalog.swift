@@ -85,7 +85,7 @@ enum AchievementCatalog {
     // MARK: Accomplissements
 
     static func all(store: DataStore, sessions: [PomodoroSessionRecord]) -> [ProgressAchievement] {
-        let totals = store.dailyTotals()
+        let totals = store.writtenTotals()   // 5.40 : un import n'est pas une journée d'écriture
         let written = totals.filter { $0.value > 0 }
         var out: [ProgressAchievement] = []
 
@@ -230,20 +230,9 @@ enum AchievementCatalog {
     // MARK: Records
 
     /// Signes écrits par jour, sans les saisies cochées « import » (5.35 : plus de seuil automatique).
+    /// 5.40 — même calcul que `DataStore.writtenTotals` : une correction ne retire rien.
     static func writtenTotals(store: DataStore) -> [String: Int] {
-        var out: [String: Int] = [:]
-        for project in store.data.projects {
-            for chapter in project.chapters {
-                var previous = 0
-                for entry in chapter.entries.sorted(by: { $0.date < $1.date }) {
-                    let delta = entry.totalCount - previous
-                    previous = entry.totalCount
-                    if entry.isImport { continue }   // 5.35 : la case « import » décide, plus de seuil
-                    out[entry.date, default: 0] += delta
-                }
-            }
-        }
-        return out
+        store.writtenTotals()
     }
 
     static func records(store: DataStore) -> [WritingRecord] {

@@ -216,6 +216,7 @@ Les anciennes copies `[conflicted]` ne sont plus dans le projet. Le dossier du p
 - **5.37** — Grosses saisies passées cochées « import » d'office (une fois), échéances dépassées comptées pareil partout
 - **5.38** — Améliorations visuelles : tuile Rythme et bande des 30 jours sur l'accueil, chapitres allégés, un seul rouge, barre du haut sans doublon, Échéances, Minuteur, widgets, titres de fenêtre
 - **5.39** — Accueil Tuiles : saisie pour une date passée (sélecteur de date dans la barre de saisie)
+- **5.40** — Audit : chiffres d'écriture justes (corrections, imports, rapport directeur, projections), saisies harmonisées, notes du chapitre et tuiles cliquables en Tuiles, synchronisation entre les deux Mac, code mort retiré
 
 Publication : chaque fusion dans `main` publie une version dans Releases. Si l'exécution échoue sans démarrer (aucune étape, aucun journal), la relancer depuis Actions → l'exécution → *Re-run all jobs*, ou via *Run workflow* avec « publier » coché.
 
@@ -429,3 +430,29 @@ Non fait : refonte des pages Statistiques et Widgets sur le modèle des tuiles (
 - Demande de Clem : la saisie d'un total à une date antérieure avait disparu de l'accueil. Elle existait toujours dans l'affichage Classique (sélecteur de date du tableau de bord), dans la saisie rapide ⌃⌥N et dans le menu de la barre des menus (Aujourd'hui / Hier), mais l'accueil Tuiles, affichage par défaut depuis la 5.24, n'enregistrait que pour aujourd'hui.
 - `TilesDashboardView` : sélecteur de date (`CompactDatePicker`, jamais au-delà d'aujourd'hui) dans la barre de saisie. Aujourd'hui reste la valeur par défaut, recalculée à chaque saisie (pas de bascule silencieuse sur la veille si l'app reste ouverte passé minuit). Pour une date passée : le champ reprend le total déjà saisi ce jour-là, le delta se calcule sur le total précédent, la case « Import » s'applique à cette date, un avertissement signale qu'une saisie suivante plus basse comptera en baisse. Après l'enregistrement, la saisie revient sur aujourd'hui ; « Annuler » reste disponible.
 - Tests : `PastDateEntryTests` (incréments répartis quand on insère un total entre deux jours, aucun effet sur aujourd'hui).
+
+
+## 2026-12-02 — 5.40 : corrections de l'audit (15 points + 7 ajoutés par Clem : « lance tout »)
+Chiffres et série
+- Rapport au directeur : « Écrit cette période » additionnait les totaux cumulés (80 000 + 81 000 + 82 500 → « +243 500 ») ; il somme maintenant les signes ajoutés chaque jour, imports exclus, et ne compte comme actifs que les jours avec un ajout.
+- Une correction (baisse en relisant) ne retire plus rien aux chiffres d'écriture (`writtenIncrements`, `AchievementCatalog.writtenTotals` → même calcul que `writtenTotals`) : défi de la semaine, rythme de la date de fin, records et récap du mois suivent la règle de la 5.8.
+- Les imports ne comptent plus dans le record du jour, la moyenne 7 jours (saisie rapide, barre des menus), la vitesse glissante, les stats 30 jours du rapport de thèse, l'accueil Classique (record, moyenne), les accomplissements (« objectifs tenus »), le défi du mois et le bilan mensuel. Les « jours d'écriture » du défi du mois ne comptent plus une saisie sans ajout. La série n'est pas modifiée.
+- Une seule date de fin de thèse : `thesisRemainingChars` = `thesisRemaining` (projets archivés exclus) et `thesisProjectedDays` part de `thesisEndDate` (carte Projection, rapport de thèse). La fin estimée d'un chapitre ignore les imports. `velocity14Days` reste un indicateur de vitesse.
+- Objectif du jour par date (`dailyGoal(for:)`) : objectif du jour de semaine, 0 pour un jour de repos, d'archives ou non prévu au calendrier. Utilisé par le Calendrier, l'Écriture immersive, l'instantané du jour et l'accueil Papier.
+- Carte de chaleur : « Total 1 an », jours actifs, moyenne, meilleur jour et export PNG portent sur les 365 jours affichés (`HeatmapView.totalsInWindow`).
+- Chaîne de la tuile Série : mêmes jours que la série (un jour « Correction » n'est plus « manqué »).
+Saisie
+- Accueil Tuiles : case « Correction » quand le total baisse ; bouton Archives / Séminaire / Repos (`DayOffMenuButton`) à côté de la date ; la case « Import » reprend l'état du jour choisi et enregistre son état réel (une journée cochée par erreur se décoche) ; « Annuler » n'apparaît que si l'enregistrement a changé un total.
+- Saisie rapide ⌃⌥N et barre des menus : n'importe quel jour passé (Aujourd'hui / Hier / calendrier), point de départ = total du jour sinon dernier total d'avant (le champ ne part plus de 0), écart affiché, cases Import et Correction, chapitres et projets archivés masqués. Barre des menus : la date repart sur aujourd'hui à chaque ouverture (plus de date figée après minuit).
+- Mode mots : les champs reçoivent des mots et enregistrent des signes (×5) partout (`charsFromInput` / `inputFromChars`).
+Accès en Tuiles
+- Feuille « Notes du chapitre » (`ChapterNotesSheet.swift` : plan, idées, blocages, notes, prochaine étape) : bouton dans l'en-tête de l'accueil, menu Modes, palette ⌘K, option « Relire mes notes » du Mode panne (le paramètre n'était jamais appelé).
+- Tuile Soutenance : clic → calendrier pour régler ou retirer la date. Tuile Échéance : clic → page Échéances ; les échéances dépassées s'affichent (« Dépassée », « · N dépassées ») ; clic droit → reporter d'une semaine ou d'un mois. Tuile Créneau : lien vers les Réglages.
+- Mode Présentation (⌥⌘P) et les autres modes dans le menu Modes et la palette ⌘K.
+- Tâches administratives et fragments modifiables (clic, crayon ou menu contextuel) ; tags des fragments affichés.
+- Raccourcis personnalisables : une lettre déjà prise (⇧⌘ ou ⌃⌥) ou identique à l'autre est refusée avec un message ; le réglage « Mode focus » devient « Écriture immersive ».
+Deux Mac
+- Marque d'ajustement du défi de série dans le défi lui-même (`WeeklyChallenge.targetAdjusted`) : l'autre Mac ne l'abaisse plus une seconde fois. Objectif Pomodoro hebdomadaire partagé (`writingSchedule.weeklyPomodoroGoal`). Le dédoublonnage d'une même journée garde les marques Import et Correction de l'autre copie.
+Code mort retiré
+- Contrôle de conflit iCloud (`checkForConflict`, `resolveConflict`, bandeau) : jamais appelé, et dangereux (il aurait écrit une version entière sur les deux fichiers en contournant la fusion à trois voies). `OverlayCoordinator.swift`, `SpotlightIndexer.deleteAll`, `resetAllOnboardingTooltips`, `chaptersAwaitingReview`, `chaptersWithUnaddressedFeedback`, `archivedChapters(in:)`, `researchTotals14Days`, `isFocusModeEnabled` / `toggleFocusMode` / `menuBarTitle` / `menuBarIcon` du minuteur.
+Tests : `Audit540Tests`, `HeatmapWindowTests`, `FragmentEditTests`, `ShortcutConflictTests`.

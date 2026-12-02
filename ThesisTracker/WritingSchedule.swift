@@ -38,6 +38,7 @@ struct WritingSchedule: Codable, Equatable {
     var charsPerPage: Int? = nil            // équivalent en pages (nil = pas d'affichage)
     var weekdayGoals: [String: Int]? = nil  // objectifs par jour de semaine (clé = weekday)
     var deadlineBufferDays: Int? = nil      // marge de sécurité sur les échéances
+    var weeklyPomodoroGoal: Int? = nil      // 5.40 — objectif de sessions Pomodoro par semaine (partagé entre les deux Mac)
 
     init() {}
 
@@ -51,5 +52,6 @@ struct WritingSchedule: Codable, Equatable {
         charsPerPage       = try? c.decodeIfPresent(Int.self, forKey: .charsPerPage)
         weekdayGoals       = try? c.decodeIfPresent([String: Int].self, forKey: .weekdayGoals)
         deadlineBufferDays = try? c.decodeIfPresent(Int.self, forKey: .deadlineBufferDays)
+        weeklyPomodoroGoal = try? c.decodeIfPresent(Int.self, forKey: .weeklyPomodoroGoal)
     }
 }

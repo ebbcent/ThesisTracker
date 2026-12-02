@@ -1421,7 +1421,7 @@ struct DashboardView: View {
                     useWordCount: store.data.useWordCount,
                     initialText: inputText,
                     entryForHistory: activeChapter?.entryForDate(selectedDateStr),
-                    previousTotal: activeChapter?.previousTotal(before: selectedDateStr) ?? 0,
+                    previousTotal: store.inputFromChars(activeChapter?.previousTotal(before: selectedDateStr) ?? 0),
                     savedConfirmation: savedConfirmation,
                     focused: $inputFieldFocused,
                     isDictating: $isDictating,
@@ -2267,7 +2267,7 @@ struct DashboardView: View {
         guard let chapter = activeChapter,
               let project = activeProject else { return }
         inputText = "\(count)"
-        withAppAnimation { store.setTotalForDate(count, for: chapter.id, in: project.id, date: selectedDateStr, isCorrection: isCorrection) }
+        withAppAnimation { store.setTotalForDate(store.charsFromInput(count), for: chapter.id, in: project.id, date: selectedDateStr, isCorrection: isCorrection) }   // 5.40 : mots → signes
         withAppAnimation(.easeOut(duration: 0.15)) { savedConfirmation = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
             withAppAnimation(.easeOut(duration: 0.15)) { savedConfirmation = false }
@@ -2408,7 +2408,7 @@ struct DashboardView: View {
             return
         }
         let entry = chapter.entryForDate(selectedDateStr)
-        inputText        = entry.map { "\($0.totalCount)" } ?? ""
+        inputText        = entry.map { "\(store.inputFromChars($0.totalCount))" } ?? ""
         noteText         = entry?.note ?? ""
         chapterNotesText = chapter.notes ?? ""
         notesPlanText    = chapter.notesPlan ?? ""

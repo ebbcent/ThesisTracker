@@ -41,6 +41,61 @@ struct SettingsView: View {
     // #40 — Raccourcis configurables
     @AppStorage("shortcutFocusKey")  private var shortcutFocusKeySettings:  String = "i"
     @AppStorage("shortcutSprintKey") private var shortcutSprintKeySettings: String = "t"
+    @State private var shortcutRejections: [String: ShortcutRejection] = [:]
+
+    struct ShortcutRejection {
+        let message: String
+        let keptValue: String
+    }
+
+    // Lettres déjà prises par un raccourci ⇧⌘ fixe de l'app. Relevé des
+    // `.keyboardShortcut(…, modifiers: [.command, .shift])` du projet :
+    //   MainView.swift         : F (tableau de bord en mode focus), P (Professeur en note rapide),
+    //                            J (Aujourd'hui), D (Mode panne)
+    //   ThesisTrackerApp.swift : Z (Rétablir), E (Exporter les données…), H (Historique),
+    //                            B (Accomplissements)
+    // ⌥⇧⌘K (Sanctuaire) a un modificateur de plus et ne bloque pas ⇧⌘K.
+    // À tenir à jour quand un raccourci ⇧⌘ est ajouté.
+    static let reservedShiftCommandKeys: [String: String] = [
+        "f": "Tableau de bord en mode focus",
+        "p": "Professeur",
+        "j": "Aujourd'hui",
+        "d": "Mode panne",
+        "z": "Rétablir",
+        "e": "Exporter les données",
+        "h": "Historique",
+        "b": "Accomplissements",
+    ]
+
+    // Raccourcis globaux ⌃⌥ fixes (GlobalHotKeys.swift) : P (Pomodoro), N (saisie rapide).
+    static let reservedControlOptionKeys: [String: String] = [
+        "p": "Pomodoro",
+        "n": "Saisie rapide",
+    ]
+
+    /// Message d'erreur si la lettre ⇧⌘ `key` est déjà prise, sinon nil.
+    /// Un champ vide vaut sa lettre par défaut (comme dans `MainView`).
+    static func shiftCommandConflict(_ key: String, defaultKey: String,
+                                     otherKey: String, otherDefault: String,
+                                     otherLabel: String) -> String? {
+        let mine = (key.isEmpty ? defaultKey : key).lowercased()
+        let other = (otherKey.isEmpty ? otherDefault : otherKey).lowercased()
+        guard !mine.isEmpty else { return nil }
+        if let owner = reservedShiftCommandKeys[mine] {
+            return "⇧⌘\(mine.uppercased()) est déjà pris par « \(owner) »."
+        }
+        if mine == other {
+            return "⇧⌘\(mine.uppercased()) est déjà utilisé par « \(otherLabel) »."
+        }
+        return nil
+    }
+
+    /// Message d'erreur si la lettre ⌃⌥ `key` est déjà prise par un raccourci global, sinon nil.
+    static func controlOptionConflict(_ key: String) -> String? {
+        let mine = key.lowercased()
+        guard !mine.isEmpty, let owner = reservedControlOptionKeys[mine] else { return nil }
+        return "⌃⌥\(mine.uppercased()) est déjà pris par « \(owner) »."
+    }
 
     // #44 — Objectif sessions Pomodoro par semaine
     @AppStorage("weeklyPomodoroGoal") private var weeklyPomodoroGoalSettings: Int = 5
@@ -280,16 +335,26 @@ struct SettingsView: View {
                             VStack(spacing: 0) {
                                 shortcutRow(
                                     icon: "pencil.and.outline",
-                                    label: "Mode focus",
+                                    label: "Écriture immersive",
                                     keyBinding: $shortcutFocusKeySettings,
-                                    placeholder: "i"
+                                    placeholder: "i",
+                                    conflict: { key in
+                                        Self.shiftCommandConflict(key, defaultKey: "i",
+                                                                  otherKey: shortcutSprintKeySettings, otherDefault: "t",
+                                                                  otherLabel: "Sprint d'écriture")
+                                    }
                                 )
                                 Divider()
                                 shortcutRow(
                                     icon: "timer",
                                     label: "Sprint d'écriture",
                                     keyBinding: $shortcutSprintKeySettings,
-                                    placeholder: "t"
+                                    placeholder: "t",
+                                    conflict: { key in
+                                        Self.shiftCommandConflict(key, defaultKey: "t",
+                                                                  otherKey: shortcutFocusKeySettings, otherDefault: "i",
+                                                                  otherLabel: "Écriture immersive")
+                                    }
                                 )
                             }
                         }
@@ -616,7 +681,10 @@ struct SettingsView: View {
                                     }
                                     Spacer()
                                     HStack(spacing: 6) {
-                                        TextField("5", value: $weeklyPomodoroGoalSettings, format: .number)
+                                        TextField("5", value: Binding(
+                                            get: { weeklyPomodoroGoalSettings },
+                                            set: { store.setWeeklyPomodoroGoal($0) }   // 5.40 : partagé entre les deux Mac
+                                        ), format: .number)
                                             .textFieldStyle(.plain)
                                             .font(.system(size: 14, weight: .medium, design: .monospaced))
                                             .multilineTextAlignment(.trailing)
@@ -639,7 +707,8 @@ struct SettingsView: View {
                                     label: "Ouvrir mode focus (hotkey globale ⌃⌥)",
                                     keyBinding: $globalFocusKeySettings,
                                     placeholder: "f",
-                                    prefix: "⌃⌥"
+                                    prefix: "⌃⌥",
+                                    conflict: { key in Self.controlOptionConflict(key) }
                                 )
 
                                 Divider().padding(.leading, 48)
@@ -1141,37 +1210,68 @@ struct SettingsView: View {
     }
 
     // #40 — Ligne de raccourci configurable
-    private func shortcutRow(icon: String, label: String, keyBinding: Binding<String>, placeholder: String, prefix: String = "⌘⇧") -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 13))
-                .foregroundColor(.accent)
-                .frame(width: 20)
-            Text(label)
-                .font(.system(size: 13))
-                .foregroundColor(.primary)
-            Spacer()
-            HStack(spacing: 3) {
-                Text(prefix)
-                    .font(.system(size: AppLook.fs(11), weight: .medium))
-                    .foregroundColor(.labelMuted)
-                TextField(placeholder, text: keyBinding)
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
-                    .frame(width: 28)
-                    .textFieldStyle(.plain)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 6).padding(.vertical, 4)
-                    .background(Color.fieldBg)
-                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
-                    .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10)).stroke(Color.cardBorder, lineWidth: 1))
-                    .onChange(of: keyBinding.wrappedValue) { _, new in
-                        // Garder seulement 1 caractère minuscule
-                        let filtered = String(new.lowercased().filter { $0.isLetter || $0.isNumber }.prefix(1))
-                        if filtered != new { keyBinding.wrappedValue = filtered }
-                    }
+    private func shortcutRow(icon: String, label: String, keyBinding: Binding<String>, placeholder: String, prefix: String = "⌘⇧",
+                             conflict: ((String) -> String?)? = nil) -> some View {
+        // Message affiché : la lettre qui vient d'être refusée, sinon un conflit déjà enregistré.
+        let rejection = shortcutRejections[label]
+        let message: String? = rejection?.message ?? conflict?(keyBinding.wrappedValue)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .font(.system(size: 13))
+                    .foregroundColor(.accent)
+                    .frame(width: 20)
+                Text(label)
+                    .font(.system(size: 13))
+                    .foregroundColor(.primary)
+                Spacer()
+                HStack(spacing: 3) {
+                    Text(prefix)
+                        .font(.system(size: AppLook.fs(11), weight: .medium))
+                        .foregroundColor(.labelMuted)
+                    TextField(placeholder, text: keyBinding)
+                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                        .frame(width: 28)
+                        .textFieldStyle(.plain)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 6).padding(.vertical, 4)
+                        .background(Color.fieldBg)
+                        .clipShape(RoundedRectangle(cornerRadius: AppLook.r(6, 10)))
+                        .overlay(RoundedRectangle(cornerRadius: AppLook.r(6, 10)).stroke(Color.cardBorder, lineWidth: 1))
+                        .onChange(of: keyBinding.wrappedValue) { old, new in
+                            // Garder seulement 1 caractère minuscule
+                            let clean: (String) -> String = { raw in
+                                String(raw.lowercased().filter { $0.isLetter || $0.isNumber }.prefix(1))
+                            }
+                            let filtered = clean(new)
+                            // Lettre déjà prise : refusée, on revient à la précédente (ou à vide).
+                            if let conflict, let refusal = conflict(filtered) {
+                                let previous = clean(old)
+                                let fallback = conflict(previous) == nil ? previous : ""
+                                shortcutRejections[label] = ShortcutRejection(message: refusal, keptValue: fallback)
+                                if fallback != new { keyBinding.wrappedValue = fallback }
+                                return
+                            }
+                            if filtered != new { keyBinding.wrappedValue = filtered; return }
+                            if let kept = shortcutRejections[label]?.keptValue, kept == new { return }
+                            shortcutRejections[label] = nil
+                        }
+                }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            if let message {
+                HStack(spacing: 5) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: AppLook.fs(10)))
+                    Text(message)
+                        .font(.system(size: AppLook.fs(11)))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundColor(Color.semRed)
+                .padding(.horizontal, 14).padding(.bottom, 10)
+                .accessibilityElement(children: .combine)
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
     }
 
     private func openSystemPrefs() {

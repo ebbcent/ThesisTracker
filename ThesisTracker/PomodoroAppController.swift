@@ -74,7 +74,6 @@ final class PomodoroAppController: ObservableObject {
     @Published var sessionWritingDelta: Int? = nil
 
     var onSaveWordCount: ((Int) -> Void)?
-    @Published var isFocusModeEnabled = false
     @Published var editingSessionDraft: PomodoroSessionRecord?
     @Published private(set) var statusMessage = "Chargement des données..."
     @Published private(set) var storageLocationDescription = "Préparation du stockage..."
@@ -300,24 +299,6 @@ final class PomodoroAppController: ObservableObject {
             selectedDay: selectedJournalDate
         )
         selectedDayTimeline = PomodoroStatisticsEngine.dailyTimeline(for: selectedJournalDate ?? .now, data: data)
-    }
-
-    // MARK: - Menu bar
-
-    var menuBarTitle: String {
-        if case .idle = timerSnapshot.phase {
-            return "Pomodoro"
-        }
-        return "\(timerSnapshot.phase.activeMode?.displayName ?? "Minuteur") \(formattedDuration(timerSnapshot.remainingTime))"
-    }
-
-    var menuBarIcon: String {
-        switch timerSnapshot.phase {
-        case .idle: "timer"
-        case .running(.focus): "brain.head.profile"
-        case .running: "cup.and.saucer"
-        case .paused: "pause.circle"
-        }
     }
 
     // MARK: - Initialization
@@ -562,10 +543,6 @@ final class PomodoroAppController: ObservableObject {
 
     func jumpStatisticsAnchorToToday() {
         statisticsAnchorDate = .now
-    }
-
-    func toggleFocusMode() {
-        isFocusModeEnabled.toggle()
     }
 
     // MARK: - Categories

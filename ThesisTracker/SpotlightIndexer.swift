@@ -81,11 +81,6 @@ final class SpotlightIndexer {
         }
     }
 
-    /// Remove all ThesisTracker items from Spotlight (e.g. on sign-out / reset).
-    func deleteAll() {
-        index.deleteSearchableItems(withDomainIdentifiers: [domainId]) { _ in }
-    }
-
     // MARK: - Item builders
 
     private func makeProjectItem(_ project: Project) -> CSSearchableItem {

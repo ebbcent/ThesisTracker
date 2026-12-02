@@ -21,10 +21,10 @@ final class QuickEntryPanelManager {
         }
 
         let hosting = NSHostingView(rootView: contentView)
-        hosting.frame = NSRect(x: 0, y: 0, width: 360, height: 320)
+        hosting.frame = NSRect(x: 0, y: 0, width: 360, height: 380)
 
         let p = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 360, height: 320),
+            contentRect: NSRect(x: 0, y: 0, width: 360, height: 380),
             styleMask: [.titled, .closable, .fullSizeContentView, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -65,14 +65,21 @@ struct QuickEntryView: View {
     @State private var savedConfirmation = false
     @State private var selectedProjectId: UUID? = nil
     @State private var selectedChapterId: UUID? = nil
-    @State private var targetIsYesterday: Bool = false
+    /// 5.40 — nil = aujourd'hui ; sinon un jour passé quelconque (comme l'accueil).
+    @State private var pastDate: Date? = nil
+    @State private var markImport = false
+    @State private var markCorrection = false
     @FocusState private var inputFocused: Bool
 
+    private static var yesterday: Date {
+        Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: Date()) ?? Date()
+    }
+    private var targetIsYesterday: Bool {
+        pastDate.map { Calendar.current.isDateInYesterday($0) } ?? false
+    }
+
     private var targetDate: String {
-        guard targetIsYesterday else { return DataStore.today }
-        let cal = Calendar(identifier: .gregorian)
-        let yesterday = cal.date(byAdding: .day, value: -1, to: Date()) ?? Date()
-        return DataStore.dateString(from: yesterday)
+        pastDate.map(DataStore.dateString(from:)) ?? DataStore.today
     }
 
     private var selectedProject: Project? {
@@ -92,14 +99,17 @@ struct QuickEntryView: View {
             .replacingOccurrences(of: "\u{00A0}", with: ""))
     }
 
+    /// 5.40 — total de référence : la saisie du jour choisi, sinon le dernier total d'avant
+    /// (le matin, le champ ne part plus de 0).
     private var currentTotal: Int {
-        selectedChapter?.entryForDate(targetDate)?.totalCount ?? 0
+        guard let chapter = selectedChapter else { return 0 }
+        return chapter.entryForDate(targetDate)?.totalCount ?? chapter.previousTotal(before: targetDate)
     }
 
     /// Différence entre l'input et le total actuel : combien sera ajouté/retiré au save.
     private var pendingDelta: Int? {
         guard let n = inputInt else { return nil }
-        let delta = n - currentTotal
+        let delta = store.charsFromInput(n) - currentTotal
         return delta == 0 ? nil : delta
     }
 
@@ -157,25 +167,31 @@ struct QuickEntryView: View {
 
                 Divider()
 
-                // Toggle Aujourd'hui / Hier — pour rattraper une saisie oubliée (⌘Y)
+                // Aujourd'hui / Hier / autre jour — pour rattraper une saisie oubliée (⌘Y : Hier)
                 HStack(spacing: 6) {
-                    quickEntryDateChip("Aujourd'hui", selected: !targetIsYesterday) {
-                        targetIsYesterday = false
+                    quickEntryDateChip("Aujourd'hui", selected: pastDate == nil) {
+                        pastDate = nil
                         refreshInput()
                     }
                     quickEntryDateChip("Hier", selected: targetIsYesterday) {
-                        targetIsYesterday = true
+                        pastDate = Self.yesterday
                         refreshInput()
                     }
+                    // 5.40 — n'importe quel jour passé, comme sur l'accueil
+                    CompactDatePicker(date: Binding(
+                        get: { pastDate ?? Date() },
+                        set: { pastDate = Calendar.current.isDateInToday($0) ? nil : $0; refreshInput() }
+                    ), maxDate: Date())
+                        .fixedSize()
                     Spacer()
-                    if targetIsYesterday {
+                    if pastDate != nil {
                         Label("Saisie passée", systemImage: "clock.arrow.circlepath")
                             .font(.system(size: AppLook.fs(10), weight: .medium))
                             .foregroundColor(.semOrange)
                     }
                     // Raccourci invisible ⌘Y → bascule la cible
                     Button("") {
-                        targetIsYesterday.toggle()
+                        pastDate = targetIsYesterday ? nil : Self.yesterday
                         refreshInput()
                     }
                     .keyboardShortcut("y", modifiers: [.command])
@@ -198,7 +214,7 @@ struct QuickEntryView: View {
                                 refreshInput()
                             }
                         )) {
-                            ForEach(store.data.projects) { project in
+                            ForEach(store.data.projects.filter { !$0.isArchived }) { project in
                                 Text(project.name).tag(Optional(project.id))
                             }
                         }
@@ -208,7 +224,7 @@ struct QuickEntryView: View {
                 }
 
                 Group {
-                    if let project = selectedProject, project.chapters.count > 1 {
+                    if let project = selectedProject, project.chapters.filter({ !$0.isArchived }).count > 1 {
                         HStack(spacing: 8) {
                             Image(systemName: "book.closed.fill")
                                 .font(.system(size: AppLook.fs(10)))
@@ -220,7 +236,7 @@ struct QuickEntryView: View {
                                     refreshInput()
                                 }
                             )) {
-                                ForEach(project.chapters) { chapter in
+                                ForEach(project.chapters.filter { !$0.isArchived }) { chapter in
                                     Text(chapter.name).tag(Optional(chapter.id))
                                 }
                             }
@@ -253,7 +269,7 @@ struct QuickEntryView: View {
                 // Champ de saisie principal
                 HStack(spacing: 10) {
                     TextField(
-                        "\(currentTotal)",
+                        "\(store.inputFromChars(currentTotal))",
                         text: $inputText
                     )
                     .textFieldStyle(.plain)
@@ -294,6 +310,18 @@ struct QuickEntryView: View {
                     .accessibilityHint("Appuyez pour enregistrer la nouvelle valeur du chapitre")
                 }
                 .padding(.vertical, 4)
+
+                // 5.40 — mêmes cases que l'accueil : import (ajout venu d'ailleurs), correction (baisse en relisant)
+                if markImport || (pendingDelta ?? 0) > 0 {
+                    Toggle("Import (texte déjà écrit ailleurs, ne compte pas comme écriture du jour)", isOn: $markImport)
+                        .toggleStyle(.checkbox)
+                        .font(.system(size: AppLook.fs(10)))
+                }
+                if (pendingDelta ?? 0) < 0 {
+                    Toggle("Correction (texte retiré en relisant : le jour compte pour la série)", isOn: $markCorrection)
+                        .toggleStyle(.checkbox)
+                        .font(.system(size: AppLook.fs(10)))
+                }
 
                 // Progress bar si objectif défini
                 if store.effectiveDailyGoal > 0 {
@@ -339,10 +367,13 @@ struct QuickEntryView: View {
     }
 
     private func saveEntry() {
-        guard let count = inputInt,
+        guard let typed = inputInt,
               let chapter = selectedChapter,
               let project = selectedProject else { return }
-        store.setTotalForDate(count, for: chapter.id, in: project.id, date: targetDate)
+        let count = store.charsFromInput(typed)   // 5.40 : mode mots → signes
+        let isCorrection = markCorrection && count < currentTotal
+        store.setTotalForDate(count, for: chapter.id, in: project.id, date: targetDate, isCorrection: isCorrection)
+        store.setEntryImport(markImport, chapterId: chapter.id, date: targetDate)
         // Sync active project/chapter
         store.data.activeProjectId = project.id
         if let idx = store.data.projects.firstIndex(where: { $0.id == project.id }) {
@@ -356,7 +387,10 @@ struct QuickEntryView: View {
     }
 
     private func refreshInput() {
-        inputText = selectedChapter?.entryForDate(targetDate).map { "\($0.totalCount)" } ?? ""
+        let entry = selectedChapter?.entryForDate(targetDate)
+        inputText = entry.map { "\(store.inputFromChars($0.totalCount))" } ?? ""
+        markImport = entry?.isImport ?? false
+        markCorrection = entry?.isCorrection ?? false
     }
 
     @ViewBuilder
