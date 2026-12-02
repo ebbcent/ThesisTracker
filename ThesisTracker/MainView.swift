@@ -402,7 +402,7 @@ struct MainView: View {
         .onReceive(NotificationCenter.default.publisher(for: .showExport))            { _ in showExport = true }
         .onReceive(NotificationCenter.default.publisher(for: .navigateToDashboard))   { _ in withAppAnimation(.easeInOut(duration: 0.2)) { selectedNav = .dashboard } }
         .onReceive(NotificationCenter.default.publisher(for: .navigateToTimer))   { _ in withoutAnimation { selectedNav = .timer } }
-        .onReceive(NotificationCenter.default.publisher(for: .navigateToDeadlines)) { _ in withoutAnimation { selectedNav = .deadlines } }   // 5.40
+
         .onReceive(NotificationCenter.default.publisher(for: .navigateToProfessor))   { _ in withAppAnimation(.easeInOut(duration: 0.2)) { selectedNav = .professor } }
         .onReceive(store.$showDailySummary) { show in
             // handled via overlay below
@@ -499,7 +499,6 @@ struct MainView: View {
             ExportView(store: store)
         }
         // #58 — Mode présentation (⌥⌘P)
-        .onReceive(NotificationCenter.default.publisher(for: .showPresentation)) { _ in showPresentation = true }   // 5.40
         .sheet(isPresented: $showPresentation) {
             PresentationModeView(store: store)
         }

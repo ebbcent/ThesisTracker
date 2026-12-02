@@ -12,6 +12,7 @@ struct BlockedSessionAndTodayHooks: ViewModifier {
     @Binding var showCooldown: Bool
     @Binding var selectedNav: NavItem
     @State private var showChapterNotes = false   // 5.40
+    @State private var showPresentationFromMenu = false   // 5.40 — menu Modes / palette (⌥⌘P reste dans MainView)
 
     func body(content: Content) -> some View {
         content
@@ -39,6 +40,15 @@ struct BlockedSessionAndTodayHooks: ViewModifier {
             }
             .onReceive(NotificationCenter.default.publisher(for: .showChapterNotes)) { _ in
                 showChapterNotes = true
+            }
+            .sheet(isPresented: $showPresentationFromMenu) {
+                PresentationModeView(store: store)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .showPresentation)) { _ in
+                showPresentationFromMenu = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .navigateToDeadlines)) { _ in
+                selectedNav = .deadlines   // 5.40 — tuile Échéance
             }
             .onReceive(NotificationCenter.default.publisher(for: .showTodayMode)) { _ in
                 withAppAnimation(.easeOut(duration: 0.15)) { showTodayMode = true }
