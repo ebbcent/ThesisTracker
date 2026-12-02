@@ -111,11 +111,8 @@ struct ProjectFormView: View {
                                     Image(systemName: "minus.circle").font(.system(size: AppLook.fs(11)))
                                     Text("Aucun").font(.system(size: AppLook.fs(11), weight: selectedType == nil ? .semibold : .regular))
                                 }
-                                .foregroundColor(selectedType == nil ? .white : .labelMuted)
-                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                .background(selectedType == nil ? Color.accent.opacity(0.85) : Color.glassFill)
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(selectedType == nil ? Color.accent : Color.glassBorder, lineWidth: 1))
+                                // 5.41 — style commun des pastilles (PageChrome)
+                                .filterChip(selected: selectedType == nil)
                             }
                             .buttonStyle(.pressable)
                             ForEach(ProjectType.allCases, id: \.self) { type in
@@ -127,11 +124,8 @@ struct ProjectFormView: View {
                                         Image(systemName: type.icon).font(.system(size: AppLook.fs(11)))
                                         Text(type.label).font(.system(size: AppLook.fs(11), weight: isSelected ? .semibold : .regular))
                                     }
-                                    .foregroundColor(isSelected ? .white : .labelMuted)
-                                    .padding(.horizontal, 12).padding(.vertical, 7)
-                                    .background(isSelected ? Color.accentWarm.opacity(0.85) : Color.glassFill)
-                                    .clipShape(Capsule())
-                                    .overlay(Capsule().stroke(isSelected ? Color.accentWarm : Color.glassBorder, lineWidth: 1))
+                                    // 5.41 — style commun des pastilles (PageChrome)
+                                    .filterChip(selected: isSelected)
                                 }
                                 .buttonStyle(.pressable)
                             }
@@ -174,10 +168,10 @@ struct ProjectFormView: View {
                                     VStack(spacing: 5) {
                                         Image(systemName: template.icon)
                                             .font(.system(size: 14))
-                                            .foregroundColor(isSelected ? .white : .labelMuted)
+                                            .foregroundColor(isSelected ? AppLook.onAccent : .labelMuted)   // 5.41
                                         Text(template.rawValue)
                                             .font(.system(size: AppLook.fs(10), weight: .medium))
-                                            .foregroundColor(isSelected ? .white : .secondary)
+                                            .foregroundColor(isSelected ? AppLook.onAccent : .secondary)   // 5.41
                                             .multilineTextAlignment(.center)
                                             .lineLimit(2)
                                             .fixedSize(horizontal: false, vertical: true)
@@ -243,7 +237,7 @@ struct ProjectFormView: View {
 
                     Button(isEditing ? "Enregistrer" : "Créer") { save() }
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)   // 5.41 — texte lisible sur l'accent
                         .padding(.horizontal, 22).padding(.vertical, 10)
                         .background(isValid ? Color.accent : Color.cardBorder)
                         .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
@@ -498,7 +492,7 @@ struct ChapterFormView: View {
                     Button(isEditing ? "Enregistrer" : "Créer") { save() }
                         .font(.system(size: 13, weight: .semibold))
                         .lineLimit(1)
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)   // 5.41 — texte lisible sur l'accent
                         .padding(.horizontal, 22).padding(.vertical, 10)
                         .background(isValid ? Color.accent : Color.cardBorder)
                         .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))

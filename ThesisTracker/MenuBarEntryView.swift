@@ -51,9 +51,9 @@ struct MenuBarEntryView: View {
                 if store.currentStreak > 0 {
                     HStack(spacing: 3) {
                         Image(systemName: "flame.fill")
-                            .font(.system(size: 10)).foregroundColor(Color.semOrange)
+                            .font(.system(size: AppLook.fs(10))).foregroundColor(Color.semOrange)
                         Text("\(store.currentStreak)j")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: AppLook.fs(11), weight: .semibold))
                             .foregroundColor(Color.semOrange)
                     }
                 }
@@ -71,14 +71,14 @@ struct MenuBarEntryView: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.labelMuted)
                     Text("Crée ton premier projet dans la fenêtre principale pour commencer à suivre ton écriture.")
-                        .font(.system(size: 10.5))
+                        .font(.system(size: AppLook.fs(10.5)))
                         .foregroundColor(.labelFaint)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 24)
                     Button("Ouvrir Writing Process") { openMainWindow() }
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.white)
+                        .font(.system(size: AppLook.fs(11), weight: .semibold))
+                        .foregroundColor(AppLook.onAccent)   // 5.41 — texte lisible sur l'accent
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -132,18 +132,21 @@ struct MenuBarEntryView: View {
                     // 5.40 — écart et cases, comme sur l'accueil
                     if let delta = pendingDelta {
                         Text((delta > 0 ? "+" : "−") + store.formatCountShort(abs(delta)) + (delta > 0 ? " à ajouter" : " à retirer"))
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: AppLook.fs(10), weight: .semibold))
                             .foregroundColor(delta > 0 ? .accentGreen : .accentWarm)
                     }
+                    // 5.41 — libellés courts (la ligne ne déborde plus), explication complète au survol
                     if markImport || (pendingDelta ?? 0) > 0 {
-                        Toggle("Import (ne compte pas comme écriture du jour)", isOn: $markImport)
+                        Toggle("Import", isOn: $markImport)
                             .toggleStyle(.checkbox)
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
+                            .help("Import : texte déjà écrit ailleurs, ne compte pas comme écriture du jour")
                     }
                     if (pendingDelta ?? 0) < 0 {
-                        Toggle("Correction (le jour compte pour la série)", isOn: $markCorrection)
+                        Toggle("Correction", isOn: $markCorrection)
                             .toggleStyle(.checkbox)
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
+                            .help("Correction : texte retiré en relisant, le jour compte pour la série")
                     }
 
                     // Progress aujourd'hui
@@ -167,15 +170,15 @@ struct MenuBarEntryView: View {
             // Footer
             HStack(spacing: 10) {
                 Button("Ouvrir l'app") { openMainWindow() }
-                    .font(.system(size: 11)).foregroundColor(.accent).buttonStyle(.pressable)
+                    .font(.system(size: AppLook.fs(11))).foregroundColor(.accent).buttonStyle(.pressable)
                 Button {
                     QuickEntryPanelManager.shared.show(store: store)
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "bolt.fill").font(.system(size: 10))
+                        Image(systemName: "bolt.fill").font(.system(size: AppLook.fs(10)))
                         Text("Saisie rapide")
                     }
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.accentWarm)
                 }
                 .buttonStyle(.pressable)
@@ -183,7 +186,7 @@ struct MenuBarEntryView: View {
                 Spacer()
                 if todayProgress > 0 {
                     Text("+\(store.formatCountShort(todayProgress)) aujourd'hui")
-                        .font(.system(size: 10)).foregroundColor(.labelMuted)
+                        .font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
@@ -212,7 +215,7 @@ struct MenuBarEntryView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text(menuDetail)
-                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .font(.system(size: AppLook.fs(11), weight: .medium).monospacedDigit())
                         .foregroundColor(.secondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -220,7 +223,7 @@ struct MenuBarEntryView: View {
                     Button(action: menuPrimaryAction) {
                         Label(menuPrimaryTitle, systemImage: menuPrimaryIcon)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(menuButtonLabelColor)   // 5.41 — onAccent sur l'accent
                             .frame(maxWidth: .infinity, minHeight: 28)
                             .background(Capsule().fill(menuPrimaryEnabled ? menuButtonTint : Color.labelMuted.opacity(0.35)))
                             .contentShape(Capsule())
@@ -253,7 +256,7 @@ struct MenuBarEntryView: View {
             // Intention du bloc en cours
             if snap.phase.activeMode == .focus, let intention = pomodoroController.activeIntention {
                 Label(intention, systemImage: "scope")
-                    .font(.system(size: 11))
+                    .font(.system(size: AppLook.fs(11)))
                     .foregroundColor(.secondary)
                     .lineLimit(2)
             }
@@ -269,7 +272,7 @@ struct MenuBarEntryView: View {
                             pomodoroController.saveSettings()
                         } label: {
                             Text("\(m) min")
-                                .font(.system(size: 10, weight: on ? .semibold : .medium).monospacedDigit())
+                                .font(.system(size: AppLook.fs(10), weight: on ? .semibold : .medium).monospacedDigit())
                                 .foregroundStyle(on ? Color.accent : Color.secondary)
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(Capsule().fill(on ? Color.accent.opacity(0.12) : Color.clear))
@@ -308,6 +311,15 @@ struct MenuBarEntryView: View {
     }
 
     private var menuButtonTint: Color { menuTint }
+
+    /// 5.41 — texte du bouton principal : lisible sur l'accent (onAccent), blanc sur les teintes de pause.
+    private var menuButtonLabelColor: Color {
+        guard menuPrimaryEnabled else { return .white }
+        switch pomodoroController.timerSnapshot.phase.activeMode ?? menuPendingBreak {
+        case .shortBreak?, .longBreak?: return .white
+        default:                        return AppLook.onAccent
+        }
+    }
 
     private var menuPrimaryEnabled: Bool {
         pomodoroController.timerSnapshot.phase != .idle || pomodoroController.canStartSession
@@ -369,7 +381,7 @@ struct MenuBarEntryView: View {
     private func menuCircleButton(_ icon: String, help: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: AppLook.fs(10), weight: .semibold))
                 .foregroundStyle(Color.primary.opacity(0.8))
                 .frame(width: 26, height: 26)
                 .background(Circle().fill(Color.glassFill))
@@ -417,7 +429,7 @@ struct MenuBarEntryView: View {
         } else if let chapter = activeChapter {
             HStack(spacing: 6) {
                 Image(systemName: "book.closed.fill")
-                    .font(.system(size: 11)).foregroundColor(.accentWarm)
+                    .font(.system(size: AppLook.fs(11))).foregroundColor(.accentWarm)
                 Text(chapter.name)
                     .font(.system(size: 12, weight: .medium)).foregroundColor(.primary)
                     .lineLimit(1)
@@ -431,45 +443,45 @@ struct MenuBarEntryView: View {
 
     // MARK: - Date toggle
 
+    // 5.41 — la ligne débordait (pastilles Aujourd'hui + Hier + sélecteur + « Entrée passée » > 272 pt) :
+    // seul le sélecteur compact reste (ses flèches ‹ › mènent à Hier), « Aujourd'hui » n'apparaît
+    // qu'après un retour dans le passé, et l'indication de saisie passée passe sous la ligne.
     private var dateToggle: some View {
-        HStack(spacing: 6) {
-            dateChip("Aujourd'hui", isSelected: isToday) {
-                pastDate = nil
-                refreshInput()
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                // 5.40 — n'importe quel jour passé, comme sur l'accueil
+                CompactDatePicker(date: Binding(
+                    get: { pastDate ?? Date() },
+                    set: { pastDate = Calendar.current.isDateInToday($0) ? nil : $0; refreshInput() }
+                ), maxDate: Date(), compact: true)
+                    .fixedSize()
+                Spacer(minLength: 0)
+                if !isToday {
+                    backToTodayButton
+                }
             }
-            dateChip("Hier", isSelected: isYesterday) {
-                let cal = Calendar(identifier: .gregorian)
-                pastDate = cal.date(byAdding: .day, value: -1, to: Date())
-                refreshInput()
-            }
-            // 5.40 — n'importe quel jour passé, comme sur l'accueil
-            CompactDatePicker(date: Binding(
-                get: { pastDate ?? Date() },
-                set: { pastDate = Calendar.current.isDateInToday($0) ? nil : $0; refreshInput() }
-            ), maxDate: Date())
-                .fixedSize()
-            Spacer()
             if !isToday {
-                Label("Entrée passée", systemImage: "clock.arrow.circlepath")
-                    .font(.system(size: 10))
+                Label("Saisie passée", systemImage: "clock.arrow.circlepath")
+                    .font(.system(size: AppLook.fs(10)))
                     .foregroundColor(.semOrange)
             }
         }
     }
 
-    private func dateChip(_ label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.system(size: 11, weight: isSelected ? .semibold : .regular))
-                .foregroundColor(isSelected ? .white : .labelMuted)
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(isSelected ? Color.accent.opacity(0.85) : Color.glassFill)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(isSelected ? Color.accent : Color.glassBorder, lineWidth: 1))
+    /// 5.41 — retour discret à aujourd'hui, visible seulement quand une date passée est choisie.
+    private var backToTodayButton: some View {
+        Button {
+            pastDate = nil
+            refreshInput()
+        } label: {
+            Label("Aujourd'hui", systemImage: "arrow.uturn.forward")
+                .font(.system(size: AppLook.fs(10), weight: .medium))
+                .foregroundColor(.accent)
+                .lineLimit(1)
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("Cible : \(label)")
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .help("Revenir à aujourd'hui")
+        .accessibilityLabel("Cible : revenir à aujourd'hui")
     }
 
     // MARK: - Sparkline 7 jours
@@ -483,11 +495,11 @@ struct MenuBarEntryView: View {
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text("7 derniers jours")
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.system(size: AppLook.fs(10), weight: .medium))
                     .foregroundColor(.labelMuted)
                 Spacer()
                 Text("Moy. \(store.formatCountShort(avg))/j")
-                    .font(.system(size: 10))
+                    .font(.system(size: AppLook.fs(10)))
                     .foregroundColor(.labelFaint)
             }
             HStack(alignment: .bottom, spacing: 3) {
@@ -512,7 +524,7 @@ struct MenuBarEntryView: View {
                 HStack(spacing: 3) {
                     Circle().fill(Color.accentGreen).frame(width: 5, height: 5)
                     Text("Meilleur jour : \(store.formatCountShort(bestValue))")
-                        .font(.system(size: 10))
+                        .font(.system(size: AppLook.fs(10)))
                         .foregroundColor(.labelFaint)
                 }
             }
@@ -546,7 +558,7 @@ struct MenuBarEntryView: View {
             }
             .frame(height: 5)
             Text("\(Int(ratio * 100))% de l'objectif journalier")
-                .font(.system(size: 10)).foregroundColor(.labelMuted)
+                .font(.system(size: AppLook.fs(10))).foregroundColor(.labelMuted)
         }
     }
 

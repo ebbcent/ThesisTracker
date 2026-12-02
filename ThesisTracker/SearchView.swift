@@ -307,13 +307,8 @@ struct SearchView: View {
                                 Text(order.rawValue)
                                     .font(.system(size: AppLook.fs(11), weight: sortOrder == order ? .semibold : .regular))
                                     .lineLimit(1)
-                                    .foregroundColor(sortOrder == order ? .white : .labelMuted)
-                                    .padding(.horizontal, 10).padding(.vertical, 5)
-                                    .background(sortOrder == order ? Color.accent.opacity(0.85) : Color.glassFill)
-                                    .clipShape(Capsule())
-                                    .overlay(Capsule().stroke(
-                                        sortOrder == order ? Color.accent : Color.glassBorder, lineWidth: 1))
-                                    .contentShape(Capsule())
+                                    // 5.41 — style commun des pastilles (PageChrome)
+                                    .filterChip(selected: sortOrder == order)
                             }
                             .buttonStyle(.pressable)
                         }
@@ -332,12 +327,8 @@ struct SearchView: View {
                     .font(.system(size: AppLook.fs(11), weight: sel ? .semibold : .regular))
                     .lineLimit(1)
             }
-            .foregroundColor(sel ? .white : .labelMuted)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(sel ? Color.accent.opacity(0.85) : Color.glassFill)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(sel ? Color.accent : Color.glassBorder, lineWidth: 1))
-            .contentShape(Capsule())
+            // 5.41 — style commun des pastilles (PageChrome)
+            .filterChip(selected: sel)
         }
         .buttonStyle(.pressable)
     }

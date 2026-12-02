@@ -34,7 +34,7 @@ struct EmptyStateView: View {
                 Button(action: action) {
                     Text(actionLabel)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)   // 5.41 — texte lisible sur l'accent
                         .padding(.horizontal, 16).padding(.vertical, 7)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -85,13 +85,8 @@ struct FilterChipButton: View {
                 Text(label)
                     .font(.system(size: AppLook.fs(11), weight: isSelected ? .semibold : .regular))
             }
-            .foregroundColor(isSelected ? .white : .labelMuted)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(isSelected ? Color.accent.opacity(0.85) : Color.glassFill)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule().stroke(isSelected ? Color.accent : Color.glassBorder, lineWidth: 1)
-            )
+            // 5.41 — repose sur le style commun des pastilles (PageChrome)
+            .filterChip(selected: isSelected)
         }
         .buttonStyle(.pressable)
         .appAnimation(.easeInOut(duration: 0.15), value: isSelected)

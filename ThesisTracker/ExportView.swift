@@ -143,7 +143,7 @@ struct ExportView: View {
 
                 // Format
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("FORMAT", systemImage: "").font(.system(size: 10, weight: .bold))
+                    Label("FORMAT", systemImage: "").font(.system(size: AppLook.fs(10), weight: .bold))
                         .foregroundColor(.labelMuted).kerning(1.2)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
@@ -155,7 +155,7 @@ struct ExportView: View {
                                             .font(.system(size: 12, weight: format == f ? .semibold : .regular))
                                             .lineLimit(1)
                                     }
-                                    .foregroundColor(format == f ? .white : .labelMuted)
+                                    .foregroundColor(format == f ? AppLook.onAccent : .labelMuted)   // 5.41 — texte lisible sur l'accent
                                     .padding(.horizontal, 14).padding(.vertical, 9)
                                     .background(format == f ? Color.accent : Color.cardBg)
                                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -173,7 +173,7 @@ struct ExportView: View {
                 // Périmètre
                 VStack(alignment: .leading, spacing: 8) {
                     Text("PÉRIMÈTRE")
-                        .font(.system(size: 10, weight: .bold)).foregroundColor(.labelMuted).kerning(1.2)
+                        .font(.system(size: AppLook.fs(10), weight: .bold)).foregroundColor(.labelMuted).kerning(1.2)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
                             scopeChip(id: nil, name: "Tous les projets", icon: "globe")
@@ -248,7 +248,7 @@ struct ExportView: View {
                                 .font(.system(size: 13, weight: .semibold))
                                 .lineLimit(1)
                         }
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)   // 5.41
                         .padding(.horizontal, 24).padding(.vertical, 10)
                         .background(isExporting ? Color.accent.opacity(0.5) : Color.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -270,17 +270,13 @@ struct ExportView: View {
         let isSelected = selectedProjectId == id
         return Button { selectedProjectId = id } label: {
             HStack(spacing: 5) {
-                Image(systemName: icon).font(.system(size: 10))
+                Image(systemName: icon).font(.system(size: AppLook.fs(10)))
                 Text(name)
                     .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
                     .lineLimit(1)
             }
-            .foregroundColor(isSelected ? .white : .labelMuted)
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(isSelected ? Color.accent.opacity(0.85) : Color.glassFill)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(isSelected ? Color.accent : Color.glassBorder, lineWidth: 1))
-            .contentShape(Capsule())
+            // 5.41 — style commun des pastilles (PageChrome)
+            .filterChip(selected: isSelected)
         }
         .buttonStyle(.pressable)
     }

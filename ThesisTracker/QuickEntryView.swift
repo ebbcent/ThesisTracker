@@ -7,6 +7,8 @@ final class QuickEntryPanelManager {
     static let shared = QuickEntryPanelManager()
     private var panel: NSPanel?
     private var hostingView: NSView?
+    /// 5.41 — numéro du panneau courant : une ancienne vue encore en mémoire ne redimensionne pas le nouveau.
+    private var generation: Int = 0
 
     private init() {}
 
@@ -16,15 +18,29 @@ final class QuickEntryPanelManager {
             return
         }
 
-        let contentView = QuickEntryView(store: store) {
-            self.panel?.orderOut(nil)
-        }
+        generation += 1
+        let currentGeneration: Int = generation
+        let contentView = QuickEntryView(
+            store: store,
+            onDismiss: { [weak self] in
+                self?.panel?.orderOut(nil)
+            },
+            onContentHeightChange: { [weak self] (height: CGFloat) in
+                guard let self, self.generation == currentGeneration else { return }
+                self.fitPanel(toContentHeight: height)
+            }
+        )
 
+        // 5.41 — hauteur réglée sur le contenu (plus de 360×380 figé qui coupait le bas quand les
+        // cases Import et Correction s'affichent) ; la largeur de 360 pt est conservée.
         let hosting = NSHostingView(rootView: contentView)
-        hosting.frame = NSRect(x: 0, y: 0, width: 360, height: 380)
+        let fitting: NSSize = hosting.fittingSize
+        let initialHeight: CGFloat = fitting.height > 120 ? ceil(fitting.height) : 380
+        hosting.sizingOptions = []   // la taille du panneau est pilotée par fitPanel(toContentHeight:)
+        hosting.frame = NSRect(x: 0, y: 0, width: Self.panelWidth, height: initialHeight)
 
         let p = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 360, height: 380),
+            contentRect: NSRect(x: 0, y: 0, width: Self.panelWidth, height: initialHeight),
             styleMask: [.titled, .closable, .fullSizeContentView, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -53,6 +69,20 @@ final class QuickEntryPanelManager {
         self.hostingView = hosting
         p.makeKeyAndOrderFront(nil)
     }
+
+    /// 5.41 — largeur fixe du panneau de saisie rapide.
+    private static let panelWidth: CGFloat = 360
+
+    /// 5.41 — ajuste la hauteur du panneau au contenu en gardant son bord supérieur en place.
+    private func fitPanel(toContentHeight height: CGFloat) {
+        guard let p = panel, height > 1 else { return }
+        let target: CGFloat = ceil(height)
+        let current: CGFloat = p.contentRect(forFrameRect: p.frame).height
+        guard abs(current - target) > 0.5 else { return }
+        let top: CGFloat = p.frame.maxY
+        p.setContentSize(NSSize(width: Self.panelWidth, height: target))
+        p.setFrameOrigin(NSPoint(x: p.frame.minX, y: top - p.frame.height))
+    }
 }
 
 // MARK: - Quick Entry View
@@ -60,6 +90,8 @@ final class QuickEntryPanelManager {
 struct QuickEntryView: View {
     @ObservedObject var store: DataStore
     let onDismiss: () -> Void
+    /// 5.41 — signale la hauteur naturelle du contenu, pour que le panneau s'y ajuste.
+    var onContentHeightChange: ((CGFloat) -> Void)? = nil
 
     @State private var inputText: String = ""
     @State private var savedConfirmation = false
@@ -167,36 +199,35 @@ struct QuickEntryView: View {
 
                 Divider()
 
-                // Aujourd'hui / Hier / autre jour — pour rattraper une saisie oubliée (⌘Y : Hier)
-                HStack(spacing: 6) {
-                    quickEntryDateChip("Aujourd'hui", selected: pastDate == nil) {
-                        pastDate = nil
-                        refreshInput()
+                // 5.41 — la ligne débordait (pastilles Aujourd'hui + Hier + sélecteur + « Saisie passée ») :
+                // seul le sélecteur compact reste (ses flèches ‹ › mènent à Hier, ⌘Y bascule toujours),
+                // « Aujourd'hui » n'apparaît qu'après un retour dans le passé, l'indication passe dessous.
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        // 5.40 — n'importe quel jour passé, comme sur l'accueil
+                        CompactDatePicker(date: Binding(
+                            get: { pastDate ?? Date() },
+                            set: { pastDate = Calendar.current.isDateInToday($0) ? nil : $0; refreshInput() }
+                        ), maxDate: Date(), compact: true)
+                            .fixedSize()
+                        Spacer(minLength: 0)
+                        if pastDate != nil {
+                            backToTodayButton
+                        }
+                        // Raccourci invisible ⌘Y → bascule la cible
+                        Button("") {
+                            pastDate = targetIsYesterday ? nil : Self.yesterday
+                            refreshInput()
+                        }
+                        .keyboardShortcut("y", modifiers: [.command])
+                        .opacity(0)
+                        .frame(width: 0, height: 0)
                     }
-                    quickEntryDateChip("Hier", selected: targetIsYesterday) {
-                        pastDate = Self.yesterday
-                        refreshInput()
-                    }
-                    // 5.40 — n'importe quel jour passé, comme sur l'accueil
-                    CompactDatePicker(date: Binding(
-                        get: { pastDate ?? Date() },
-                        set: { pastDate = Calendar.current.isDateInToday($0) ? nil : $0; refreshInput() }
-                    ), maxDate: Date())
-                        .fixedSize()
-                    Spacer()
                     if pastDate != nil {
                         Label("Saisie passée", systemImage: "clock.arrow.circlepath")
                             .font(.system(size: AppLook.fs(10), weight: .medium))
                             .foregroundColor(.semOrange)
                     }
-                    // Raccourci invisible ⌘Y → bascule la cible
-                    Button("") {
-                        pastDate = targetIsYesterday ? nil : Self.yesterday
-                        refreshInput()
-                    }
-                    .keyboardShortcut("y", modifiers: [.command])
-                    .opacity(0)
-                    .frame(width: 0, height: 0)
                 }
                 .help("⌘Y : bascule Aujourd'hui / Hier")
 
@@ -312,15 +343,18 @@ struct QuickEntryView: View {
                 .padding(.vertical, 4)
 
                 // 5.40 — mêmes cases que l'accueil : import (ajout venu d'ailleurs), correction (baisse en relisant)
+                // 5.41 — libellés courts, explication complète au survol
                 if markImport || (pendingDelta ?? 0) > 0 {
-                    Toggle("Import (texte déjà écrit ailleurs, ne compte pas comme écriture du jour)", isOn: $markImport)
+                    Toggle("Import", isOn: $markImport)
                         .toggleStyle(.checkbox)
                         .font(.system(size: AppLook.fs(10)))
+                        .help("Import : texte déjà écrit ailleurs, ne compte pas comme écriture du jour")
                 }
                 if (pendingDelta ?? 0) < 0 {
-                    Toggle("Correction (texte retiré en relisant : le jour compte pour la série)", isOn: $markCorrection)
+                    Toggle("Correction", isOn: $markCorrection)
                         .toggleStyle(.checkbox)
                         .font(.system(size: AppLook.fs(10)))
+                        .help("Correction : texte retiré en relisant, le jour compte pour la série")
                 }
 
                 // Progress bar si objectif défini
@@ -354,6 +388,10 @@ struct QuickEntryView: View {
                 .foregroundColor(.labelFaint)
             }
             .padding(18)
+            // 5.41 — hauteur naturelle du contenu (jamais tassée), mesurée et transmise au panneau ;
+            // le fond (FloatingSurface) remplit toujours toute la hauteur du panneau.
+            .fixedSize(horizontal: false, vertical: true)
+            .background(contentHeightReader)
         }
         .frame(width: 360)
         .onAppear {
@@ -393,19 +431,30 @@ struct QuickEntryView: View {
         markCorrection = entry?.isCorrection ?? false
     }
 
-    @ViewBuilder
-    private func quickEntryDateChip(_ label: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.system(size: AppLook.fs(10), weight: selected ? .semibold : .regular))
-                .foregroundColor(selected ? .white : .labelMuted)
-                .padding(.horizontal, 9).padding(.vertical, 4)
-                .background(selected ? Color.accent.opacity(0.85) : Color.glassFill)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(selected ? Color.accent : Color.glassBorder, lineWidth: 1))
+    /// 5.41 — retour discret à aujourd'hui, visible seulement quand une date passée est choisie.
+    private var backToTodayButton: some View {
+        Button {
+            pastDate = nil
+            refreshInput()
+        } label: {
+            Label("Aujourd'hui", systemImage: "arrow.uturn.forward")
+                .font(.system(size: AppLook.fs(10), weight: .medium))
+                .foregroundColor(.accent)
+                .lineLimit(1)
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("Cible : \(label)")
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
+        .help("Revenir à aujourd'hui")
+        .accessibilityLabel("Cible : revenir à aujourd'hui")
+    }
+
+    /// 5.41 — lit la hauteur du contenu et la signale au panneau (à l'apparition puis à chaque changement).
+    private var contentHeightReader: some View {
+        GeometryReader { (geo: GeometryProxy) in
+            Color.clear
+                .onAppear { onContentHeightChange?(geo.size.height) }
+                .onChange(of: geo.size.height) { _, newHeight in
+                    onContentHeightChange?(newHeight)
+                }
+        }
     }
 }
