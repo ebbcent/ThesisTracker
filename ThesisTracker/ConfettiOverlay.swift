@@ -59,6 +59,8 @@ struct ConfettiOverlay: View {
         }
         .ignoresSafeArea()
         .onAppear {
+            // 5.41 — « Réduire les animations » : aucune particule (la chute serait de toute façon un mouvement).
+            guard !Motion.reduce else { return }
             if particles.isEmpty { particles = Self.makeParticles() }
             animating = true
         }

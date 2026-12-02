@@ -355,7 +355,7 @@ private struct AddAdminTaskSheet: View {
                 } label: {
                     Text("Ajouter")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 14).padding(.vertical, 7)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -394,11 +394,8 @@ private struct EditAdminTaskSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Modifier la tâche administrative")
-                    .font(.system(size: 15, weight: .semibold))
-                Spacer()
-            }
+            // 5.41 — en-tête de feuille commun.
+            SheetHeader(title: "Modifier la tâche administrative", onClose: { dismiss() })
             VStack(alignment: .leading, spacing: 6) {
                 Text("Type").font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.labelMuted)
                 Picker("", selection: $kind) {
@@ -430,32 +427,23 @@ private struct EditAdminTaskSheet: View {
                 Text("Notes (optionnel)")
                     .font(.system(size: AppLook.fs(11), weight: .medium))
                     .foregroundColor(.labelMuted)
+                // 5.41 — fond système masqué : plus de rectangle blanc en mode sombre.
                 TextEditor(text: $notes)
                     .font(.system(size: 12))
+                    .scrollContentBackground(.hidden)
                     .frame(minHeight: 60)
                     .padding(6)
                     .background(Color.fieldBg)
                     .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
-            HStack {
-                Button("Annuler") { dismiss() }
-                    .buttonStyle(.pressable)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                Spacer()
-                Button {
-                    save()
-                    dismiss()
-                } label: {
-                    Text("Enregistrer")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 14).padding(.vertical, 7)
-                        .background(Color.accent)
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.pressable)
-                .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
+            // 5.41 — pied de feuille commun (Annuler, Enregistrer en accent).
+            SheetFooter(primaryTitle: "Enregistrer",
+                        primaryDisabled: title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                        onCancel: { dismiss() },
+                        onPrimary: {
+                            save()
+                            dismiss()
+                        })
         }
         .padding(20)
         .frame(width: 460)

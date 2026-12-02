@@ -21,26 +21,33 @@ struct WidgetLibraryView: View {
         }
     }
 
-    // Tous les widgets disponibles affichés en grille (réutilisables, ie. avec une vue publique).
-    private let widgets: [DashboardView.DashboardWidget] = [
-        // Vue d'ensemble écriture
-        .healthScore, .writingSpeed, .weekComparison,
-        .focusChapter, .researchTime,
-        // Heatmap & timeline
-        .chapterHeatmap, .timeline, .dailySession,
-        // Défis & objectifs
-        .weeklyChallenge, .monthlyChallenge,
-        .wellbeing, .upcomingDeadlines,
-        // Plan & administratif
-        .weeklyPlan, .adminChecklist,
-        .defenseDate, .painfulChapters,
-        // Qualité / relectures
-        .supervisorReview, .checkpoints, .defenseNotes,
-        // Réflexion
-        .journal, .fragments, .monthlyReport,
-        // Inspiration
-        .dailyQuote, .dailySnapshot
+    /// 5.41 — un groupe de widgets, affiché sous son propre titre de section.
+    struct WidgetGroup {
+        let title: String
+        let widgets: [DashboardView.DashboardWidget]
+    }
+
+    // Tous les widgets disponibles affichés en grille (réutilisables, ie. avec une vue publique),
+    // rangés par groupes.
+    private let groups: [WidgetGroup] = [
+        WidgetGroup(title: "Vue d'ensemble de l'écriture",
+                    widgets: [.healthScore, .writingSpeed, .weekComparison, .focusChapter, .researchTime]),
+        WidgetGroup(title: "Carte de chaleur et journée",
+                    widgets: [.chapterHeatmap, .timeline, .dailySession]),
+        WidgetGroup(title: "Défis et objectifs",
+                    widgets: [.weeklyChallenge, .monthlyChallenge, .wellbeing, .upcomingDeadlines]),
+        WidgetGroup(title: "Plan et administratif",
+                    widgets: [.weeklyPlan, .adminChecklist, .defenseDate, .painfulChapters]),
+        WidgetGroup(title: "Qualité et relectures",
+                    widgets: [.supervisorReview, .checkpoints, .defenseNotes]),
+        WidgetGroup(title: "Réflexion",
+                    widgets: [.journal, .fragments, .monthlyReport]),
+        WidgetGroup(title: "Inspiration",
+                    widgets: [.dailyQuote, .dailySnapshot])
     ]
+
+    /// Liste à plat (même ordre que les groupes).
+    private var widgets: [DashboardView.DashboardWidget] { groups.flatMap { $0.widgets } }
 
     var body: some View {
         ScrollView {
@@ -59,24 +66,11 @@ struct WidgetLibraryView: View {
 
     // MARK: - Header
 
+    // 5.41 — en-tête de page commun : bouton rond de barre latérale toujours présent.
     private var header: some View {
-        HStack {
-            if !showSidebar {
-                Button { withAppAnimation { showSidebar = true } } label: {
-                    Image(systemName: "sidebar.left").font(.system(size: 14))
-                        .foregroundColor(.labelMuted)
-                }
-                .buttonStyle(.pressable)
-                .help("Afficher la barre latérale")
-                .accessibilityLabel("Afficher la barre latérale")
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Bibliothèque de widgets")
-                    .font(TypeScale.pageTitle)
-                Text(subtitleForContext)
-                    .font(.system(size: 12)).foregroundColor(.labelMuted)
-            }
-            Spacer()
+        PageHeader(title: "Bibliothèque de widgets", subtitle: subtitleForContext) {
+            SidebarToggleButton(isShown: $showSidebar)
+        } trailing: {
             editVisibilityControls
         }
     }
@@ -107,7 +101,7 @@ struct WidgetLibraryView: View {
                         Text(isEditingVisibility ? "Terminer" : "Modifier l'affichage")
                             .font(.system(size: AppLook.fs(11), weight: .semibold))
                     }
-                    .foregroundColor(isEditingVisibility ? .white : .labelMuted)
+                    .foregroundColor(isEditingVisibility ? AppLook.onAccent : .labelMuted)   // 5.41
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(isEditingVisibility ? Color.accent : Color.glassFill)
                     .clipShape(Capsule())
@@ -138,18 +132,19 @@ struct WidgetLibraryView: View {
     private var contextPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                contextChip(label: "Général", icon: "globe", subtitle: nil,
+                contextChip(label: "Général", icon: "globe", help: "Vue d'ensemble · tous projets confondus",
                             isSelected: selectedContext == .general) {
                     selectedContext = .general
                 }
-                Divider().frame(height: 26)
+                Divider().frame(height: 22)
                 ForEach(store.data.projects.filter { !$0.isArchived }) { project in
                     ForEach(project.chapters) { chapter in
                         let ctx = LibraryContext.chapter(projectId: project.id, chapterId: chapter.id)
+                        // 5.41 — étiquette courte, titre complet en infobulle.
                         contextChip(
-                            label: chapter.name,
+                            label: chapter.shortLabel,
                             icon: chapter.isCompleted ? "checkmark.circle.fill" : "doc.text",
-                            subtitle: project.name,
+                            help: "\(project.name) › \(chapter.name)",
                             isSelected: selectedContext == ctx
                         ) {
                             selectedContext = ctx
@@ -160,44 +155,53 @@ struct WidgetLibraryView: View {
         }
     }
 
-    private func contextChip(label: String, icon: String, subtitle: String?,
+    /// 5.41 — pastille de contexte commune (`.filterChip(selected:)`).
+    private func contextChip(label: String, icon: String, help: String,
                              isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: AppLook.fs(11)))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(label)
-                        .font(.system(size: AppLook.fs(11), weight: .semibold))
-                        .lineLimit(1)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.system(size: AppLook.fs(10)))
-                            .foregroundColor(isSelected ? .white.opacity(0.8) : .labelMuted)
-                            .lineLimit(1)
-                    }
-                }
+                Text(label)
+                    .font(.system(size: AppLook.fs(11), weight: .semibold))
+                    .lineLimit(1)
             }
-            .foregroundColor(isSelected ? .white : .labelMuted)
-            .padding(.horizontal, 11).padding(.vertical, 7)
-            .background(isSelected ? Color.accent : Color.glassFill)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(isSelected ? Color.accent : Color.cardBorder, lineWidth: 1))
+            .filterChip(selected: isSelected)
         }
         .buttonStyle(.pressable)
+        .help(help)
+        .accessibilityLabel(help)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - Grille des widgets
 
+    // 5.41 — un titre de section (SectionHeader) par groupe, puis sa grille.
     private var widgetsGrid: some View {
-        LazyVGrid(
-            // 5.38 — colonnes qui remplissent la largeur, widgets alignés en haut de leur ligne
-            columns: [GridItem(.adaptive(minimum: 340, maximum: AppLook.tiles ? 640 : 520), spacing: 14, alignment: .top)],
-            spacing: 14
-        ) {
-            ForEach(visibleWidgets, id: \.self) { widget in
-                widgetWithVisibilityControls(widget)
+        VStack(alignment: .leading, spacing: 22) {
+            ForEach(groups, id: \.title) { group in
+                let shown: [DashboardView.DashboardWidget] = shownWidgets(in: group)
+                if !shown.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHeader(group.title)
+                        LazyVGrid(
+                            // 5.38 — colonnes qui remplissent la largeur, widgets alignés en haut de leur ligne
+                            columns: [GridItem(.adaptive(minimum: 340, maximum: AppLook.tiles ? 640 : 520), spacing: 14, alignment: .top)],
+                            spacing: 14
+                        ) {
+                            ForEach(shown, id: \.self) { widget in
+                                widgetWithVisibilityControls(widget)
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+
+    /// Widgets visibles d'un groupe (même règle que `visibleWidgets`).
+    private func shownWidgets(in group: WidgetGroup) -> [DashboardView.DashboardWidget] {
+        let visible = Set<DashboardView.DashboardWidget>(visibleWidgets)
+        return group.widgets.filter { visible.contains($0) }
     }
 
     /// La liste des widgets à afficher selon contexte + mode édition.

@@ -125,6 +125,8 @@ struct PomodoroStatisticsView: View {
                     }
                     .buttonStyle(.pressable)
                     .help("\(cell.date.formatted(date: .abbreviated, time: .omitted)) : \(cell.minutes) min")
+                    // 5.41 — même texte pour VoiceOver.
+                    .accessibilityLabel("\(cell.date.formatted(date: .abbreviated, time: .omitted)) : \(cell.minutes) min")
                 }
             }
         }
@@ -166,13 +168,13 @@ struct PomodoroStatisticsView: View {
                         x: .value("Heure", bucket.label),
                         y: .value("Minutes", bucket.minutes)
                     )
-                    .foregroundStyle(proLineColor.opacity(0.12))
+                    .foregroundStyle(Color.accent.opacity(0.12))   // 5.41 — accent
 
                     LineMark(
                         x: .value("Heure", bucket.label),
                         y: .value("Minutes", bucket.minutes)
                     )
-                    .foregroundStyle(proLineColor)
+                    .foregroundStyle(Color.accent)
                     .lineStyle(StrokeStyle(lineWidth: 1.5))
                 }
                 .chartXAxis {
@@ -196,28 +198,15 @@ struct PomodoroStatisticsView: View {
         }
     }
 
-    private var proBarColor: Color {
-        colorScheme == .dark
-            ? Color(red: 0.45, green: 0.58, blue: 0.80)
-            : Color(red: 0.28, green: 0.43, blue: 0.68)
-    }
+    // 5.41 — plus de bleu acier en dur : l'accent pour les données, le gris de texte pour le second plan.
+    private var proBarColor: Color { Color.accent }
 
-    private var proLineColor: Color {
-        colorScheme == .dark
-            ? Color(red: 0.55, green: 0.72, blue: 0.90)
-            : Color(red: 0.18, green: 0.38, blue: 0.62)
-    }
+    private var proLineColor: Color { Color.labelMuted }
 
-    private var proMutedColor: Color {
-        colorScheme == .dark
-            ? Color(red: 0.42, green: 0.55, blue: 0.52)
-            : Color(red: 0.26, green: 0.43, blue: 0.40)
-    }
+    private var proMutedColor: Color { Color.labelMuted }
 
     private func contributionColor(for intensity: Double) -> Color {
-        colorScheme == .dark
-            ? Color(red: 0.40, green: 0.55, blue: 0.78).opacity(max(0.08, intensity))
-            : Color(red: 0.18, green: 0.36, blue: 0.60).opacity(max(0.08, intensity))
+        Color.accent.opacity(max(0.08, intensity))
     }
 
     private func legendDot(color: Color, label: String) -> some View {

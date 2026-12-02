@@ -214,7 +214,8 @@ struct FragmentsSheet: View {
     private func fragmentRow(_ fragment: Fragment) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text(fragment.createdAt)
+                // 5.41 — date écrite en français.
+                Text(EditFragmentSheet.frenchTimestamp(fragment.createdAt))
                     .font(.system(size: AppLook.fs(10), weight: .medium))
                     .foregroundColor(.labelFaint)
                 Spacer()
@@ -319,6 +320,18 @@ struct EditFragmentSheet: View {
         _tagsText = State(initialValue: fragment.tags.joined(separator: ", "))
     }
 
+    /// 5.41 — « 2026-11-30 14:32 » → « 30 novembre 2026 à 14:32 » (la chaîne brute si elle ne se lit pas).
+    static func frenchTimestamp(_ raw: String) -> String {
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd HH:mm"
+        guard let date: Date = parser.date(from: raw) else { return raw }
+        let out = DateFormatter()
+        out.locale = Locale(identifier: "fr_FR")
+        out.dateFormat = "d MMMM yyyy 'à' HH:mm"
+        return out.string(from: date)
+    }
+
     /// « thèse, #archives,  Rex , thèse » → ["thèse", "archives", "Rex"] :
     /// séparés par des virgules, « # » de tête retiré, vides et doublons écartés.
     static func parseTags(_ text: String) -> [String] {
@@ -337,18 +350,15 @@ struct EditFragmentSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Modifier le fragment")
-                    .font(.system(size: 15, weight: .semibold))
-                Spacer()
-                Text(fragment.createdAt)
-                    .font(.system(size: AppLook.fs(10), weight: .medium))
-                    .foregroundColor(.labelFaint)
-            }
+            // 5.41 — en-tête de feuille commun ; date du fragment écrite en français.
+            SheetHeader(title: "Modifier le fragment",
+                        subtitle: Self.frenchTimestamp(fragment.createdAt),
+                        onClose: { dismiss() })
             VStack(alignment: .leading, spacing: 6) {
                 Text("Texte").font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.labelMuted)
                 TextEditor(text: $content)
                     .font(.system(size: 12))
+                    .scrollContentBackground(.hidden)
                     .frame(minHeight: 120)
                     .padding(6)
                     .background(Color.fieldBg)
@@ -365,27 +375,16 @@ struct EditFragmentSheet: View {
                     .background(Color.fieldBg)
                     .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
-            HStack {
-                Button("Annuler") { dismiss() }
-                    .buttonStyle(.pressable)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                Spacer()
-                Button {
-                    store.updateFragment(fragment.id,
-                                         content: content,
-                                         tags: Self.parseTags(tagsText))
-                    dismiss()
-                } label: {
-                    Text("Enregistrer")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 14).padding(.vertical, 7)
-                        .background(Color.semAmber)
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.pressable)
-                .disabled(content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
+            // 5.41 — pied de feuille commun : Enregistrer en accent (plus de blanc sur l'ambre).
+            SheetFooter(primaryTitle: "Enregistrer",
+                        primaryDisabled: content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                        onCancel: { dismiss() },
+                        onPrimary: {
+                            store.updateFragment(fragment.id,
+                                                 content: content,
+                                                 tags: Self.parseTags(tagsText))
+                            dismiss()
+                        })
         }
         .padding(20)
         .frame(width: 460)

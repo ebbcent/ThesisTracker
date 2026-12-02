@@ -34,24 +34,11 @@ struct AchievementsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                // Top header
-                HStack {
-                    if !showSidebar {
-                        Button { withAppAnimation { showSidebar = true } } label: {
-                            Image(systemName: "sidebar.left").font(.system(size: 14))
-                                .foregroundColor(.labelMuted)
-                        }
-                        .buttonStyle(.pressable)
-                        .help("Afficher la barre latérale")
-                        .accessibilityLabel("Afficher la barre latérale")
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Accomplissements")
-                            .font(TypeScale.pageTitle)
-                        Text("Progression et badges")
-                            .font(.system(size: 12)).foregroundColor(.labelMuted)
-                    }
-                    Spacer()
+                // Top header — 5.41 : en-tête de page commun, bouton rond de barre latérale toujours présent.
+                PageHeader(title: "Accomplissements", subtitle: "Progression et badges") {
+                    SidebarToggleButton(isShown: $showSidebar)
+                } trailing: {
+                    EmptyView()
                 }
 
                 // Key stats row
@@ -61,7 +48,7 @@ struct AchievementsView: View {
                         value: "\(store.currentStreak)", unit: "jours", label: "Série actuelle"
                     )
                     AchievementStatCard(
-                        icon: "trophy.fill", iconColor: Color(red: 1.0, green: 0.84, blue: 0.0),
+                        icon: "trophy.fill", iconColor: Color.semYellow,   // 5.41 — couleur de sens (le jaune vif disparaissait en clair)
                         value: "\(store.longestStreak)", unit: "jours", label: "Meilleure série"
                     )
                     AchievementStatCard(
@@ -420,14 +407,14 @@ struct VolumeBadgeDefinition {
     let description: String
 
     static let all: [VolumeBadgeDefinition] = [
-        VolumeBadgeDefinition(threshold:     10_000, name: "Première plume",  icon: "pencil.tip",                color: Color(red: 0.400, green: 0.750, blue: 0.500), description: "10 000 caractères écrits"),
-        VolumeBadgeDefinition(threshold:     50_000, name: "Scripteur",       icon: "pencil.and.list.clipboard", color: Color.semSky, description: "50 000 caractères écrits"),
-        VolumeBadgeDefinition(threshold:    100_000, name: "Centurion",       icon: "seal.fill",                 color: Color.semAmber, description: "100 000 caractères écrits"),
-        VolumeBadgeDefinition(threshold:    250_000, name: "Prolifique",      icon: "sparkles",                  color: Color.semRed, description: "250 000 caractères écrits"),
-        VolumeBadgeDefinition(threshold:    500_000, name: "Demi-million",    icon: "crown.fill",                color: Color.semViolet, description: "500 000 caractères écrits"),
-        VolumeBadgeDefinition(threshold:  1_000_000, name: "Millionnaire",    icon: "trophy.fill",               color: Color.semYellow, description: "1 000 000 caractères écrits"),
-        VolumeBadgeDefinition(threshold:  2_000_000, name: "Plume d'or",      icon: "medal.fill",                color: Color.semOrange, description: "2 000 000 caractères écrits"),
-        VolumeBadgeDefinition(threshold:  5_000_000, name: "Mythique",        icon: "laurel.leading",            color: Color.semPurple, description: "5 000 000 caractères écrits"),
+        VolumeBadgeDefinition(threshold:     10_000, name: "Première plume",  icon: "pencil.tip",                color: Color(red: 0.400, green: 0.750, blue: 0.500), description: "10 000 signes écrits"),
+        VolumeBadgeDefinition(threshold:     50_000, name: "Scripteur",       icon: "pencil.and.list.clipboard", color: Color.semSky, description: "50 000 signes écrits"),
+        VolumeBadgeDefinition(threshold:    100_000, name: "Centurion",       icon: "seal.fill",                 color: Color.semAmber, description: "100 000 signes écrits"),
+        VolumeBadgeDefinition(threshold:    250_000, name: "Prolifique",      icon: "sparkles",                  color: Color.semRed, description: "250 000 signes écrits"),
+        VolumeBadgeDefinition(threshold:    500_000, name: "Demi-million",    icon: "crown.fill",                color: Color.semViolet, description: "500 000 signes écrits"),
+        VolumeBadgeDefinition(threshold:  1_000_000, name: "Millionnaire",    icon: "trophy.fill",               color: Color.semYellow, description: "1 000 000 signes écrits"),
+        VolumeBadgeDefinition(threshold:  2_000_000, name: "Plume d'or",      icon: "medal.fill",                color: Color.semOrange, description: "2 000 000 signes écrits"),
+        VolumeBadgeDefinition(threshold:  5_000_000, name: "Mythique",        icon: "laurel.leading",            color: Color.semPurple, description: "5 000 000 signes écrits"),
     ]
 }
 

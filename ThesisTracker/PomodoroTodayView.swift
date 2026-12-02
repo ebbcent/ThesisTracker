@@ -38,7 +38,8 @@ struct PomodoroTodayView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Aujourd'hui")
+                // 5.41 — la page porte le nom de la rubrique (l'onglet garde « Aujourd'hui »).
+                Text("Minuteur")
                     .font(TypeScale.pageTitle)
                     .foregroundStyle(CockpitTheme.textPrimary(for: colorScheme))
                 Text(controller.statusMessage)
@@ -47,7 +48,7 @@ struct PomodoroTodayView: View {
                 if let warning = controller.storageWarning {
                     Label(warning, systemImage: "exclamationmark.icloud")
                         .font(.system(size: 12, weight: .semibold, design: AppLook.fontDesign))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.semAmber)   // 5.41 — couleur de sens
                 }
             }
             Spacer()
