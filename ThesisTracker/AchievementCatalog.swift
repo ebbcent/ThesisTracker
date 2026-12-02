@@ -429,14 +429,14 @@ struct TilesNextBadgeContent: View {
         let list = AchievementCatalog.all(store: store, sessions: pomodoro.data.sessions)
         let next = AchievementCatalog.nearest(list)
         VStack(alignment: .leading, spacing: 5) {
+            // 5.41 — échelle commune des tuiles (libellé, chiffre-texte, légende)
             Text("Prochain badge · \(list.filter(\.isUnlocked).count) sur \(list.count)")
-                .font(.system(size: 13, weight: .semibold))
+                .font(TilesTheme.tileLabel)
                 .foregroundColor(TilesTheme.gold)
                 .lineLimit(1)
             if let next {
                 Text(next.name)
-                    .font(.system(size: 20, weight: .heavy))
-                    .tracking(-0.4)
+                    .font(TilesTheme.tileFigureText)
                     .foregroundColor(TilesTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -448,15 +448,15 @@ struct TilesNextBadgeContent: View {
                 }
                 .frame(height: 6)
                 Text(next.progressText)
-                    .font(.system(size: 12).monospacedDigit())
+                    .font(TilesTheme.tileCaption.monospacedDigit())
                     .foregroundColor(TilesTheme.muted)
                     .lineLimit(1)
             } else {
                 Text("Tous gagnés")
-                    .font(.system(size: 20, weight: .heavy))
+                    .font(TilesTheme.tileFigureText)
                     .foregroundColor(TilesTheme.ink)
                 Text("Il ne reste aucun accomplissement à débloquer.")
-                    .font(.system(size: 12))
+                    .font(TilesTheme.tileCaption)
                     .foregroundColor(TilesTheme.muted)
                     .lineLimit(2)
             }

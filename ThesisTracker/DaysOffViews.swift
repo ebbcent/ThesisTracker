@@ -8,6 +8,8 @@ import SwiftUI
 struct DayOffMenuButton: View {
     @ObservedObject var store: DataStore
     let date: String
+    /// 5.41 — pastille 28 pt de la barre de saisie Tuiles (même style qu'Import et Correction).
+    var compact: Bool = false
     @State private var showManager = false
 
     var body: some View {
@@ -27,16 +29,20 @@ struct DayOffMenuButton: View {
             Divider()
             Button("Gérer les journées sans écriture…") { showManager = true }
         } label: {
-            HStack(spacing: 4) {
-                Image(systemName: kind?.symbol ?? "archivebox")
-                    .font(.system(size: AppLook.fs(10)))
-                Text(kind?.label ?? "Archives / Repos")
-                    .font(.system(size: AppLook.fs(11), weight: .medium))
+            if compact {
+                compactLabel(kind)
+            } else {
+                HStack(spacing: 4) {
+                    Image(systemName: kind?.symbol ?? "archivebox")
+                        .font(.system(size: AppLook.fs(10)))
+                    Text(kind?.label ?? "Archives / Repos")
+                        .font(.system(size: AppLook.fs(11), weight: .medium))
+                }
+                .foregroundColor(kind != nil ? .accentWarm : .labelMuted)
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .background(Capsule().fill(kind != nil ? Color.accentWarm.opacity(0.12) : Color.clear)
+                    .overlay(Capsule().stroke(kind != nil ? Color.accentWarm.opacity(0.25) : Color.cardBorder, lineWidth: 1)))
             }
-            .foregroundColor(kind != nil ? .accentWarm : .labelMuted)
-            .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(Capsule().fill(kind != nil ? Color.accentWarm.opacity(0.12) : Color.clear)
-                .overlay(Capsule().stroke(kind != nil ? Color.accentWarm.opacity(0.25) : Color.cardBorder, lineWidth: 1)))
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -45,6 +51,17 @@ struct DayOffMenuButton: View {
         .sheet(isPresented: $showManager) {
             DaysOffManagerSheet(store: store)
         }
+    }
+
+    /// 5.41 — libellé en pastille 28 pt (police 12 medium), actif = fond accent léger, texte à l'encre.
+    private func compactLabel(_ kind: DayOffKind?) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: kind?.symbol ?? "archivebox")
+                .font(.system(size: 12))
+            Text(kind?.label ?? "Archives / Repos")
+                .font(.system(size: 12, weight: .medium))
+        }
+        .modifier(TilesPillStyle(active: kind != nil))
     }
 }
 

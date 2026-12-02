@@ -57,7 +57,7 @@ struct TilesNavRail: View {
         .padding(.horizontal, 7)
         .frame(width: 54)
         .frame(maxHeight: .infinity)
-        .appGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous), fallback: .sidebarBg)
+        .appGlass(in: RoundedRectangle(cornerRadius: TilesTheme.radius, style: .continuous), fallback: .sidebarBg)   // 5.41
     }
 
     private func helpText(_ item: NavItem) -> String {
@@ -124,7 +124,7 @@ struct TilesPinnedChapterCard: View {
         return VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Chapitre en cours · \(status)")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: AppLook.fs(11), weight: .semibold))   // 5.41
                     .foregroundColor(.labelMuted)
                     .lineLimit(1)
                 Spacer(minLength: 4)
@@ -174,7 +174,8 @@ struct TilesPinnedChapterCard: View {
             }
         }
         .padding(14)
-        .tilesSurface(RoundedRectangle(cornerRadius: 18, style: .continuous), fill: .cardBg)
+        // 5.41 — même rayon que les tuiles de l'accueil
+        .tilesSurface(RoundedRectangle(cornerRadius: TilesTheme.radius, style: .continuous), fill: .cardBg)
         .sheet(isPresented: $showStatusPicker) {
             ChapterStatusPickerView(store: store, chapterId: chapter.id, projectId: project.id, isPresented: $showStatusPicker)
         }

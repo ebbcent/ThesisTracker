@@ -94,6 +94,81 @@ extension View {
     }
 }
 
+// MARK: Tuile de l'accueil (5.41)
+
+/// 5.41 — cadre commun des tuiles : hauteur fixe, marges `TilesTheme.pad`, rayon `TilesTheme.radius`.
+/// Une tuile cliquable (`interactive`) montre un chevron en haut à droite et réagit au survol
+/// (ombre un peu plus marquée, léger grossissement), sans mouvement si « Réduire les animations » est activé.
+struct TilesTileFrame: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    let background: Color
+    var interactive: Bool = false
+    var chevron: Color = TilesTheme.muted
+    /// 5.41 — voile sombre posé sur l'aplat (sous le texte), 0 = aucun.
+    var veil: Double = 0
+    @State private var hovering = false
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: TilesTheme.radius, style: .continuous) }
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.trailing, interactive ? 12 : 0)
+            // 5.26 — hauteur fixe : toutes les tuiles s'alignent, rien ne déborde sur la voisine
+            .frame(maxWidth: .infinity, minHeight: 104, maxHeight: 104, alignment: .leading)
+            .padding(TilesTheme.pad)
+            .clipped()
+            .background(shape.fill(Color.black.opacity(veil)))
+            .tilesSurface(shape, fill: background)
+            .background(hoverShadow)
+            .overlay(alignment: .topTrailing) { chevronMark }
+            .scaleEffect(interactive && hovering && !Motion.reduce ? 1.01 : 1)
+            .onHover { inside in
+                guard interactive else { return }
+                withAppAnimation(Motion.quick) { hovering = inside }
+            }
+    }
+
+    /// 5.41 — ombre supplémentaire au survol, sous la surface.
+    private var hoverShadow: some View {
+        let strength: Double = scheme == .dark ? 0.30 : 0.10
+        return shape
+            .fill(background)
+            .shadow(color: Color.black.opacity(interactive && hovering ? strength : 0), radius: 18, x: 0, y: 10)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var chevronMark: some View {
+        if interactive {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(chevron)
+                .opacity(hovering ? 1 : 0.5)
+                .padding(.top, 15)
+                .padding(.trailing, 16)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// 5.41 — pastille des options de saisie (Import, Correction, Archives / Repos) : 28 pt, liseré `line`,
+/// active = fond accent léger et texte à l'encre.
+struct TilesPillStyle: ViewModifier {
+    let active: Bool
+    func body(content: Content) -> some View {
+        content
+            .foregroundColor(active ? TilesTheme.ink : TilesTheme.muted)
+            .padding(.horizontal, 10)
+            .frame(height: 28)
+            .background(Capsule().fill(active ? TilesTheme.blue.opacity(0.12) : Color.clear))
+            .overlay(Capsule().stroke(TilesTheme.line, lineWidth: 1))
+            .contentShape(Capsule())
+            .fixedSize()
+    }
+}
+
 // MARK: Titre de chapitre découpé (« 4. Titre : sous-titre »)
 
 struct TilesChapterTitle {
@@ -205,7 +280,7 @@ struct TilesDashboardView: View {
                     emptyCard
                 }
                 entryBar   // 5.29 : la saisie remonte juste sous le chapitre (demande de Clem)
-                sectionLabel("Aujourd'hui")
+                sectionLabel("Chiffres du jour")   // 5.41 — le titre de page reste « Aujourd'hui »
                 LazyVGrid(columns: gridColumns, spacing: 14) {
                     ringTile(title: "Jour", value: store.dailyProgress, goal: store.effectiveDailyGoal, color: TilesTheme.blue)
                     ringTile(title: "Semaine", value: store.weeklyProgress, goal: store.data.weeklyGoal, color: TilesTheme.ink)
@@ -217,7 +292,7 @@ struct TilesDashboardView: View {
                 }
                 TilesMonthBand(store: store)   // 5.38 : le rythme des 30 derniers jours, d'un coup d'œil
                 if let project {
-                    sectionLabel("Projet")
+                    sectionLabel("Projet · \(project.name)")   // 5.41
                     TilesChapterList(store: store, project: project) { picked in
                         select(chapter: picked.id, in: project.id)
                     }
@@ -250,14 +325,18 @@ struct TilesDashboardView: View {
         .onReceive(NotificationCenter.default.publisher(for: .dashboardFocusInput)) { _ in inputFocused = true }
     }
 
-    private var gridColumns: [GridItem] { [GridItem(.adaptive(minimum: 190, maximum: 420), spacing: 14)] }
+    // 5.41 — 210 au lieu de 190 : les légendes sur deux lignes ne sont plus coupées
+    private var gridColumns: [GridItem] { [GridItem(.adaptive(minimum: 210, maximum: 420), spacing: 14)] }
 
     private func sectionLabel(_ text: String) -> some View {
+        // 5.41 — vrai titre de section, aligné sur le texte des tuiles
         Text(text)
-            .font(.system(size: 13, weight: .bold))
-            .foregroundColor(TilesTheme.muted)
-            .padding(.top, 6)
-            .padding(.leading, 4)
+            .font(TilesTheme.sectionTitle)
+            .foregroundColor(TilesTheme.ink.opacity(0.75))
+            .lineLimit(1)
+            .padding(.top, 10)
+            .padding(.leading, 18)
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: En-tête
@@ -274,9 +353,23 @@ struct TilesDashboardView: View {
                     .foregroundColor(TilesTheme.ink)
             }
             Spacer()
-            // 5.26 — raccourci Pomodoro : lance un bloc sur le chapitre actif (clic droit : durée, arrêt)
-            PomodoroQuickControl(store: store)
-            // 5.36 — raccourcis vers les modes Sprint et Sanctuaire (demande de Clem)
+            // 5.41 — trois groupes : Pomodoro ; Notes, Sprint, Sanctuaire ; affichage (barre latérale, clair/sombre)
+            HStack(alignment: .center, spacing: 16) {
+                // 5.26 — raccourci Pomodoro : lance un bloc sur le chapitre actif (clic droit : durée, arrêt)
+                PomodoroQuickControl(store: store)
+                headerToolsGroup
+                Rectangle()
+                    .fill(TilesTheme.line)
+                    .frame(width: 1, height: 18)
+                    .accessibilityHidden(true)
+                headerDisplayGroup
+            }
+        }
+    }
+
+    /// 5.41 — raccourcis d'écriture (5.36 : Sprint et Sanctuaire, 5.40 : Notes).
+    private var headerToolsGroup: some View {
+        HStack(spacing: 8) {
             headerButton(systemImage: "note.text", help: "Notes du chapitre : plan, idées, blocages, prochaine étape") {
                 NotificationCenter.default.post(name: .showChapterNotes, object: nil)   // 5.40
             }
@@ -286,6 +379,12 @@ struct TilesDashboardView: View {
             headerButton(systemImage: "moon.stars.fill", help: "Sanctuaire (⌥⇧⌘K)") {
                 NotificationCenter.default.post(name: .showSanctuary, object: nil)
             }
+        }
+    }
+
+    /// 5.41 — réglages d'affichage : barre latérale, clair / sombre.
+    private var headerDisplayGroup: some View {
+        HStack(spacing: 8) {
             headerButton(systemImage: "sidebar.left", help: showSidebar ? "Masquer la barre latérale" : "Afficher la barre latérale") {
                 withAppAnimation(Motion.panel) { showSidebar.toggle() }
             }
@@ -373,9 +472,8 @@ struct TilesDashboardView: View {
             .accessibilityValue("\(Int(ratio * 100)) %")
             chapterFacts(project: project, chapter: chapter, latest: latest)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 20)
-        .tilesSurface(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(TilesTheme.padLarge)   // 5.41 — marges et rayon des grandes cartes
+        .tilesSurface(RoundedRectangle(cornerRadius: TilesTheme.radiusLarge, style: .continuous))
     }
 
     /// Les chiffres du chapitre actif, et seulement eux.
@@ -400,10 +498,10 @@ struct TilesDashboardView: View {
     private func fact(_ label: String, _ value: String, color: Color = TilesTheme.ink) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(label)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: AppLook.fs(11), weight: .semibold))   // 5.41
                 .foregroundColor(TilesTheme.muted)
             Text(value)
-                .font(.system(size: 17, weight: .bold).monospacedDigit())
+                .font(TilesTheme.factValue)   // 5.41
                 .foregroundColor(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -475,20 +573,47 @@ struct TilesDashboardView: View {
                 .foregroundColor(TilesTheme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(32)
-        .tilesSurface(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .padding(TilesTheme.padLarge)   // 5.41 — comme la carte du chapitre
+        .tilesSurface(RoundedRectangle(cornerRadius: TilesTheme.radiusLarge, style: .continuous))
     }
 
     // MARK: Tuiles
 
-    private func tile<Content: View>(background: Color = TilesTheme.card, @ViewBuilder _ content: () -> Content) -> some View {
+    /// 5.41 — `interactive` : tuile cliquable (chevron, survol) ; `veil` : voile sombre sur l'aplat.
+    private func tile<Content: View>(background: Color = TilesTheme.card, interactive: Bool = false,
+                                     chevron: Color = TilesTheme.muted, veil: Double = 0,
+                                     @ViewBuilder _ content: () -> Content) -> some View {
         content()
-            // 5.26 — hauteur fixe : toutes les tuiles s'alignent, rien ne déborde sur la voisine
-            .frame(maxWidth: .infinity, minHeight: 104, maxHeight: 104, alignment: .leading)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 14)
-            .clipped()
-            .tilesSurface(RoundedRectangle(cornerRadius: TilesTheme.radius, style: .continuous), fill: background)
+            .modifier(TilesTileFrame(background: background, interactive: interactive, chevron: chevron, veil: veil))
+    }
+
+    /// 5.41 — libellé de tuile (échelle commune).
+    private func tileLabel(_ text: String, color: Color = TilesTheme.muted) -> some View {
+        Text(text)
+            .font(TilesTheme.tileLabel)
+            .foregroundColor(color)
+            .lineLimit(1)
+    }
+
+    /// 5.41 — chiffre de tuile : 26 pour un nombre, 20 pour un mot (« Aucune », « Dépassée »…).
+    private func tileFigure(_ text: String, color: Color = TilesTheme.ink) -> some View {
+        let numeric: Bool = text.contains(where: { $0.isNumber })
+        return Text(text)
+            .font(numeric ? TilesTheme.tileFigure : TilesTheme.tileFigureText)
+            .tracking(numeric ? -0.3 : 0)
+            .foregroundColor(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+    }
+
+    /// 5.41 — légende de tuile : deux lignes au plus (plus de coupure), texte complet au survol.
+    private func tileCaption(_ text: String, color: Color = TilesTheme.muted) -> some View {
+        Text(text)
+            .font(TilesTheme.tileCaption)
+            .foregroundColor(color)
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+            .help(text)
     }
 
     private func ringTile(title: String, value: Int, goal: Int, color: Color) -> some View {
@@ -506,17 +631,18 @@ struct TilesDashboardView: View {
                 .frame(width: 62, height: 62)
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 13, weight: .semibold)).foregroundColor(TilesTheme.muted)   // 5.33 : libellés en gris, l'accent reste à l'anneau du jour
+                    tileLabel(title)   // 5.33 : libellés en gris, l'accent reste à l'anneau du jour
                     Text(num(value))
-                        .font(.system(size: 24, weight: .heavy).monospacedDigit())
-                        .tracking(0)
+                        .font(TilesTheme.tileFigure)   // 5.41 — échelle commune
+                        .tracking(-0.3)
                         .foregroundColor(TilesTheme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .contentTransition(.numericText())
                     Text(goal > 0 ? "sur \(num(goal))" : "pas d'objectif")
-                        .font(.system(size: 13))
+                        .font(TilesTheme.tileCaption)
                         .foregroundColor(TilesTheme.muted)
+                        .lineLimit(1)
                 }
             }
         }
@@ -528,15 +654,8 @@ struct TilesDashboardView: View {
         let streak = store.currentStreak
         return tile {
             VStack(alignment: .leading, spacing: 7) {
-                Text("Série · record \(store.longestStreak) j")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(TilesTheme.muted)
-                    .lineLimit(1)
-                Text(streak > 1 ? "\(streak) jours" : "\(streak) jour")
-                    .font(.system(size: 30, weight: .heavy))
-                    .tracking(-0.3)
-                    .foregroundColor(TilesTheme.ink)
-                    .lineLimit(1)
+                tileLabel("Série · record \(store.longestStreak) j")
+                tileFigure(streak > 1 ? "\(streak) jours" : "\(streak) jour")
                 TilesDayChain(store: store, days: 7, bars: true)   // 5.33 : sept traits, plus légers que les pastilles à lettres
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -558,7 +677,7 @@ struct TilesDashboardView: View {
         return Button {
             NotificationCenter.default.post(name: .navigateToDeadlines, object: nil)
         } label: { deadlineTileContent(next: next, overdue: overdue) }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)   // 5.41 — retour à l'appui, comme les autres tuiles cliquables
         .help("Ouvrir la page Échéances")
         .contextMenu {
             if let first = overdue.first {
@@ -580,45 +699,22 @@ struct TilesDashboardView: View {
     private func deadlineTileContent(next: (project: Project, chapter: Chapter)?,
                                      overdue: [(project: Project, chapter: Chapter)]) -> some View {
         let overdueNote = overdue.isEmpty ? "" : " · \(overdue.count) dépassée\(overdue.count > 1 ? "s" : "")"
-        return tile {
-            VStack(alignment: .leading, spacing: 8) {
+        return tile(interactive: true) {
+            VStack(alignment: .leading, spacing: 6) {
                 if let next, let info = deadlineInfo(next.chapter.deadline) {
-                    Text("Échéance · \(next.chapter.shortLabel)")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(TilesTheme.red)
-                        .lineLimit(1)
-                    Text(info.short)
-                        .font(.system(size: 30, weight: .heavy))
-                        .tracking(-0.3)
-                        .foregroundColor(TilesTheme.ink)
-                    Text(deadlineCaption(for: next.chapter, in: next.project) + overdueNote)
-                        .font(.system(size: 13))
-                        .foregroundColor(TilesTheme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    tileLabel("Échéance · \(next.chapter.shortLabel)", color: TilesTheme.red)
+                    tileFigure(info.short)
+                    tileCaption(deadlineCaption(for: next.chapter, in: next.project) + overdueNote)
                 } else if let first = overdue.first {
-                    Text("Échéance · \(first.chapter.shortLabel)")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(TilesTheme.red)
-                        .lineLimit(1)
-                    Text("Dépassée")
-                        .font(.system(size: 30, weight: .heavy))
-                        .tracking(-0.3)
-                        .foregroundColor(TilesTheme.ink)
-                    Text(overdue.count > 1
-                         ? "\(overdue.count) échéances dépassées · clic droit pour reporter"
-                         : "Clic droit pour reporter d'une semaine ou d'un mois")
-                        .font(.system(size: 13))
-                        .foregroundColor(TilesTheme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    tileLabel("Échéance · \(first.chapter.shortLabel)", color: TilesTheme.red)
+                    tileFigure("Dépassée")
+                    tileCaption(overdue.count > 1
+                                ? "\(overdue.count) échéances dépassées · clic droit pour reporter"
+                                : "Clic droit pour reporter d'une semaine ou d'un mois")
                 } else {
-                    Text("Échéance").font(.system(size: 13, weight: .semibold)).foregroundColor(TilesTheme.muted)
-                    Text("Aucune")
-                        .font(.system(size: 30, weight: .heavy))
-                        .tracking(-0.3)
-                        .foregroundColor(TilesTheme.ink)
-                    Text("Aucune échéance à venir.")
-                        .font(.system(size: 13))
-                        .foregroundColor(TilesTheme.muted)
+                    tileLabel("Échéance")
+                    tileFigure("Aucune")
+                    tileCaption("Aucune échéance à venir.")
                 }
             }
         }
@@ -635,7 +731,7 @@ struct TilesDashboardView: View {
 
     private var defenseTile: some View {
         Button { showDefensePicker = true } label: { defenseTileContent }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)   // 5.41
             .help("Régler la date de soutenance")
             // 5.40 — la date se règle ici, sans passer par l'affichage Classique
             .popover(isPresented: $showDefensePicker, arrowEdge: .bottom) {
@@ -659,31 +755,21 @@ struct TilesDashboardView: View {
             }
     }
 
+    /// 5.41 — aplat `inverse` et textes `onInverse` : sombre dans les deux modes (l'encre donnait un pavé crème en sombre).
     private var defenseTileContent: some View {
-        tile(background: TilesTheme.ink) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Soutenance")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(TilesTheme.bg.opacity(0.8))
+        let soft: Color = TilesTheme.onInverse.opacity(0.8)
+        return tile(background: TilesTheme.inverse, interactive: true, chevron: TilesTheme.onInverse) {
+            VStack(alignment: .leading, spacing: 6) {
+                tileLabel("Soutenance", color: soft)
                 if let date = store.targetDefenseDate {
                     let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()),
                                                                to: Calendar.current.startOfDay(for: date)).day ?? 0
-                    Text(days >= 0 ? "\(days) jours" : "Passée")
-                        .font(.system(size: 30, weight: .heavy))
-                        .tracking(-0.3)
-                        .foregroundColor(TilesTheme.bg)
-                    Text(Self.fullDate(date) + (thesisPercent.map { " · \($0) % des chapitres écrits" } ?? ""))
-                        .font(.system(size: 13))
-                        .foregroundColor(TilesTheme.bg.opacity(0.8))
-                        .fixedSize(horizontal: false, vertical: true)
+                    tileFigure(days >= 0 ? "\(days) jours" : "Passée", color: TilesTheme.onInverse)
+                    tileCaption(Self.fullDate(date) + (thesisPercent.map { " · \($0) % des chapitres écrits" } ?? ""),
+                                color: soft)
                 } else {
-                    Text("À définir")
-                        .font(.system(size: 30, weight: .heavy))
-                        .tracking(-0.3)
-                        .foregroundColor(TilesTheme.bg)
-                    Text("Clique pour choisir la date.")
-                        .font(.system(size: 13))
-                        .foregroundColor(TilesTheme.bg.opacity(0.8))
+                    tileFigure("À définir", color: TilesTheme.onInverse)
+                    tileCaption("Clique pour choisir la date.", color: soft)
                 }
             }
         }
@@ -702,27 +788,33 @@ struct TilesDashboardView: View {
 
     private var recapTile: some View {
         let r = recap
+        // 5.41 — voile léger sur l'aplat en sombre seulement : l'accent y était trop vif
+        let veil: Double = colorScheme == .dark ? 0.12 : 0
         return Button { showRecap = true } label: {
-            tile(background: TilesTheme.blue) {
-                VStack(alignment: .leading, spacing: 10) {
+            tile(background: TilesTheme.blue, interactive: true, chevron: TilesTheme.onBlue, veil: veil) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("Récap du mois")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(TilesTheme.tileLabel)
+                        .lineLimit(1)
                     Text(r.monthName.capitalized)
-                        .font(.system(size: 30, weight: .regular, design: .serif))
+                        .font(.system(size: 26, weight: .regular, design: .serif))   // 5.41 — le serif reste au mois
                         .tracking(-0.6)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     HStack {
                         Text("\(num(r.total)) \(unitWord), \(r.writingDays) \(r.writingDays > 1 ? "jours" : "jour") d'écriture")
-                            .font(.system(size: 13))
-                            .fixedSize(horizontal: false, vertical: true)
+                            .font(.system(size: 13, weight: .semibold))   // 5.41 — légende lisible sur l'aplat
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
                         Spacer(minLength: 8)
+                        // 5.41 — pastille inversée : fond `onBlue`, texte à l'accent (contraste identique à l'aplat)
                         Text("Voir")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(TilesTheme.blue)
                             .padding(.horizontal, 14)
-                            .frame(height: 30)
+                            .frame(height: 28)
                             .background(Capsule().fill(TilesTheme.onBlue))
+                            .fixedSize()
                     }
                 }
                 .foregroundColor(TilesTheme.onBlue)
@@ -737,7 +829,7 @@ struct TilesDashboardView: View {
         Button {
             NotificationCenter.default.post(name: .showAchievements, object: nil)
         } label: {
-            tile { TilesNextBadgeContent(store: store) }
+            tile(interactive: true) { TilesNextBadgeContent(store: store) }
         }
         .buttonStyle(.pressable)
         .help("Ouvrir les accomplissements")
@@ -745,19 +837,15 @@ struct TilesDashboardView: View {
 
     private var classicTile: some View {
         Button { interfaceMode = "VA" } label: {
-            tile {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Tableau de bord complet")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(TilesTheme.muted)
+            tile(interactive: true) {
+                VStack(alignment: .leading, spacing: 6) {
+                    tileLabel("Tableau de bord complet")
                     Text("Tous les widgets")
-                        .font(.system(size: 20, weight: .heavy))
-                        .tracking(-0.4)
+                        .font(TilesTheme.tileFigureText)   // 5.41
                         .foregroundColor(TilesTheme.ink)
-                    Text("Tous les widgets. Retour ici par le menu Affichage.")
-                        .font(.system(size: 12))
-                        .foregroundColor(TilesTheme.muted)
-                        .lineLimit(2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    tileCaption("Tous les widgets. Retour ici par le menu Affichage.")
                 }
             }
         }
@@ -765,92 +853,196 @@ struct TilesDashboardView: View {
         .help("Afficher le tableau de bord complet (⌥⌘1)")
     }
 
-    // MARK: Saisie (capsule de verre)
+    // MARK: Saisie
 
+    /// 5.41 — la barre ne déborde plus en fenêtre moyenne (le champ tombait à 0) : une ligne si tout tient,
+    /// sinon deux étages dans la même surface (saisie en haut, date et options en dessous).
     private var entryBar: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                if let chapter {
-                    Text(chapter.shortLabel)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(TilesTheme.ink)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.leading, 12)
-                }
-                // 5.39 — date de la saisie : aujourd'hui par défaut, une date passée pour rattraper un oubli
-                CompactDatePicker(date: Binding(
-                    get: { entryDate },
-                    set: { pastEntryDate = Calendar.current.isDateInToday($0) ? nil : $0 }
-                ), maxDate: Date())
-                    .fixedSize()
-                    .help("Date de la saisie : choisir un jour passé pour rattraper un oubli")
-                    .onChange(of: pastEntryDate) { _, _ in
-                        syncDayFlags()
-                        inputText = entryIsToday ? "" : (dayEntry.map { "\(store.inputFromChars($0.totalCount))" } ?? "")
-                    }
-                // 5.40 — journée d'archives, de séminaire ou de repos (série préservée, quota à 0)
-                DayOffMenuButton(store: store, date: entryDateStr)
-                    .fixedSize()
-                TextField(entryPlaceholder, text: $inputText)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 17, weight: .semibold).monospacedDigit())
-                    .foregroundColor(TilesTheme.ink)
-                    .focused($inputFocused)
-                    .onSubmit { save() }
-                    .padding(.horizontal, 14)
-                    .frame(height: 40)
-                    .frame(maxWidth: .infinity)
-                    .background(Capsule().fill(TilesTheme.bg))
-                    .accessibilityLabel("Total du chapitre")
-                if let delta = typedDelta {
-                    Text((delta < 0 ? "−" : "+") + num(abs(delta)))
-                        .font(.system(size: 14, weight: .semibold).monospacedDigit())
-                        .foregroundColor(TilesTheme.blue)
-                        .fixedSize()
-                    if delta > 0 || markImport { importToggle }
-                    if delta < 0 { correctionToggle }
-                }
-                if savedFlash && lastSaveUndoable {
-                    // 5.32 — revenir en arrière tout de suite après une saisie
-                    Button {
-                        store.undo()
-                        withAppAnimation(Motion.quick) { savedFlash = false }
-                    } label: {
-                        Text("Annuler")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(TilesTheme.ink)
-                            .padding(.horizontal, 14)
-                            .frame(height: 40)
-                            .overlay(Capsule().stroke(TilesTheme.line, lineWidth: 1))
-                            .fixedSize()
-                    }
-                    .buttonStyle(.pressable)
-                    .help("Annuler la saisie qui vient d'être enregistrée")
-                }
-                Button(action: save) {
-                    Text(savedFlash ? "Enregistré" : "Enregistrer")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(canSave || savedFlash ? TilesTheme.onBlue : TilesTheme.muted)
-                        .padding(.horizontal, 20)
-                        .frame(height: 40)
-                        // 5.32 — bouton inactif en gris neutre (l'accent atténué donnait un marron terne)
-                        .background(Capsule().fill(savedFlash ? TilesTheme.green : (canSave ? TilesTheme.blue : TilesTheme.line)))
-                        .fixedSize()
-                }
-                .buttonStyle(.plain)
-                .disabled(!canSave)
-                .help(entryIsToday ? "Enregistrer le total du jour (⌘S)" : "Enregistrer le total du \(Self.dayMonth(entryDate)) (⌘S)")
+            ViewThatFits(in: .horizontal) {
+                entrySingleLine
+                entryTwoLines
             }
             .padding(8)
-            .tilesSurface(Capsule())
+            .tilesSurface(RoundedRectangle(cornerRadius: TilesTheme.radius, style: .continuous))
+            .overlay(pastEntryOutline)
+            .onChange(of: pastEntryDate) { _, _ in
+                syncDayFlags()
+                inputText = entryIsToday ? "" : (dayEntry.map { "\(store.inputFromChars($0.totalCount))" } ?? "")
+            }
             if let later = laterLowerEntry, let laterDate = DataStore.parseDate(later.date) {
                 Text("Le total du \(Self.dayMonth(laterDate)) (\(num(later.totalCount))) est plus bas : ce jour-là comptera en baisse.")
                     .font(.system(size: 12))
                     .foregroundColor(TilesTheme.muted)
-                    .padding(.leading, 14)
+                    .padding(.leading, 18)
             }
         }
+    }
+
+    /// 5.41 — liseré ambre quand la saisie porte sur un jour passé.
+    @ViewBuilder
+    private var pastEntryOutline: some View {
+        if pastEntryDate != nil {
+            RoundedRectangle(cornerRadius: TilesTheme.radius, style: .continuous)
+                .strokeBorder(Color.semAmber, lineWidth: 1.5)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// 5.41 — grand écran : tout sur une ligne.
+    private var entrySingleLine: some View {
+        HStack(spacing: 10) {
+            entryChapterLabel
+            entryDateControls
+            entryField
+            entryDelta
+            entryFlags
+            entryUndoButton
+            entrySaveButton
+        }
+        .frame(height: 40)
+    }
+
+    /// 5.41 — fenêtre moyenne : saisie (40 pt), puis date et options (28 pt).
+    private var entryTwoLines: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                entryChapterLabel
+                entryField
+                entryDelta
+                entryUndoButton
+                entrySaveButton
+            }
+            .frame(height: 40)
+            HStack(spacing: 8) {
+                entryDateControls
+                Spacer(minLength: 8)
+                entryFlags
+            }
+            .frame(minHeight: 28)
+            .padding(.leading, 4)
+        }
+    }
+
+    @ViewBuilder
+    private var entryChapterLabel: some View {
+        if let chapter {
+            Text(chapter.shortLabel)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(TilesTheme.ink)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.leading, 12)
+        }
+    }
+
+    /// 5.39 — date de la saisie : aujourd'hui par défaut, une date passée pour rattraper un oubli.
+    /// 5.40 — journée d'archives, de séminaire ou de repos (série préservée, quota à 0).
+    private var entryDateControls: some View {
+        HStack(spacing: 8) {
+            if pastEntryDate != nil { pastEntryBadge }
+            CompactDatePicker(date: Binding(
+                get: { entryDate },
+                set: { pastEntryDate = Calendar.current.isDateInToday($0) ? nil : $0 }
+            ), maxDate: Date())
+                .fixedSize()
+                .help("Date de la saisie : choisir un jour passé pour rattraper un oubli")
+            DayOffMenuButton(store: store, date: entryDateStr, compact: true)
+                .fixedSize()
+        }
+    }
+
+    /// 5.41 — « Saisie du 27 novembre » et retour à aujourd'hui.
+    private var pastEntryBadge: some View {
+        HStack(spacing: 5) {
+            Text("Saisie du \(Self.dayMonth(entryDate))")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(Color.semAmber)
+                .lineLimit(1)
+                .fixedSize()
+            Button { pastEntryDate = nil } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 12))
+                    .foregroundColor(Color.semAmber)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.pressable)
+            .help("Revenir à aujourd'hui")
+            .accessibilityLabel("Revenir à aujourd'hui")
+        }
+    }
+
+    private var entryField: some View {
+        TextField(entryPlaceholder, text: $inputText)
+            .textFieldStyle(.plain)
+            .font(.system(size: 17, weight: .semibold).monospacedDigit())
+            .foregroundColor(TilesTheme.ink)
+            .focused($inputFocused)
+            .onSubmit { save() }
+            .padding(.horizontal, 14)
+            .frame(height: 40)
+            // 5.41 — largeur minimale : le champ ne disparaît plus quand la fenêtre se resserre
+            .frame(minWidth: 160, idealWidth: 260, maxWidth: .infinity)
+            .background(Capsule().fill(TilesTheme.bg))
+            .accessibilityLabel("Total du chapitre")
+    }
+
+    @ViewBuilder
+    private var entryDelta: some View {
+        if let delta = typedDelta {
+            Text((delta < 0 ? "−" : "+") + num(abs(delta)))
+                .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                .foregroundColor(TilesTheme.blue)
+                .fixedSize()
+        }
+    }
+
+    /// 5.35 / 5.40 — cases Import et Correction (mêmes conditions d'affichage qu'avant).
+    @ViewBuilder
+    private var entryFlags: some View {
+        if let delta = typedDelta {
+            if delta > 0 || markImport { importToggle }
+            if delta < 0 { correctionToggle }
+        }
+    }
+
+    /// 5.32 — revenir en arrière tout de suite après une saisie. 5.41 : bouton rond.
+    @ViewBuilder
+    private var entryUndoButton: some View {
+        if savedFlash && lastSaveUndoable {
+            Button {
+                store.undo()
+                withAppAnimation(Motion.quick) { savedFlash = false }
+            } label: {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(TilesTheme.ink)
+                    .frame(width: 40, height: 40)
+                    .overlay(Circle().stroke(TilesTheme.line, lineWidth: 1))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.pressable)
+            .help("Annuler l'enregistrement")
+            .accessibilityLabel("Annuler l'enregistrement")
+        }
+    }
+
+    private var entrySaveButton: some View {
+        Button(action: save) {
+            Text(savedFlash ? "Enregistré" : "Enregistrer")
+                .font(.system(size: 14, weight: .semibold))
+                // 5.41 — « Enregistré » : texte `onGreen` (le blanc tombait à 1,8:1 sur le vert du mode sombre)
+                .foregroundColor(savedFlash ? TilesTheme.onGreen : (canSave ? TilesTheme.onBlue : TilesTheme.muted))
+                .padding(.horizontal, 20)
+                .frame(height: 40)
+                // 5.32 — bouton inactif en gris neutre (l'accent atténué donnait un marron terne)
+                .background(Capsule().fill(savedFlash ? TilesTheme.green : (canSave ? TilesTheme.blue : TilesTheme.line)))
+                .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .disabled(!canSave)
+        .help(entryIsToday ? "Enregistrer le total du jour (⌘S)" : "Enregistrer le total du \(Self.dayMonth(entryDate)) (⌘S)")
     }
 
     private var canSave: Bool { inputInt != nil && chapter != nil }
@@ -860,16 +1052,11 @@ struct TilesDashboardView: View {
         Button { markImport.toggle() } label: {
             HStack(spacing: 5) {
                 Image(systemName: markImport ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 13))
+                    .font(.system(size: 12))
                 Text("Import")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
             }
-            .foregroundColor(markImport ? TilesTheme.ink : TilesTheme.muted)
-            .padding(.horizontal, 12)
-            .frame(height: 40)
-            .overlay(Capsule().stroke(TilesTheme.line, lineWidth: 1))
-            .contentShape(Capsule())
-            .fixedSize()
+            .modifier(TilesPillStyle(active: markImport))   // 5.41 — pastille 28 pt, comme la ligne des options
         }
         .buttonStyle(.pressable)
         .help("Cocher si ce texte vient d'ailleurs (import) : il s'ajoute au total du chapitre, sans compter comme écriture du jour")
@@ -882,16 +1069,11 @@ struct TilesDashboardView: View {
         Button { markCorrection.toggle() } label: {
             HStack(spacing: 5) {
                 Image(systemName: markCorrection ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 13))
+                    .font(.system(size: 12))
                 Text("Correction")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
             }
-            .foregroundColor(markCorrection ? TilesTheme.ink : TilesTheme.muted)
-            .padding(.horizontal, 12)
-            .frame(height: 40)
-            .overlay(Capsule().stroke(TilesTheme.line, lineWidth: 1))
-            .contentShape(Capsule())
-            .fixedSize()
+            .modifier(TilesPillStyle(active: markCorrection))   // 5.41 — pastille 28 pt, comme la ligne des options
         }
         .buttonStyle(.pressable)
         .help("Cocher si le total baisse parce que tu as retiré du texte en relisant : le jour compte pour la série")
