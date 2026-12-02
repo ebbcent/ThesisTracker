@@ -108,7 +108,7 @@ struct SupervisorReviewCard: View {
                 Button { showSendSheet = true } label: {
                     Label("Envoyer en relecture", systemImage: "paperplane.fill")
                         .font(.system(size: AppLook.fs(11), weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 10).padding(.vertical, 6)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -138,7 +138,7 @@ struct SupervisorReviewCard: View {
                 Button { showReceiveSheet = true } label: {
                     Label("Marquer reçu", systemImage: "envelope.open.fill")
                         .font(.system(size: AppLook.fs(11), weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 10).padding(.vertical, 6)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -219,7 +219,7 @@ struct SupervisorReviewCard: View {
             Button { showSendSheet = true } label: {
                 Label("Nouveau cycle de relecture", systemImage: "paperplane.fill")
                     .font(.system(size: AppLook.fs(11), weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(Color.accent)
                     .clipShape(Capsule())
@@ -291,7 +291,7 @@ private struct SendForReviewSheet: View {
                 } label: {
                     Text("Confirmer l'envoi")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 14).padding(.vertical, 7)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -348,7 +348,7 @@ private struct ReceiveReviewSheet: View {
                 } label: {
                     Text("Enregistrer")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 14).padding(.vertical, 7)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -395,7 +395,7 @@ private struct ReviewNotesSheet: View {
                 } label: {
                     Text("Enregistrer")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 14).padding(.vertical, 7)
                         .background(Color.accent)
                         .clipShape(Capsule())

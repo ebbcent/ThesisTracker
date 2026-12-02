@@ -162,7 +162,7 @@ struct BlockedSessionSheet: View {
                 } label: {
                     Text("Ajouter aux blockers du chapitre")
                         .font(.system(size: AppLook.fs(11), weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Color.accent)
                         .clipShape(Capsule())

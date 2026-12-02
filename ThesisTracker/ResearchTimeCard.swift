@@ -264,7 +264,7 @@ struct ResearchLogSheet: View {
 
                 Button("Enregistrer") { save() }
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 18).padding(.vertical, 8)
                     .background(totalMinutes > 0 ? Color.accent : Color.accent.opacity(0.4))
                     .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))

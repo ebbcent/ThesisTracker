@@ -181,7 +181,7 @@ struct TodayModeView: View {
                         Text("Lancer une session")
                             .font(.system(size: 13, weight: .semibold))
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 16).padding(.vertical, 10)
                     .background(Color.accent)
                     .clipShape(Capsule())

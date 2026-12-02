@@ -64,7 +64,7 @@ struct ChapterHistoryView: View {
                         Button(action: addManualNote) {
                             Image(systemName: "return")
                                 .font(.system(size: AppLook.fs(11), weight: .semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(AppLook.onAccent)
                                 .padding(6)
                                 .background(Color.accent)
                                 .clipShape(Circle())

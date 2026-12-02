@@ -75,7 +75,7 @@ struct OnboardingView: View {
                                     .font(.system(size: AppLook.fs(11), weight: .semibold))
                             }
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(AppLook.onAccent)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 10)
                             .background(Color.accent)

@@ -304,7 +304,7 @@ struct JournalSheet: View {
                 }
                 .buttonStyle(.pressable)
                 .font(.system(size: AppLook.fs(11), weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(AppLook.onAccent)
                 .padding(.horizontal, 10).padding(.vertical, 4)
                 .background(Color.accent)
                 .clipShape(Capsule())

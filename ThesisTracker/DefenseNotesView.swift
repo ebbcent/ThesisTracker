@@ -228,7 +228,7 @@ struct DefenseNotesSheet: View {
                             editingNoteId = nil
                         }
                         .buttonStyle(.pressable)
-                        .font(.system(size: AppLook.fs(11), weight: .semibold)).foregroundColor(.white)
+                        .font(.system(size: AppLook.fs(11), weight: .semibold)).foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .background(Color.accent)
                         .clipShape(Capsule())

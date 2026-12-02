@@ -404,7 +404,7 @@ struct OverviewView: View {
                             if isActive {
                                 Text("actif")
                                     .font(.system(size: AppLook.fs(10), weight: .semibold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(AppLook.onAccent)
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Color.accent.opacity(0.85))
                                     .clipShape(Capsule())

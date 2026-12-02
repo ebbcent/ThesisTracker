@@ -172,7 +172,7 @@ struct ImportView: View {
                             .lineLimit(1)
                         }
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 20).padding(.vertical, 10)
                         .background(canImport ? Color.accent : (importDone ? Color.accentGreen : Color.cardBorder))
                         .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))

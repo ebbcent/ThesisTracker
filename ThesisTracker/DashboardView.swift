@@ -394,7 +394,7 @@ struct DashboardView: View {
                         Image(systemName: "checkmark").font(.system(size: AppLook.fs(10), weight: .semibold))
                         Text("Terminer").font(.system(size: AppLook.fs(10), weight: .semibold))
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 9).padding(.vertical, 4)
                     .background(Color.accent)
                     .clipShape(Capsule())
@@ -2242,7 +2242,7 @@ struct DashboardView: View {
                     withAppAnimation(.easeOut(duration: 0.15)) { showSidebar = true }
                 }
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(AppLook.onAccent)
                 .padding(.horizontal, 20).padding(.vertical, 10)
                 .background(AppLook.buttonShape(10).fill(Color.accent)
                     .shadow(color: Color.accent.opacity(0.35), radius: 8, x: 0, y: 3))
@@ -2971,7 +2971,7 @@ struct DashboardCustomizeSheet: View {
                         dismiss()
                     }
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 20).padding(.vertical, 9)
                     .background(Color.accent)
                     .clipShape(AppLook.buttonShape(9))

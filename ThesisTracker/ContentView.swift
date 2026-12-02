@@ -363,8 +363,9 @@ extension ProjectTag {
         switch self {
         case .red:    return Color(red: 1.00, green: 0.27, blue: 0.23)
         case .orange: return Color(red: 1.00, green: 0.62, blue: 0.04)
-        case .yellow: return Color(red: 1.00, green: 0.84, blue: 0.04)
-        case .green:  return Color(red: 0.20, green: 0.84, blue: 0.29)
+        // 5.41 — jaune et vert plus soutenus en clair (le point jaune tombait à 1,4:1 sur fond papier)
+        case .yellow: return Color.adaptive(light: 0xC99A00, dark: 0xFFD60A, hcLight: 0x8A6A00, hcDark: 0xFFD60A)
+        case .green:  return Color.adaptive(light: 0x1E9E3A, dark: 0x33D64A, hcLight: 0x15803D, hcDark: 0x33D64A)
         case .blue:   return Color(red: 0.04, green: 0.52, blue: 1.00)
         case .purple: return Color(red: 0.72, green: 0.34, blue: 0.90)
         case .gray:   return Color(red: 0.60, green: 0.60, blue: 0.62)

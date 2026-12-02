@@ -96,7 +96,7 @@ struct ChapterCheckpointsSheet: View {
             Button { showSaveSheet = true } label: {
                 Label("Nouveau point", systemImage: "plus.circle.fill")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(Color.accent)
                     .clipShape(Capsule())
@@ -312,7 +312,7 @@ private struct SaveCheckpointSheet: View {
                 } label: {
                     Text("Créer le point")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 14).padding(.vertical, 7)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -385,7 +385,7 @@ struct CheckpointsWidget: View {
                         Text(chapter == nil ? "Ouvrir" : (checkpoints.isEmpty ? "Créer un point" : "Voir les points"))
                             .font(.system(size: AppLook.fs(11), weight: .semibold))
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(Color.accent)
                     .clipShape(Capsule())

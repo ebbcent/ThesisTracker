@@ -173,7 +173,7 @@ struct SelfReviewSheet: View {
             } label: {
                 Text("Enregistrer")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Color.accent)
                     .clipShape(Capsule())

@@ -552,7 +552,7 @@ struct PaperDashboardView: View {
                 withAppAnimation(.easeOut(duration: 0.15)) { showSidebar = true }
             }
             .font(.system(size: 13, weight: .medium))
-            .foregroundColor(.white)
+            .foregroundColor(AppLook.onAccent)
             .padding(.horizontal, 20).padding(.vertical, 9)
             .background(AppLook.buttonShape(9).fill(Color.accent))
             .buttonStyle(.pressable)

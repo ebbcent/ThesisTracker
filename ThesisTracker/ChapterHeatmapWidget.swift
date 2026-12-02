@@ -27,7 +27,7 @@ struct ChapterHeatmapWidget: View {
                     Spacer()
                     Button { showSheet = true } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.system(size: 11))
+                            .font(.system(size: AppLook.fs(11)))
                             .foregroundColor(.labelMuted)
                     }
                     .buttonStyle(.pressable)
@@ -39,14 +39,14 @@ struct ChapterHeatmapWidget: View {
                     miniMatrix(project: project, days: 56)
                     HStack(spacing: 6) {
                         Text("8 sem.")
-                            .font(.system(size: 10))
+                            .font(.system(size: AppLook.fs(10)))
                             .foregroundColor(.labelFaint)
                         Spacer()
                         legendCell(0); legendCell(1); legendCell(2); legendCell(3); legendCell(4)
                     }
                 } else {
                     Text("Aucun chapitre dans le projet actif")
-                        .font(.system(size: 11))
+                        .font(.system(size: AppLook.fs(11)))
                         .foregroundColor(.labelMuted)
                 }
             }
@@ -64,7 +64,7 @@ struct ChapterHeatmapWidget: View {
             }
             if project.chapters.count > 6 {
                 Text("+ \(project.chapters.count - 6) chapitre\(project.chapters.count - 6 > 1 ? "s" : "")")
-                    .font(.system(size: 10))
+                    .font(.system(size: AppLook.fs(10)))
                     .foregroundColor(.labelFaint)
             }
         }
@@ -160,7 +160,7 @@ struct ChapterHeatmapSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Heatmap par chapitre").font(.system(size: 16, weight: .semibold))
                 Text("\(project?.name ?? "") · \(rangeDays) jours")
-                    .font(.system(size: 11)).foregroundColor(.labelMuted)
+                    .font(.system(size: AppLook.fs(11))).foregroundColor(.labelMuted)
             }
             Spacer()
             Picker("", selection: $rangeDays) {
@@ -195,7 +195,7 @@ struct ChapterHeatmapSheet: View {
                     .lineLimit(1)
                 let totalChars = totals.values.reduce(0, +)
                 Text("\(totalChars.formatted()) signes sur la période")
-                    .font(.system(size: 10))
+                    .font(.system(size: AppLook.fs(10)))
                     .foregroundColor(.labelMuted)
             }
             .frame(width: 160, alignment: .leading)

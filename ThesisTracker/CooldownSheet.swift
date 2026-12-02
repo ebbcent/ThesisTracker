@@ -117,7 +117,7 @@ struct CooldownSheet: View {
                 } label: {
                     Text(focusStep == 2 ? "Voir le résumé" : "Continuer")
                         .font(.system(size: AppLook.fs(11), weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Color.accent)
                         .clipShape(Capsule())
@@ -167,7 +167,7 @@ struct CooldownSheet: View {
             } label: {
                 Text("Enregistrer")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Color.accent)
                     .clipShape(Capsule())

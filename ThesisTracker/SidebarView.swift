@@ -415,7 +415,7 @@ struct SidebarView: View {
                                 Image(systemName: "plus.circle.fill").font(.system(size: AppLook.fs(11)))
                                 Text("Nouveau projet").font(.system(size: AppLook.fs(11), weight: .semibold))
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(AppLook.onAccent)
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .background(Color.accent)
                             .clipShape(Capsule())
@@ -841,7 +841,7 @@ struct SidebarView: View {
                 if count > 0 {
                     Text("\(count)")
                         .font(.system(size: AppLook.fs(10), weight: .bold, design: AppLook.fontDesign))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppLook.onAccent)
                         .padding(.horizontal, 4).padding(.vertical, 1)
                         .background(Capsule().fill(Color.accentWarm))
                         .offset(x: 4, y: -4)
@@ -1029,7 +1029,7 @@ struct FolderFormView: View {
                         guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
                         onSave()
                     }
-                    .font(.system(size: 13, weight: .semibold)).foregroundColor(.white)
+                    .font(.system(size: 13, weight: .semibold)).foregroundColor(AppLook.onAccent)
                     .padding(.horizontal, 22).padding(.vertical, 10)
                     .background(!name.trimmingCharacters(in: .whitespaces).isEmpty ? Color.accent : Color.cardBorder)
                     .clipShape(RoundedRectangle(cornerRadius: AppLook.r(10, 14), style: .continuous))
@@ -1348,11 +1348,11 @@ struct FolderSidebarRow: View {
         )
         .draggable("pf:\(folder.id.uuidString)") {
             HStack(spacing: 6) {
-                Image(systemName: "folder.fill").font(.system(size: AppLook.fs(11))).foregroundColor(.white)
+                Image(systemName: "folder.fill").font(.system(size: AppLook.fs(11))).foregroundColor(AppLook.onAccent)
                 Text(folder.name).font(.system(size: 12, weight: .medium))
             }
             .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(Color.accent.opacity(0.85)).foregroundColor(.white)
+            .background(Color.accent.opacity(0.85)).foregroundColor(AppLook.onAccent)
             .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
         }
         .dropDestination(for: String.self) { items, _ in
@@ -1860,7 +1860,7 @@ struct ProjectSidebarRow: View {
                     Text(project.name).font(.system(size: 12, weight: .medium))
                 }
                 .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(Color.accent.opacity(0.85)).foregroundColor(.white)
+                .background(Color.accent.opacity(0.85)).foregroundColor(AppLook.onAccent)
                 .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12), style: .continuous))
             }
             // Drop target : (a) réordonner les projets, (b) déplacer un (ou plusieurs) chapitres vers ce projet
@@ -1930,7 +1930,7 @@ struct ProjectSidebarRow: View {
                                             .font(.system(size: AppLook.fs(11), weight: .medium))
                                     }
                                     .padding(.horizontal, 10).padding(.vertical, 6)
-                                    .background(Color.accentWarm.opacity(0.85)).foregroundColor(.white)
+                                    .background(Color.accentWarm.opacity(0.85)).foregroundColor(AppLook.onAccent)
                                     .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                                 }
                                 .dropDestination(for: String.self) { items, _ in
@@ -1978,11 +1978,11 @@ struct ProjectSidebarRow: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: "folder.fill")
                                         .font(.system(size: AppLook.fs(11)))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(AppLook.onAccent)
                                     Text(folder.name).font(.system(size: AppLook.fs(11), weight: .medium))
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 6)
-                                .background(Color.accent.opacity(0.85)).foregroundColor(.white)
+                                .background(Color.accent.opacity(0.85)).foregroundColor(AppLook.onAccent)
                                 .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                             }
                         }
@@ -2300,11 +2300,11 @@ private struct ChapterFolderSidebarRow: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: "folder.fill")
                                         .font(.system(size: AppLook.fs(11)))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(AppLook.onAccent)
                                     Text(sub.name).font(.system(size: AppLook.fs(11), weight: .medium))
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 6)
-                                .background(Color.accent.opacity(0.85)).foregroundColor(.white)
+                                .background(Color.accent.opacity(0.85)).foregroundColor(AppLook.onAccent)
                                 .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                             }
                         }
@@ -2342,7 +2342,7 @@ private struct ChapterFolderSidebarRow: View {
                                             .font(.system(size: AppLook.fs(11), weight: .medium))
                                     }
                                     .padding(.horizontal, 10).padding(.vertical, 6)
-                                    .background(Color.accentWarm.opacity(0.85)).foregroundColor(.white)
+                                    .background(Color.accentWarm.opacity(0.85)).foregroundColor(AppLook.onAccent)
                                     .clipShape(RoundedRectangle(cornerRadius: AppLook.r(7, 10), style: .continuous))
                                 }
                             }
