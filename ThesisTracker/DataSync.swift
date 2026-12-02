@@ -200,6 +200,9 @@ enum DataSync {
                 var kept = entry.totalCount > existing.totalCount ? entry : existing
                 let other = entry.totalCount > existing.totalCount ? existing : entry
                 if (kept.note ?? "").isEmpty, let note = other.note, !note.isEmpty { kept.note = note }
+                // 5.40 — les marques de l'autre copie ne se perdent plus
+                if other.isImport { kept.isImport = true }
+                if other.isCorrection { kept.isCorrection = true }
                 existing = kept
                 byDate[entry.date] = existing
             } else {

@@ -101,6 +101,7 @@ struct FragmentsSheet: View {
     @State private var newText: String = ""
     @State private var showArchived: Bool = false
     @State private var movePickerFor: UUID? = nil
+    @State private var editingFragment: Fragment? = nil
 
     private var fragments: [Fragment] {
         showArchived ? store.data.fragments.filter { $0.archivedAt != nil }.sorted { $0.createdAt > $1.createdAt }
@@ -120,6 +121,9 @@ struct FragmentsSheet: View {
             }
         }
         .sheetFrame(width: 540, height: 600)
+        .sheet(item: $editingFragment) { fragment in
+            EditFragmentSheet(store: store, fragment: fragment)
+        }
     }
 
     private var header: some View {
@@ -214,6 +218,14 @@ struct FragmentsSheet: View {
                     .font(.system(size: AppLook.fs(10), weight: .medium))
                     .foregroundColor(.labelMuted.opacity(0.7))
                 Spacer()
+                Button { editingFragment = fragment } label: {
+                    Image(systemName: "pencil")
+                        .font(.system(size: AppLook.fs(11)))
+                        .foregroundColor(.labelMuted.opacity(0.6))
+                }
+                .buttonStyle(.pressable)
+                .help("Modifier le texte et les tags")
+                .accessibilityLabel("Modifier le fragment")
                 if fragment.archivedAt == nil {
                     Menu {
                         if let project = store.activeProject {
@@ -261,7 +273,121 @@ struct FragmentsSheet: View {
             Text(fragment.content)
                 .font(.system(size: 12))
                 .foregroundColor(fragment.archivedAt == nil ? .primary : .labelMuted)
+                .contentShape(Rectangle())
+                .onTapGesture { editingFragment = fragment }
+                .help("Cliquer pour modifier")
+            if !fragment.tags.isEmpty {
+                HStack(spacing: 4) {
+                    ForEach(fragment.tags, id: \.self) { tag in
+                        Text("#\(tag)")
+                            .font(.system(size: AppLook.fs(10), weight: .medium))
+                            .foregroundColor(Color.semAmber)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Color.semAmber.opacity(0.12))
+                            .clipShape(Capsule())
+                    }
+                }
+            }
         }
         .padding(.horizontal, 18).padding(.vertical, 10)
+        .contextMenu {
+            Button("Modifier…") { editingFragment = fragment }
+            if fragment.archivedAt == nil {
+                Button("Archiver") { store.archiveFragment(fragment.id) }
+            } else {
+                Button("Restaurer") { store.unarchiveFragment(fragment.id) }
+            }
+            Divider()
+            Button("Supprimer", role: .destructive) { store.deleteFragment(fragment.id) }
+        }
+    }
+}
+
+// MARK: - Modification d'un fragment (texte et tags)
+
+struct EditFragmentSheet: View {
+    @ObservedObject var store: DataStore
+    let fragment: Fragment
+    @Environment(\.dismiss) private var dismiss
+    @State private var content: String
+    @State private var tagsText: String
+
+    init(store: DataStore, fragment: Fragment) {
+        self.store = store
+        self.fragment = fragment
+        _content = State(initialValue: fragment.content)
+        _tagsText = State(initialValue: fragment.tags.joined(separator: ", "))
+    }
+
+    /// « thèse, #archives,  Rex , thèse » → ["thèse", "archives", "Rex"] :
+    /// séparés par des virgules, « # » de tête retiré, vides et doublons écartés.
+    static func parseTags(_ text: String) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for part in text.split(separator: ",") {
+            var tag = part.trimmingCharacters(in: .whitespacesAndNewlines)
+            while tag.hasPrefix("#") { tag.removeFirst() }
+            tag = tag.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !tag.isEmpty, !seen.contains(tag.lowercased()) else { continue }
+            seen.insert(tag.lowercased())
+            result.append(tag)
+        }
+        return result
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Modifier le fragment")
+                    .font(.system(size: 15, weight: .semibold))
+                Spacer()
+                Text(fragment.createdAt)
+                    .font(.system(size: AppLook.fs(10), weight: .medium))
+                    .foregroundColor(.labelMuted.opacity(0.7))
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Texte").font(.system(size: AppLook.fs(11), weight: .medium)).foregroundColor(.labelMuted)
+                TextEditor(text: $content)
+                    .font(.system(size: 12))
+                    .frame(minHeight: 120)
+                    .padding(6)
+                    .background(Color.fieldBg)
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Tags (séparés par des virgules)")
+                    .font(.system(size: AppLook.fs(11), weight: .medium))
+                    .foregroundColor(.labelMuted)
+                TextField("ex. citation, chapitre 4, à vérifier", text: $tagsText)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12))
+                    .padding(8)
+                    .background(Color.fieldBg)
+                    .clipShape(RoundedRectangle(cornerRadius: AppLook.r(8, 12)))
+            }
+            HStack {
+                Button("Annuler") { dismiss() }
+                    .buttonStyle(.pressable)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                Spacer()
+                Button {
+                    store.updateFragment(fragment.id,
+                                         content: content,
+                                         tags: Self.parseTags(tagsText))
+                    dismiss()
+                } label: {
+                    Text("Enregistrer")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 14).padding(.vertical, 7)
+                        .background(Color.semAmber)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.pressable)
+                .disabled(content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding(20)
+        .frame(width: 460)
     }
 }

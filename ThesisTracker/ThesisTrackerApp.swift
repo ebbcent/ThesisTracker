@@ -255,6 +255,10 @@ struct ThesisTrackerApp: App {
                 Button("Aujourd'hui  (⇧⌘J)") { NotificationCenter.default.post(name: .showTodayMode, object: nil) }
                 Button("Mode panne  (⇧⌘D)") { NotificationCenter.default.post(name: .showBlockedSession, object: nil) }
                 Button("Sanctuaire  (⌥⇧⌘K)") { NotificationCenter.default.post(name: .showSanctuary, object: nil) }
+                Divider()
+                // 5.40 — pour les réunions avec le directeur (n'était accessible que par ⌥⌘P)
+                Button("Présentation  (⌥⌘P)") { NotificationCenter.default.post(name: .showPresentation, object: nil) }
+                Button("Notes du chapitre") { NotificationCenter.default.post(name: .showChapterNotes, object: nil) }
             }
         }
 

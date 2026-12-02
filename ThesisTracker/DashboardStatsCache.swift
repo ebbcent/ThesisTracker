@@ -14,7 +14,7 @@ struct DashboardStatsCache {
 
     init(store: DataStore) {
         dataVersion = store.dataVersion
-        let totals = store.dailyTotals()
+        let totals = store.writtenTotals()   // 5.40 : record et moyenne sans les imports
         let cal = DataStore.gregorianCal
         let today = Date()
 

@@ -105,7 +105,7 @@ struct ThesisReportSheet: View {
 
     private func generateReport() -> String {
         let cal    = Calendar(identifier: .gregorian)
-        let totals = store.dailyTotals()
+        let totals = store.writtenTotals()   // 5.40 : sans les imports
 
         // ── Stats 30 jours ──────────────────────
         var monthChars      = 0

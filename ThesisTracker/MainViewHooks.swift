@@ -11,6 +11,7 @@ struct BlockedSessionAndTodayHooks: ViewModifier {
     @Binding var showSanctuary: Bool
     @Binding var showCooldown: Bool
     @Binding var selectedNav: NavItem
+    @State private var showChapterNotes = false   // 5.40
 
     func body(content: Content) -> some View {
         content
@@ -24,12 +25,20 @@ struct BlockedSessionAndTodayHooks: ViewModifier {
                         withAppAnimation(.easeOut(duration: 0.15)) { showCommandPalette = true }
                     },
                     onShowChapterNotes: {
-                        withAppAnimation(.easeInOut(duration: 0.15)) { selectedNav = .dashboard }
+                        // 5.40 — ouvre les notes du chapitre (accessibles aussi en Tuiles)
+                        showBlockedSession = false
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showChapterNotes = true }
                     }
                 )
             }
             .sheet(isPresented: $showCooldown) {
                 CooldownSheet(store: store)
+            }
+            .sheet(isPresented: $showChapterNotes) {
+                ChapterNotesSheet(store: store)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .showChapterNotes)) { _ in
+                showChapterNotes = true
             }
             .onReceive(NotificationCenter.default.publisher(for: .showTodayMode)) { _ in
                 withAppAnimation(.easeOut(duration: 0.15)) { showTodayMode = true }

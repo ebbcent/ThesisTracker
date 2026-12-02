@@ -16,6 +16,9 @@ extension Notification.Name {
     static let showBlockedSession   = Notification.Name("showBlockedSession")   // Mode panne
     static let showSanctuary        = Notification.Name("showSanctuary")        // Mode Sanctuaire
     static let showCooldown         = Notification.Name("showCooldown")         // Cooldown post-session
+    static let showPresentation     = Notification.Name("showPresentation")     // 5.40 — mode Présentation (⌥⌘P)
+    static let showChapterNotes     = Notification.Name("showChapterNotes")     // 5.40 — notes du chapitre actif
+    static let navigateToDeadlines  = Notification.Name("navigateToDeadlines")  // 5.40 — tuile Échéance
 }
 
 enum NavItem: String, CaseIterable, Identifiable {
@@ -314,90 +317,6 @@ struct MainView: View {
         }
     }
 
-    @ViewBuilder
-    private func iCloudConflictBanner(conflict: DataStore.iCloudConflict) -> some View {
-        let fmt: DateFormatter = {
-            let f = DateFormatter(); f.dateStyle = .short; f.timeStyle = .short
-            f.locale = Locale(identifier: "fr_FR"); return f
-        }()
-        let localEntries  = conflict.localData.projects.flatMap(\.chapters).flatMap(\.entries).count
-        let iCloudEntries = conflict.iCloudData.projects.flatMap(\.chapters).flatMap(\.entries).count
-
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Image(systemName: "exclamationmark.icloud.fill")
-                    .font(.system(size: 18))
-                    .foregroundColor(.semOrange)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Conflit iCloud détecté")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.primary)
-                    Text("Deux versions différentes du fichier existent. Laquelle conserver ?")
-                        .font(.system(size: 11))
-                        .foregroundColor(.labelMuted)
-                }
-                Spacer()
-                Button { store.pendingConflict = nil } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11)).foregroundColor(.labelMuted)
-                        .padding(5).background(Color.cardBg).clipShape(Circle())
-                }
-                .buttonStyle(.pressable)
-                .help("Fermer l’alerte de conflit")
-                .accessibilityLabel("Fermer l’alerte de conflit")
-            }
-
-            HStack(spacing: 10) {
-                conflictVersionCard(
-                    title: "Local",
-                    icon: "internaldrive.fill",
-                    color: .accent,
-                    entries: localEntries,
-                    modified: fmt.string(from: conflict.localModified)
-                ) { store.resolveConflict(keepLocal: true) }
-
-                conflictVersionCard(
-                    title: "iCloud",
-                    icon: "icloud.fill",
-                    color: Color.semBlue,
-                    entries: iCloudEntries,
-                    modified: fmt.string(from: conflict.iCloudModified)
-                ) { store.resolveConflict(keepLocal: false) }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: 500)
-        .background(
-            FloatingSurface(radius: 16)   // 5.27 : verre en Tuiles
-                .shadow(color: .black.opacity(0.16), radius: 8, x: 0, y: 3)
-        )
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.orange.opacity(0.30), lineWidth: 1))
-    }
-
-    @ViewBuilder
-    private func conflictVersionCard(title: String, icon: String, color: Color, entries: Int, modified: String, action: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 12)).foregroundColor(color)
-                Text(title).font(.system(size: 12, weight: .semibold)).foregroundColor(.primary)
-            }
-            Text("\(entries) entrées").font(.system(size: 11, design: .monospaced)).foregroundColor(.labelMuted)
-            Text(modified).font(.system(size: 10)).foregroundColor(.labelMuted)
-            Button("Garder \(title)") { action() }
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white)
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(color)
-                .clipShape(RoundedRectangle(cornerRadius: 7))
-                .buttonStyle(.pressable)
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(color.opacity(0.07))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(color.opacity(0.20), lineWidth: 1))
-    }
-
     var body: some View {
         HStack(spacing: 0) {
             navRail
@@ -483,6 +402,7 @@ struct MainView: View {
         .onReceive(NotificationCenter.default.publisher(for: .showExport))            { _ in showExport = true }
         .onReceive(NotificationCenter.default.publisher(for: .navigateToDashboard))   { _ in withAppAnimation(.easeInOut(duration: 0.2)) { selectedNav = .dashboard } }
         .onReceive(NotificationCenter.default.publisher(for: .navigateToTimer))   { _ in withoutAnimation { selectedNav = .timer } }
+        .onReceive(NotificationCenter.default.publisher(for: .navigateToDeadlines)) { _ in withoutAnimation { selectedNav = .deadlines } }   // 5.40
         .onReceive(NotificationCenter.default.publisher(for: .navigateToProfessor))   { _ in withAppAnimation(.easeInOut(duration: 0.2)) { selectedNav = .professor } }
         .onReceive(store.$showDailySummary) { show in
             // handled via overlay below
@@ -545,17 +465,6 @@ struct MainView: View {
         }
         .appAnimation(.easeOut(duration: 0.22), value: store.showWeeklyReportPrompt)
 
-        // #70 — iCloud conflict resolution
-        .overlay(alignment: .bottom) {
-            if let conflict = store.pendingConflict {
-                iCloudConflictBanner(conflict: conflict)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .zIndex(96)
-                    .padding(.bottom, store.showWeeklyReportPrompt ? 100 : 28)
-            }
-        }
-        .appAnimation(.easeOut(duration: 0.22), value: store.pendingConflict != nil)
-
         // V5 — Overlays immersifs : mode focus (⌘⇧I) et sprint (⌘⇧T)
         .overlay { immersiveOverlays }
         .onReceive(NotificationCenter.default.publisher(for: .showFocusWriting)) { _ in
@@ -590,6 +499,7 @@ struct MainView: View {
             ExportView(store: store)
         }
         // #58 — Mode présentation (⌥⌘P)
+        .onReceive(NotificationCenter.default.publisher(for: .showPresentation)) { _ in showPresentation = true }   // 5.40
         .sheet(isPresented: $showPresentation) {
             PresentationModeView(store: store)
         }

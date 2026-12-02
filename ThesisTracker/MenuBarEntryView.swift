@@ -6,11 +6,27 @@ struct MenuBarEntryView: View {
 
     @State private var inputText: String = ""
     @State private var savedConfirmation = false
-    @State private var selectedDate: Date = Date()
+    /// 5.40 — nil = aujourd'hui, recalculé à chaque saisie (la date ne se fige plus après minuit).
+    @State private var pastDate: Date? = nil
+    @State private var markImport = false
+    @State private var markCorrection = false
 
     private var today: String { DataStore.today }
-    private var selectedDateStr: String { DataStore.dateString(from: selectedDate) }
-    private var isToday: Bool { selectedDateStr == today }
+    private var selectedDateStr: String { pastDate.map(DataStore.dateString(from:)) ?? today }
+    private var isToday: Bool { pastDate == nil }
+    private var isYesterday: Bool { pastDate.map { Calendar.current.isDateInYesterday($0) } ?? false }
+
+    /// 5.40 — total de référence : la saisie du jour choisi, sinon le dernier total d'avant.
+    private var referenceTotal: Int {
+        guard let chapter = activeChapter else { return 0 }
+        return chapter.entryForDate(selectedDateStr)?.totalCount ?? chapter.previousTotal(before: selectedDateStr)
+    }
+
+    private var pendingDelta: Int? {
+        guard let n = inputInt else { return nil }
+        let delta = store.charsFromInput(n) - referenceTotal
+        return delta == 0 ? nil : delta
+    }
     private var activeProject: Project? { store.activeProject }
     private var activeChapter: Chapter? { store.activeChapter }
 
@@ -85,14 +101,17 @@ struct MenuBarEntryView: View {
                     // Entrée chiffre
                     HStack(spacing: 8) {
                         TextField(
-                            activeChapter.map { "\($0.entryForDate(selectedDateStr)?.totalCount ?? 0)" } ?? "0",
+                            "\(store.inputFromChars(referenceTotal))",
                             text: $inputText
                         )
                         .font(.system(size: 18, weight: .bold))
                         .textFieldStyle(.plain)
                         .foregroundColor(.primary)
                         .onSubmit { saveEntry() }
-                        .onAppear { refreshInput() }
+                        .onAppear {
+                            pastDate = nil   // 5.40 : chaque ouverture repart sur aujourd'hui
+                            refreshInput()
+                        }
                         .accessibilityLabel(store.data.useWordCount ? "Total de mots pour \(activeChapter?.name ?? "ce chapitre")" : "Total de caractères pour \(activeChapter?.name ?? "ce chapitre")")
 
                         Text(store.data.useWordCount ? "mots" : "signes")
@@ -108,6 +127,23 @@ struct MenuBarEntryView: View {
                         .buttonStyle(.pressable)
                         .disabled(inputInt == nil)
                         .accessibilityLabel(savedConfirmation ? "Saisie enregistrée" : "Enregistrer la saisie")
+                    }
+
+                    // 5.40 — écart et cases, comme sur l'accueil
+                    if let delta = pendingDelta {
+                        Text((delta > 0 ? "+" : "−") + store.formatCountShort(abs(delta)) + (delta > 0 ? " à ajouter" : " à retirer"))
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundColor(delta > 0 ? .accentGreen : .accentWarm)
+                    }
+                    if markImport || (pendingDelta ?? 0) > 0 {
+                        Toggle("Import (ne compte pas comme écriture du jour)", isOn: $markImport)
+                            .toggleStyle(.checkbox)
+                            .font(.system(size: 10))
+                    }
+                    if (pendingDelta ?? 0) < 0 {
+                        Toggle("Correction (le jour compte pour la série)", isOn: $markCorrection)
+                            .toggleStyle(.checkbox)
+                            .font(.system(size: 10))
                     }
 
                     // Progress aujourd'hui
@@ -355,7 +391,7 @@ struct MenuBarEntryView: View {
                 icon: "folder.fill",
                 iconColor: .accent,
                 placeholder: "Choisir un projet",
-                items: store.data.projects.map { (id: $0.id, name: $0.name) },
+                items: store.data.projects.filter { !$0.isArchived }.map { (id: $0.id, name: $0.name) },
                 selectedId: store.data.activeProjectId
             ) { id in
                 store.data.activeProjectId = id
@@ -364,12 +400,12 @@ struct MenuBarEntryView: View {
             }
         }
 
-        if let project = activeProject, project.chapters.count > 1 {
+        if let project = activeProject, project.chapters.filter({ !$0.isArchived }).count > 1 {
             CompactDropdownPicker(
                 icon: "book.closed.fill",
                 iconColor: .accentWarm,
                 placeholder: "Choisir un chapitre",
-                items: project.chapters.map { (id: $0.id, name: $0.name) },
+                items: project.chapters.filter { !$0.isArchived }.map { (id: $0.id, name: $0.name) },
                 selectedId: project.activeChapterId
             ) { id in
                 if let idx = store.data.projects.firstIndex(where: { $0.id == project.id }) {
@@ -398,14 +434,20 @@ struct MenuBarEntryView: View {
     private var dateToggle: some View {
         HStack(spacing: 6) {
             dateChip("Aujourd'hui", isSelected: isToday) {
-                selectedDate = Date()
+                pastDate = nil
                 refreshInput()
             }
-            dateChip("Hier", isSelected: !isToday) {
+            dateChip("Hier", isSelected: isYesterday) {
                 let cal = Calendar(identifier: .gregorian)
-                selectedDate = cal.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+                pastDate = cal.date(byAdding: .day, value: -1, to: Date())
                 refreshInput()
             }
+            // 5.40 — n'importe quel jour passé, comme sur l'accueil
+            CompactDatePicker(date: Binding(
+                get: { pastDate ?? Date() },
+                set: { pastDate = Calendar.current.isDateInToday($0) ? nil : $0; refreshInput() }
+            ), maxDate: Date())
+                .fixedSize()
             Spacer()
             if !isToday {
                 Label("Entrée passée", systemImage: "clock.arrow.circlepath")
@@ -511,10 +553,13 @@ struct MenuBarEntryView: View {
     // MARK: - Actions
 
     private func saveEntry() {
-        guard let count = inputInt,
+        guard let typed = inputInt,
               let chapter = activeChapter,
               let project = activeProject else { return }
-        store.setTotalForDate(count, for: chapter.id, in: project.id, date: selectedDateStr)
+        let count = store.charsFromInput(typed)   // 5.40 : mode mots → signes
+        let isCorrection = markCorrection && count < referenceTotal
+        store.setTotalForDate(count, for: chapter.id, in: project.id, date: selectedDateStr, isCorrection: isCorrection)
+        store.setEntryImport(markImport, chapterId: chapter.id, date: selectedDateStr)
         withAppAnimation { savedConfirmation = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             withAppAnimation { savedConfirmation = false }
@@ -523,7 +568,10 @@ struct MenuBarEntryView: View {
 
     private func refreshInput() {
         guard let chapter = activeChapter else { inputText = ""; return }
-        inputText = chapter.entryForDate(selectedDateStr).map { "\($0.totalCount)" } ?? ""
+        let entry = chapter.entryForDate(selectedDateStr)
+        inputText = entry.map { "\(store.inputFromChars($0.totalCount))" } ?? ""
+        markImport = entry?.isImport ?? false
+        markCorrection = entry?.isCorrection ?? false
     }
 
     private func openMainWindow() {

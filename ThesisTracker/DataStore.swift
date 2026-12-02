@@ -1032,7 +1032,8 @@ class DataStore: ObservableObject {
         let startStr = DataStore.dateString(from: monthStart)
         let endStr   = DataStore.dateString(from: now)
         // 5.26 — somme de ce qui a été écrit chaque jour (l'ancien calcul additionnait les totaux cumulés)
-        let value = dailyTotals()
+        // 5.40 — sans les imports, comme le récap du mois
+        let value = writtenTotals()
             .filter { $0.key >= startStr && $0.key <= endStr }
             .reduce(0) { $0 + $1.value }
         _currentCalMonthProgressCache = (dataVersion, value)
@@ -1047,12 +1048,10 @@ class DataStore: ObservableObject {
         guard let monthStart = cal.dateInterval(of: .month, for: now)?.start else { return 0 }
         let startStr = DataStore.dateString(from: monthStart)
         let endStr   = DataStore.dateString(from: now)
-        let dates = data.projects
-            .flatMap(\.chapters)
-            .flatMap(\.entries)
-            .filter { $0.date >= startStr && $0.date <= endStr && $0.totalCount > 0 }
-            .map(\.date)
-        let value = Set(dates).count
+        // 5.40 — jours où du texte a été ajouté (une saisie sans ajout ne compte plus)
+        let value = writtenTotals()
+            .filter { $0.key >= startStr && $0.key <= endStr && $0.value > 0 }
+            .count
         _activeDaysThisMonthCache = (dataVersion, value)
         return value
     }
@@ -1070,7 +1069,7 @@ class DataStore: ObservableObject {
     /// Inclut les jours à zéro pour une moyenne réaliste.
     var sevenDayAverage: Int {
         let cal = DataStore.gregorianCal
-        let totals = dailyTotals()
+        let totals = writtenTotals()   // 5.40 : sans les imports
         var sum = 0
         let now = Date()
         for i in 0..<7 {
@@ -1774,11 +1773,6 @@ class DataStore: ObservableObject {
         save()
     }
 
-    /// Renvoie l'ensemble des chapitres archivés du projet (utilisé par la section Archives).
-    func archivedChapters(in projectId: UUID) -> [Chapter] {
-        data.projects.first(where: { $0.id == projectId })?.chapters.filter { $0.isArchived } ?? []
-    }
-
     /// Bascule l'épinglage d'un projet
     func toggleProjectPinned(_ projectId: UUID) {
         guard let idx = data.projects.firstIndex(where: { $0.id == projectId }) else { return }
@@ -2184,24 +2178,6 @@ class DataStore: ObservableObject {
               !data.projects[projIdx].chapters[chapIdx].supervisorReviews.isEmpty else { return }
         data.projects[projIdx].chapters[chapIdx].supervisorReviews.removeLast()
         save()
-    }
-
-    /// Tous les chapitres en attente de retour directeur (état `.sent`).
-    var chaptersAwaitingReview: [(project: Project, chapter: Chapter)] {
-        data.projects.flatMap { project in
-            project.chapters.compactMap { chapter -> (project: Project, chapter: Chapter)? in
-                chapter.reviewState == .sent ? (project, chapter) : nil
-            }
-        }
-    }
-
-    /// Tous les chapitres avec un retour reçu mais pas encore intégré (état `.received`).
-    var chaptersWithUnaddressedFeedback: [(project: Project, chapter: Chapter)] {
-        data.projects.flatMap { project in
-            project.chapters.compactMap { chapter -> (project: Project, chapter: Chapter)? in
-                chapter.reviewState == .received ? (project, chapter) : nil
-            }
-        }
     }
 
     // MARK: - Points de sauvegarde du chapitre (#3)
@@ -2668,7 +2644,7 @@ class DataStore: ObservableObject {
     @discardableResult
     func generateMonthlyReportIfNeeded(for monthKey: String) -> MonthlyReport? {
         guard data.monthlyReports.first(where: { $0.monthKey == monthKey }) == nil else { return nil }
-        let totals = dailyTotals()
+        let totals = writtenTotals()   // 5.40 : sans les imports, comme le récap du mois
         let monthly = totals.filter { $0.key.hasPrefix(monthKey) }
         let chars = monthly.values.reduce(0, +)
         let activeDays = monthly.values.filter { $0 > 0 }.count
@@ -2947,7 +2923,8 @@ class DataStore: ObservableObject {
                 var incByDate: [String: Int] = [:]
                 for entry in sorted {
                     let inc = max(0, entry.totalCount - prev)
-                    if inc > 0 { incByDate[entry.date] = inc }
+                    // 5.40 — un import n'est pas un rythme d'écriture (sinon fin du chapitre « demain »)
+                    if inc > 0 && !entry.isImport { incByDate[entry.date] = inc }
                     prev = entry.totalCount
                 }
                 var increments: [Int] = []
@@ -3078,7 +3055,7 @@ class DataStore: ObservableObject {
                     let delta = entry.totalCount - previous
                     previous = entry.totalCount
                     if entry.isImport { continue }   // 5.35 : une saisie cochée « import » n'est pas de l'écriture
-                    out[entry.date, default: 0] += delta
+                    out[entry.date, default: 0] += max(0, delta)   // 5.40 : une correction ne retire rien (règle 5.8)
                 }
             }
         }
@@ -3691,7 +3668,7 @@ class DataStore: ObservableObject {
 
     private func checkDailyRecord() {
         let udKey = "toastedDailyRecord"
-        let totals = dailyTotals()
+        let totals = writtenTotals()   // 5.40 : un import ne fait pas de record
         let todayValue = totals[DataStore.today] ?? 0
         // Record uniquement si on bat le précédent et au-delà d'un seuil minimal (1000 car)
         guard todayValue >= 1000 else { return }
@@ -3867,9 +3844,11 @@ class DataStore: ObservableObject {
             let challenge = data.weeklyChallenges[existing]
             let udKey = "challengeTargetAdjustedWeeks"
             var adjusted = Set(UserDefaults.standard.array(forKey: udKey) as? [String] ?? [])
-            if challenge.kind == .streak, !challenge.isCompleted, !adjusted.contains(key) {
+            // 5.40 — la marque voyage avec le défi (data.json) : l'autre Mac ne réajuste plus une seconde fois
+            if challenge.kind == .streak, !challenge.isCompleted, !adjusted.contains(key), challenge.targetAdjusted != true {
                 adjusted.insert(key)
                 UserDefaults.standard.set(Array(adjusted), forKey: udKey)
+                data.weeklyChallenges[existing].targetAdjusted = true
                 let reachable = reachableStreakThisWeek
                 if challenge.target > reachable { data.weeklyChallenges[existing].target = reachable }
             }
@@ -4429,64 +4408,6 @@ class DataStore: ObservableObject {
         return f.string(from: Date())
     }
 
-    // MARK: - #70 iCloud conflict detection
-
-    struct iCloudConflict {
-        let localURL: URL
-        let iCloudURL: URL
-        let localData: AppData
-        let iCloudData: AppData
-        let localModified: Date
-        let iCloudModified: Date
-    }
-
-    @Published var pendingConflict: iCloudConflict? = nil
-
-    func checkForConflict() {
-        guard let iCloudURL = iCloudDriveFileURL else { return }
-        let localURL = localFileURL
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: localURL.path),
-              fm.fileExists(atPath: iCloudURL.path) else { return }
-
-        guard let localData = try? Data(contentsOf: localURL),
-              let iCloudData = try? Data(contentsOf: iCloudURL),
-              localData != iCloudData else { return }  // identical → no conflict
-
-        guard let localDecoded  = try? DataStore.sharedDecoder.decode(AppData.self, from: localData),
-              let iCloudDecoded = try? DataStore.sharedDecoder.decode(AppData.self, from: iCloudData) else { return }
-
-        let localMod  = (try? localURL.resourceValues(forKeys:  [.contentModificationDateKey]).contentModificationDate)  ?? .distantPast
-        let iCloudMod = (try? iCloudURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-
-        let localEntries  = localDecoded.projects.flatMap(\.chapters).flatMap(\.entries).count
-        let iCloudEntries = iCloudDecoded.projects.flatMap(\.chapters).flatMap(\.entries).count
-        guard localEntries != iCloudEntries || localMod.timeIntervalSince(iCloudMod).magnitude > 60 else { return }
-
-        DispatchQueue.main.async {
-            self.pendingConflict = iCloudConflict(
-                localURL: localURL, iCloudURL: iCloudURL,
-                localData: localDecoded, iCloudData: iCloudDecoded,
-                localModified: localMod, iCloudModified: iCloudMod)
-        }
-    }
-
-    func resolveConflict(keepLocal: Bool) {
-        guard let conflict = pendingConflict else { return }
-        pendingConflict = nil
-        dropSnapshotUndo()
-        let chosen = keepLocal ? conflict.localData : conflict.iCloudData
-        // Write the SAME encoded bytes to BOTH files so the next launch sees
-        // identical data + matching mod dates → no spurious re-conflict.
-        if let encoded = try? DataStore.sharedEncoder.encode(chosen) {
-            try? encoded.write(to: conflict.localURL,  options: .atomic)
-            try? encoded.write(to: conflict.iCloudURL, options: .atomic)
-        }
-        data = chosen
-        dataVersion += 1
-        objectWillChange.send()
-    }
-
     // MARK: - Research entries (feature #2)
 
     func addResearchEntry(_ entry: ResearchEntry) {
@@ -4506,19 +4427,6 @@ class DataStore: ObservableObject {
 
     func totalResearchMinutes(for date: String) -> Int {
         researchEntries(for: date).reduce(0) { $0 + $1.durationMinutes }
-    }
-
-    /// Minutes de recherche des 14 derniers jours, par date "yyyy-MM-dd"
-    func researchTotals14Days() -> [String: Int] {
-        let cal = Calendar.current
-        let today = Date()
-        var result: [String: Int] = [:]
-        for day in 0..<14 {
-            guard let d = cal.date(byAdding: .day, value: -day, to: today) else { continue }
-            let key = Self.dateString(from: d)
-            result[key] = researchEntries(for: key).reduce(0) { $0 + $1.durationMinutes }
-        }
-        return result
     }
 
     // MARK: - Chapter next step (feature #1)

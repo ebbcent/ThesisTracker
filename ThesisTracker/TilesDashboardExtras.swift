@@ -17,12 +17,13 @@ struct TilesDayChain: View {
 
     private var items: [Item] {
         let cal = DataStore.gregorianCal
-        let totals = store.dailyTotals()
+        // 5.40 — mêmes jours que la série : un jour « Correction » compte, il n'est plus « manqué »
+        let active = store.activeWritingDays
         let today = cal.startOfDay(for: Date())
         var out: [Item] = []
         for offset in (0..<days).reversed() {
             guard let date = cal.date(byAdding: .day, value: -offset, to: today) else { continue }
-            let written = (totals[DataStore.dateString(from: date)] ?? 0) > 0
+            let written = active.contains(DataStore.dateString(from: date))
             let state: DayState
             if written { state = .written }
             else if offset == 0 { state = .today }
@@ -402,10 +403,14 @@ struct TilesSlotContent: View {
                     .font(.system(size: 26, weight: .heavy))
                     .tracking(-0.8)
                     .foregroundColor(TilesTheme.ink)
-                Text("À régler dans Réglages › Créneaux d'écriture.")
-                    .font(.system(size: 12))
-                    .foregroundColor(TilesTheme.muted)
-                    .lineLimit(2)
+                // 5.40 — lien direct vers les Réglages au lieu d'une simple phrase
+                SettingsLink {
+                    Text("Régler les créneaux d'écriture…")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(TilesTheme.blue)
+                        .lineLimit(2)
+                }
+                .buttonStyle(.plain)
             }
         }
         .accessibilityElement(children: .combine)

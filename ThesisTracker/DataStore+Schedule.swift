@@ -34,6 +34,21 @@ extension DataStore {
         return days.contains(DataStore.gregorianCal.component(.weekday, from: date))
     }
 
+    /// 5.40 — objectif journalier d'une date : objectif du jour de semaine (ou global),
+    /// 0 pour une journée sans écriture (repos, archives, séminaire) ou non prévue au calendrier.
+    func dailyGoal(for date: Date) -> Int {
+        let dateString = DataStore.dateString(from: date)
+        if data.restDays.contains(dateString) { return 0 }
+        if usesWritingCalendar && !isPlannedWritingDay(date, dateString: dateString) { return 0 }
+        let weekday = Calendar.current.component(.weekday, from: date)
+        if let specific = weekdayGoals[weekday], specific > 0 { return specific }
+        return data.dailyGoal
+    }
+
+    func dailyGoal(forDateString dateString: String) -> Int {
+        DataStore.parseDate(dateString).map { dailyGoal(for: $0) } ?? data.dailyGoal
+    }
+
     /// Aujourd'hui n'est pas un jour d'écriture prévu (calendrier actif seulement).
     var isTodayPlannedOff: Bool {
         usesWritingCalendar && !isPlannedWritingDay(Date())
@@ -187,9 +202,25 @@ extension DataStore {
             schedule.deadlineBufferDays = localBuffer
             changed = true
         }
+        // 5.40 — objectif Pomodoro hebdomadaire : la valeur partagée gagne, sinon on partage celle de ce Mac
+        if let synced = schedule.weeklyPomodoroGoal {
+            if defaults.object(forKey: "weeklyPomodoroGoal") == nil || defaults.integer(forKey: "weeklyPomodoroGoal") != synced {
+                defaults.set(synced, forKey: "weeklyPomodoroGoal")
+            }
+        } else if defaults.object(forKey: "weeklyPomodoroGoal") != nil {
+            schedule.weeklyPomodoroGoal = defaults.integer(forKey: "weeklyPomodoroGoal")
+            changed = true
+        }
         guard changed else { return }
         data.writingSchedule = schedule
         dataVersion += 1
         save()
+    }
+
+    /// 5.40 — réglage de l'objectif Pomodoro : copie locale (UserDefaults) et valeur partagée (data.json).
+    func setWeeklyPomodoroGoal(_ value: Int) {
+        UserDefaults.standard.set(value, forKey: "weeklyPomodoroGoal")
+        guard data.writingSchedule?.weeklyPomodoroGoal != value else { return }
+        updateWritingSchedule { $0.weeklyPomodoroGoal = value }
     }
 }

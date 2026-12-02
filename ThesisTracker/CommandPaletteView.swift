@@ -40,6 +40,29 @@ struct CommandPaletteView: View {
             }
         }
 
+        // 5.40 — modes (même liste que le menu « Modes »)
+        let modes: [(icon: String, title: String, name: Notification.Name)] = [
+            ("pencil.and.outline", "Écriture immersive", .showFocusWriting),
+            ("bolt.fill", "Sprint d'écriture", .showWritingSprint),
+            ("sun.max.fill", "Aujourd'hui", .showTodayMode),
+            ("lifepreserver", "Mode panne", .showBlockedSession),
+            ("moon.stars.fill", "Sanctuaire", .showSanctuary),
+            ("rectangle.on.rectangle", "Présentation", .showPresentation),
+            ("note.text", "Notes du chapitre", .showChapterNotes)
+        ]
+        for mode in modes where q.isEmpty || mode.title.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current).contains(q) {
+            let name = mode.name
+            items.append(PaletteResult(
+                icon: mode.icon,
+                title: mode.title,
+                subtitle: "Mode",
+                action: {
+                    isPresented = false
+                    NotificationCenter.default.post(name: name, object: nil)
+                }
+            ))
+        }
+
         // Projects — en tête si query commence par ">" (mode projet)
         let isProjectMode = q.hasPrefix(">")
         let projectQuery = isProjectMode ? String(q.dropFirst()).trimmingCharacters(in: .whitespaces) : q

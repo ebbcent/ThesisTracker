@@ -65,7 +65,21 @@ struct HeatmapView: View {
         cachedTotals = totals
         cachedWeeks = weeks
         cachedLabels = monthLabels(for: weeks)
-        cachedMetrics = ActivityMetrics(totals: totals)
+        // Les chiffres (total, jours actifs, moyenne, meilleur jour) portent sur les
+        // 365 jours affichés, pas sur tout l'historique.
+        cachedMetrics = ActivityMetrics(totals: Self.totalsInWindow(totals, endingOn: Date(), calendar: cal))
+    }
+
+    /// Garde les jours compris entre `endingOn − (days − 1)` et `endingOn` inclus :
+    /// la fenêtre de 365 jours de la carte (`makeWeeks` part de aujourd'hui − 364).
+    /// Les clés sont au format "yyyy-MM-dd" : l'ordre des chaînes est celui des dates.
+    static func totalsInWindow(_ totals: [String: Int], endingOn end: Date, days: Int = 365,
+                               calendar: Calendar) -> [String: Int] {
+        guard days > 0,
+              let start = calendar.date(byAdding: .day, value: -(days - 1), to: end) else { return [:] }
+        let lower = DataStore.dateString(from: start)
+        let upper = DataStore.dateString(from: end)
+        return totals.filter { $0.key >= lower && $0.key <= upper }
     }
 
     // ── Header ────────────────────────────────────────────────────────────────
@@ -128,7 +142,7 @@ struct HeatmapView: View {
     }
 
     private func exportHeatmapAsPNG(metrics: ActivityMetrics) {
-        let totals = cachedTotals
+        let totals = Self.totalsInWindow(cachedTotals, endingOn: Date(), calendar: cal)
         let snapshot = HeatmapSnapshotView(totals: totals, activeDays: metrics.activeDays)
         let host = NSHostingView(rootView: snapshot)
         let size = NSSize(width: 900, height: 200)
