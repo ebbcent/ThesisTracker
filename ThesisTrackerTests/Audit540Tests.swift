@@ -80,7 +80,7 @@ final class Audit540Tests: XCTestCase {
     }
 
     func testOldChallengeDecodesWithoutAdjustmentMark() throws {
-        let json = #"{"weekKey":"2026-W43","kind":"streak","target":5}"#.data(using: .utf8)!
+        let json = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3301","weekKey":"2026-W43","kind":"streak","target":5}"#.data(using: .utf8)!
         let challenge = try JSONDecoder().decode(WeeklyChallenge.self, from: json)
         XCTAssertNil(challenge.targetAdjusted)
     }
